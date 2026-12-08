@@ -11,6 +11,7 @@ Kullanıcının istekleri, kendi sözleriyle:
 - 18 Kasım: "yeni bir film yapacağız", "tamamen 3d simülasyon", "hava savunma katmanları olacak", "araç üstü", "gemi güvertesi ve rafineride 3 boyutlu simülasyon olacak", "en son araç render'ın uygundu", "tekrar videoları ve web sitelerini inceleyerek yeniden kurgula"
 - 20 Kasım: "biraz daha gerçekçi olabilir, ilk senaryolardaki gibi araç arazide dronu vursun vb." ve "sana gönderdiğim linklerdeki konuşmaları dinleyip videoyu ona göre kurgula"
 - 25 Kasım (66 saniyelik kurguyu gördükten sonra): "tek atışa çevir, ilk atışta vursun", "ilk başlangıcı daha vurucu olabilir", "Dron Kalkanı ve Turaç logosu yer alsın", "en sonra 4 firma bilgisi küçük bir şekilde yer alabilir"
+- 8 Aralık: "dron shield logosu yerine dron kalkanı logosunu kullan"; ardından Türkçe yazılı Dron Kalkanı logosunu gönderdi.
 
 Sözü edilen bağlantılar 8 Kasım'da gönderilen iki YouTube adresidir: `youtu.be/uNoDRCQ8e-w` ve `youtu.be/o2IQY3iyIYQ`. O günkü istek: "Bu videolardaki konuyu baz al. Araç üstünde, gemide, kulede (rafineri) de kullanımını göster. Kalkan dronları takip etsin. Havada katmanlar yer alsın."
 
@@ -61,7 +62,7 @@ Her platformda akış aynıdır: **arama → tespit ve kilitlenme → takip → 
 - **Sensör görüntüsü.** Kulenin elektro-optik kamerasından bakış: ufuk, yaklaşan dron, hedef kutusu ve mesafe. Dron, 3B modelinin karşıdan render edilmiş kareleridir. Arazideki ufuk, katman katman üretilmiş puslu bir bozkır görüntüsüdür; gemi ve rafineride arka plan o sahnelerin kendi render'ından alınır.
 - **Açılıştaki dalış.** Dronun kamerasından görünen çekim, aracın üç ölçekteki görüntüsüne art arda yaklaşılarak kurulur: 100 metrelik arazi karesi, 25 metrelik geniş plan, yakın plan. Yaklaşma hızı mesafeyle ters orantılıdır (hedef son anda hızla büyür). Üstüne tarama çizgileri, parazit ve görüntü kopmaları biner.
 - **Vuruş.** Tek atış: yakın planda iki namludan aynı anda alev, geri tepme sarsıntısı ve duman; geniş planda saçma demeti drona ulaşır, dron takla atarak yere düşer ve toz kaldırır. Gemi ve rafineride vuruş sensör görüntüsünde izlenir.
-- **Logolar.** Dron Kalkanı (Drone Shield) ve Turaç logoları başlıkta ve kapanışta yer alır. Dosyalar tanıtım filminin klasöründeki logolardır (`animasyon/assets/`), iki kat büyütülmüştür.
+- **Logolar.** Dron Kalkanı ve Turaç logoları başlıkta ve kapanışta yer alır. Dron Kalkanı logosu kullanıcının 8 Aralık'ta gönderdiği Türkçe yazılı logodur (`docs/kaynak-gorseller/dron-kalkani-logo.webp`); koyu zemin için beyaza çevrilmiştir. Önceki sürümlerde afişten ayıklanmış İngilizce "DRONE SHIELD" logosu vardı. Turaç logosu afişten ayıklanmış küçük dosyadır; iki kat büyütülmüş ve kırpık alt yayı tamamlanmıştır. İkisini `render/rotus/logo_hazirla.py` üretir.
 - **Gemi ve rafineri.** Blender sahneleri; kulenin dönüşü, takibi ve geri tepmesi önceden render edilmiş pozlardır.
 
 ## Nasıl üretildi
@@ -75,7 +76,8 @@ Her platformda akış aynıdır: **arama → tespit ve kilitlenme → takip → 
 7. **Ses.** `render/ses/simulasyon_ses.py`: yaklaşan dron, dalışta rüzgâr ve geri sayım, görüntü kesilince vuruş ve sessizlik, başlık akoru, tespit ve kilit sinyalleri, kule dönüşü, atışlar, ortam sesleri. Tamamı sentezdir.
 
 ```
-B=/root/bpyenv/bin/python      # logolar: animasyon/assets/ içindekilerin iki kat büyütülmüş kopyaları (simulasyon/assets/logo.png, logo-turac.png)
+B=/root/bpyenv/bin/python
+python3 render/rotus/logo_hazirla.py                # simulasyon/assets/logo.png (Dron Kalkanı) ve logo-turac.png
 for p in arac gemi tesis; do $B render/3d/simfilm.py kareler --platform $p; done
 for h in yakin genis; do $B render/3d/simfilm.py zemin --hangi $h --ornek 40 --pozlama -0.5; done
 python3 render/rotus/sim_ufuk.py
@@ -100,7 +102,7 @@ Araç katmanları, ürün filminin araç çekimi için hazırlanan dosyaları ku
 - **Açılıştaki dalış gerçek bir uçuş kaydı ya da 3B kamera hareketi değildir.** Aracın paralel izdüşümlü görüntülerine yaklaşılarak kurulmuştur; bu yüzden ufuk görünmez ve bakış açısı dalış boyunca değişmez. 100 metrelik arazi karesi, 25 metrelik render'ın parçalarından örülmüştür.
 - **Açılışta dronun araca çarptığı gösterilmez.** Görüntü çarpmadan önce kesilir; "hedefine 6 saniyede ulaşır" cümlesi 180 km/sa hız ve 300 metre mesafeden hesaplanır.
 - **Kapanışta dört firma vardır; İTÜ ARC yoktur.** İstek "4 firma bilgisi" olduğu için önceki kurgudaki "yapay zekâ: İTÜ ARC" satırı çıkarıldı. Firma rolleri tanıtım filminin ortak yapım sahnesindeki metinden alındı (`docs/SENARYO.md`).
-- **Turaç logosu düşük çözünürlüklüdür.** Eldeki dosya 192×176 pikseldir; logodaki küçük yazılar (unvan ve "1987'den beri") net okunmaz. Yüksek çözünürlüklü logo verilirse değiştirilir.
+- **Turaç logosu düşük çözünürlüklüdür ve rötuşludur.** Eldeki dosya afişten alınmış 192×176 piksellik bir kesittir; logodaki küçük yazılar (unvan ve "1987'den beri") net okunmaz. Kesitin alt kenarı dairenin altını kesiyordu; eksik yay üst yayın ayna görüntüsüyle tamamlandı. Asıl logo dosyası verilirse değiştirilir.
 - **Ufuk görüntüsü 3B render değildir.** Arazi bölümünde sensör görüntüsünün ve açılışın arka planı iki boyutlu üretilmiş bir bozkır manzarasıdır.
 - **Kule tanıtımındaki dördüncü işaret tahmindir.** "Kule üstünde yapay zekâ" yazısı kulenin ortasındaki kutuyu gösterir; bu kutunun gerçekte ne olduğu doğrulanmadı. Kule modelinde bu kutunun üstünde Lasersan, şarjörde MAX yazısı vardır (modelin kendi parçalarıdır).
 - **6 saniye ve 180 km/sa basın haberindeki değerlerdir.** Açılıştaki süre ve mesafe sayacı bu ikisinden hesaplanır (300 metreden başlar).

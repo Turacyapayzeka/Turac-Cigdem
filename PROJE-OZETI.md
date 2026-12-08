@@ -195,7 +195,7 @@ Yalnızca bilgisayarda duran ve işe yarayacak dosyalar:
 6. **Yapay zekâ videosu başlangıç kareleri.** `docs/ai-video/kareler/` eski, rötuşsuz fotoğraflardan üretilmişti; içlerinde araç amblemi ve plaka görünüyor. Yeniden üretilmeli.
 7. **"MAX" yazısı.** CAD modelindeki şarjörlerde ve gövdede kabartma "MAX" var (modelde aynalı duruyor); 3B çekimde seçilebiliyor. Aynı yazı gerçek fotoğrafta da görünüyor.
 8. **Temsilî parçalar.** 3B çekimdeki sensör kutusu, kaide ve tripod CAD montajında yok; saha fotoğraflarına bakılarak yaklaşık ölçüyle modellendi. Gerçek parçaların modeli gelirse değiştirilmeli.
-9. **Logolar.** Afişten ayıklandı; yayın için vektör logolarla değiştirilmeli. Ürün logosunun kendisi İngilizce "DRONE SHIELD" yazıyor; Türkçe bir logo varsa onunla değiştirilmeli.
+9. **Logolar.** Afişten ayıklandı; yayın için vektör logolarla değiştirilmeli. Afişteki ürün logosu İngilizce "DRONE SHIELD" yazıyor. Türkçe "DRON KALKANI" logosu 8 Aralık'ta gönderildi (`docs/kaynak-gorseller/dron-kalkani-logo.webp`) ve 3B simülasyon filminde kullanıldı; tanıtım filmi (`animasyon/`) hâlâ İngilizce logoyu kullanır.
 10. **Lisans.** Dron modeli büyük olasılıkla bir paylaşım sitesinden indirilmiş ve ticari bir dronu andırıyor.
 
 ## Bilinen sınırlar
