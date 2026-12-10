@@ -1,0 +1,248 @@
+<title>Drone Shield Sürümleri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sürüm föyü. Her sürüm bir satır: solda oynatıcı, sağda ne değiştiği. En yeni üstte; telefonda alt alta. Filmin koyu paleti. */
+:root{
+  --bg:#0b0f14; --panel:#121923; --line:#243040; --fg:#e8edf2; --muted:#9aa6b4;
+  --brass:#d4a853; --cyan:#6cc7e0;
+  --font-display:"Saira Condensed","Inter","Arial Narrow",sans-serif;
+  --font-body:"Saira","Inter",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono","DejaVu Sans Mono",monospace;
+  color-scheme:dark;
+}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass)}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(36px,6vw,58px);line-height:1;margin:0;text-wrap:balance}
+.lede{max-width:66ch;color:var(--muted);margin:0}
+.lede strong{color:var(--fg);font-weight:600}
+.liste{display:flex;flex-direction:column}
+.surum{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:28px;padding-block:26px;border-top:1px solid var(--line);align-items:start}
+.media{min-width:0}
+video,.bekle{display:block;width:100%;max-width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
+.surum.guncel video{border-color:var(--brass)}
+.bekle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--panel);color:var(--muted);box-sizing:border-box}
+.bekle span{font-family:var(--font-mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}
+.bekle small{font-size:13px}
+.body{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ust{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.kod{color:var(--bg);background:var(--brass);font-weight:600;padding:2px 9px;letter-spacing:.08em;text-transform:uppercase}
+.rozet{color:var(--brass);border:1px solid var(--brass);padding:1px 8px;letter-spacing:.1em;text-transform:uppercase}
+h2{font-family:var(--font-display);font-weight:700;font-size:30px;line-height:1.1;margin:0;text-wrap:balance}
+ul{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:4px;max-width:52ch}
+.not{color:var(--muted);font-size:14px;max-width:70ch;margin:0}
+.not code{font-family:var(--font-mono);font-size:.9em;color:var(--fg)}
+video:focus-visible,.eski:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.onceki{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:26px}
+h3{font-family:var(--font-mono);font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin:0}
+.eskiler{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.eski{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);background:var(--panel);color:var(--fg);text-decoration:none;min-width:0}
+.eski:hover{border-color:var(--brass)}
+.eski strong{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.15}
+.et{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.git{color:var(--cyan);font-family:var(--font-mono);font-size:13px;letter-spacing:.06em;align-self:flex-start}
+.git:focus-visible,.baglanti:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.baglanti{text-decoration:none}
+.onceki .liste .surum:first-child{border-top:0;padding-top:8px}
+.ea{color:var(--muted);font-size:14px}
+@media (max-width:760px){.surum{grid-template-columns:minmax(0,1fr);gap:14px} h2{font-size:26px}}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Turaç · Sterling · Tanıtım filmi</div>
+    <h1>Drone Shield sürümleri</h1>
+    <p class="lede">Bu yazışmada ürettiğimiz bütün videolar tek sayfada: önce yeni 3B simülasyon filmi ve ürün filmi, ardından tanıtım filminin sürümleri (en yenisi üstte), en altta önceki çalışmalar. Buradaki videolar hızlı açılsın diye 720p önizlemedir.</p>
+  </header>
+  <section class="onceki">
+    <h3>3B simülasyon filmi</h3>
+    <p class="not">18 Kasım'da sıfırdan kurulan, 25 Kasım'da yeniden kurgulanan, 8 Aralık'ta genişletilen film. 10 Aralık'ta deniz bölümü, gönderdiğiniz deniz broşürüne göre yeniden kuruldu.</p>
+    <div class="liste">
+<article class="surum guncel" id="simfilm">
+  <div class="media"><video controls playsinline preload="none" poster="kare/simfilm.jpg" src="video/simfilm.mp4" aria-label="Dron Kalkanı 3B simülasyon filmi"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">3B simülasyon</span><span class="rozet">Yeni</span><span class="meta">10 Aralık · 75 sn · Sesli</span></div>
+    <h2>Arazide, denizde ve rafineride dron savunması</h2>
+    <ul><li>Açılış: FPV dron önce uzaktan, sonra kendi kamerasından araca dalarken görülür; ekranda 6 saniyelik geri sayım.</li><li>Başlıkta ve kapanışta Türkçe Dron Kalkanı logosu ve Turaç logosu; en sonda dört firmanın küçük bilgisi.</li><li>Araç arazide: sensör görüntüsünde tespit ve takip, yakın planda iki namludan tek atış, vuruş anı ağır çekimde, ardından dronun duman bırakarak düşmesi.</li><li>Deniz bölümü deniz broşürüne göre: karakol botunda iki kuleli yerleşim, sekiz kameralı 360° halka, güverte kaidesindeki mavi kule, broşürdeki dört adımlı angajman zinciri.</li><li>Kule bölümü gerçek 3B dönüş çekimiyle açılır; rafineride baca ışıkları yanıp söner.</li><li>Anlatım Anadolu Ajansı haberinin metnine dayanır; YouTube videoları bu ortamdan açılamadığı için dinlenemedi.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/XBr2VTgTfW4m1upF4PJBAQ" target="_blank" rel="noopener">Oynatıcı sayfasını aç</a>
+  </div>
+</article>
+    </div>
+  </section>
+  <section class="onceki">
+    <h3>Ürün filmi</h3>
+    <p class="not">Tanıtım filminden ayrı bir çalışma: fuar ekranı için 35 saniyelik sinematik ürün filmi. Atış ve angajman göstermez; ürünü ve kullanıldığı platformları tanıtır.</p>
+    <div class="liste">
+<article class="surum guncel" id="urunfilmi">
+  <div class="media"><video controls playsinline preload="none" poster="kare/urunfilmi.jpg" src="video/urunfilmi.mp4" aria-label="Dron Kalkanı ürün filmi"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">Ürün filmi</span><span class="meta">18 Kasım · 35 sn · Sesli</span></div>
+    <h2>Sinematik ürün filmi</h2>
+    <ul><li>Antrasit stüdyoda ortaya çıkış, tasarım ve teknoloji, üç platform, durumsal farkındalık, final.</li><li>Kule bütün sahnelerde aynı 3B model. Araç çekiminde gönderdiğiniz stüdyo render'ı kullanıldı; kule kasaya 3B olarak yerleştirildi.</li><li>Yazılı ve yazısız iki hâli var.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/Dxt1RhT3161c7jxyb3rxhN" target="_blank" rel="noopener">Oynatıcı sayfasını aç</a>
+  </div>
+</article>
+    </div>
+  </section>
+  <section class="onceki">
+    <h3>Tanıtım filmi sürümleri</h3>
+    <div class="liste">
+<article class="surum guncel" id="v10">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v10.jpg" src="video/v10.mp4" aria-label="Gerçek kule modeliyle 3B çekim"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v10</span><span class="rozet">En güncel</span><span class="meta">13 Kasım · 88 sn · Sesli</span></div>
+    <h2>Gerçek kule modeliyle 3B çekim</h2>
+    <ul><li>Sahne 04&#x27;e gerçek kule CAD modeliyle 3B çekim eklendi: kamera kulenin çevresinde döner.</li><li>Geri kalanı v9 ortak kurgu ile aynı.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v9">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v9.jpg" src="video/v9.mp4" aria-label="Ortak kurgu"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v9</span><span class="meta">13 Kasım · 88 sn · Sesli</span></div>
+    <h2>Ortak kurgu</h2>
+    <ul><li>İki konuşmanın çalışması tek filmde: önceki filmlerin sloganları, beş katmanlı savunma şeması, ortak yapım sahnesi ve kapanışı eklendi.</li><li>Ürün kurallarına göre düzeltildi: 600–800 m tespit, 150 m angajman, pasif sensörler; fotoğraflardan başka firma işaretleri ve plaka silindi.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v8">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v8.jpg" src="video/v8.mp4" aria-label="Sade katman sahnesi"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v8</span><span class="meta">12 Kasım · 80 sn · Sesli</span></div>
+    <h2>Sade katman sahnesi</h2>
+    <ul><li>Katman sahnesi yeniden kuruldu: gökyüzünde dört ağ katmanı, yerde iç içe kubbeler.</li><li>Ardından gerçek fotoğrafta en iç kubbe ve angajman.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v7">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v7.jpg" src="video/v7.mp4" aria-label="3B dron modeli"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v7</span><span class="meta">12 Kasım · 80 sn · Sesli</span></div>
+    <h2>3B dron modeli</h2>
+    <ul><li>Dronlar gönderdiğiniz 3B modelden render ediliyor.</li><li>Gemi ve rafineri sahneleri ile ses bandı v6 ile aynı.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v6">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v6.jpg" src="video/v6.mp4" aria-label="3B gemi ve rafineri, ses"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v6</span><span class="meta">12 Kasım · 80 sn · Sesli</span></div>
+    <h2>3B gemi ve rafineri, ses</h2>
+    <ul><li>Gemi güvertesi ve rafineri kulesi 3B render edildi.</li><li>Müzik yatağı ve efektlerden oluşan ses bandı eklendi.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v5">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v5.jpg" src="video/v5.mp4" aria-label="Net işaretler"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v5</span><span class="meta">12 Kasım · 80 sn · Sessiz</span></div>
+    <h2>Net işaretler</h2>
+    <ul><li>Hedef kutuları, etiketler ve menzil çubuğu netleşti.</li><li>Taret kesmeleri temizlendi, hava katmanlarına lejant eklendi.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v4">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v4.jpg" src="video/v4.mp4" aria-label="Gerçekçilik geçişi"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v4</span><span class="meta">8 Kasım · 80 sn · Sessiz</span></div>
+    <h2>Gerçekçilik geçişi</h2>
+    <ul><li>Çizim dronların yerine fotoğraftan kesilmiş dronlar geldi.</li><li>Namlu alevi, duman, enkaz ve el kamerası hareketi eklendi.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v3">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v3.jpg" src="video/v3.mp4" aria-label="Takip eden taret"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v3</span><span class="meta">8 Kasım · 80 sn · Sessiz</span></div>
+    <h2>Takip eden taret</h2>
+    <ul><li>Taret fotoğraftan kesildi ve dronları izlemeye başladı.</li><li>Araç, gemi ve rafineri sahneleri ile hava katmanları eklendi.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v2">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v2.jpg" src="video/v2.mp4" aria-label="İlk film"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v2</span><span class="meta">8 Kasım · 72 sn · Sessiz</span></div>
+    <h2>İlk film</h2>
+    <ul><li>Gerçek fotoğraflar üzerine HUD ve yazılar.</li><li>Taret sabit, dronlar çizim.</li></ul>
+  </div>
+</article>
+<article class="surum" id="v1">
+  <div class="media"><video controls playsinline preload="none" poster="kare/v1.jpg" src="video/v1.mp4" aria-label="Yalnızca çizim"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">v1</span><span class="meta">8 Kasım · 64 sn · Sessiz</span></div>
+    <h2>Yalnızca çizim</h2>
+    <ul><li>Fotoğraf kullanılmadan, tamamı çizimle yapılmış ilk taslak.</li><li>Taret, dronlar ve platformlar sade çizim.</li></ul>
+  </div>
+</article>
+<article class="surum" id="deneme">
+  <div class="media"><video controls playsinline preload="none" poster="kare/deneme.jpg" src="video/deneme.mp4" aria-label="Tamamı 3B deneme çekimi"></video></div>
+  <div class="body">
+    <div class="ust"><span class="kod">Deneme</span><span class="meta">12 Kasım · 5 sn · Sessiz</span></div>
+    <h2>Tamamı 3B deneme çekimi</h2>
+    <ul><li>Fotoğraflardan kurulmuş sade taret modeli.</li><li>Kamera taretin etrafında gerçekten dönüyor.</li></ul>
+  </div>
+</article>
+    </div>
+  </section>
+  <section class="onceki">
+    <h3>Bu yazışmadan önceki çalışmalar</h3>
+    <p class="not">Daha önceki konuşmalarda yapılmış çalışmalar. Videoya çevrilenler burada oynatılır; her birinin özgün sayfası da yeni sekmede açılabilir.</p>
+    <div class="liste">
+<article class="surum" id="vitrin3b">
+  <div class="media"><video controls playsinline preload="none" poster="kare/vitrin3b.jpg" src="video/vitrin3b.mp4" aria-label="Dron Kalkanı Vitrin"></video></div>
+  <div class="body">
+    <div class="ust"><span class="meta">6 Kasım · Etkileşimli 3B sayfa</span></div>
+    <h2>Dron Kalkanı Vitrin</h2>
+    <ul><li>Gerçek taret modeliyle pikap, gemi ve kule üzerinde 60 saniyelik tur.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/WvuQjkEA245ak96Smsket2" target="_blank" rel="noopener">Özgün sayfasını aç</a>
+  </div>
+</article>
+<article class="surum" id="vitrin">
+  <div class="media"><video controls playsinline preload="none" poster="kare/vitrin.jpg" src="video/vitrin.mp4" aria-label="Dron Kalkanı Vitrin, ilk hâli"></video></div>
+  <div class="body">
+    <div class="ust"><span class="meta">2 Kasım · Etkileşimli 3B sayfa</span></div>
+    <h2>Dron Kalkanı Vitrin, ilk hâli</h2>
+    <ul><li>Aynı turun ilk hâli; taret basit şekillerden kurulu.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/Gs282H3eU9yvDJu8gMMmWX" target="_blank" rel="noopener">Özgün sayfasını aç</a>
+  </div>
+</article>
+<article class="surum" id="muhendislik">
+  <div class="media"><video controls playsinline preload="none" poster="kare/muhendislik.jpg" src="video/muhendislik.mp4" aria-label="Dron Kalkanı Mühendislik Filmi"></video></div>
+  <div class="body">
+    <div class="ust"><span class="meta">31 Ekim · Film · 55 sn · sesli</span></div>
+    <h2>Dron Kalkanı Mühendislik Filmi</h2>
+    <ul><li>Saha fotoğrafları üzerine teknik çizimler, parça etiketleri ve katmanlı savunma şeması.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/SqAWM8pSunY6wrp41DJapu" target="_blank" rel="noopener">Özgün sayfasını aç</a>
+  </div>
+</article>
+<article class="surum" id="tanitim">
+  <div class="media"><video controls playsinline preload="none" poster="kare/tanitim.jpg" src="video/tanitim.mp4" aria-label="Dron Kalkanı Tanıtım Filmi"></video></div>
+  <div class="body">
+    <div class="ust"><span class="meta">28 Ekim · Film · 59 sn · sesli</span></div>
+    <h2>Dron Kalkanı Tanıtım Filmi</h2>
+    <ul><li>On bir sahnelik tanıtım: tehdit, taret, araçta, gemide, kulede, koruma alanı.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/4D2J8fx2N9SFVRJHmrajzU" target="_blank" rel="noopener">Özgün sayfasını aç</a>
+  </div>
+</article>
+<article class="surum" id="simulasyon">
+  <div class="media"><video controls playsinline preload="none" poster="kare/simulasyon.jpg" src="video/simulasyon.mp4" aria-label="Dron Kalkanı Simülasyonu"></video></div>
+  <div class="body">
+    <div class="ust"><span class="meta">28 Ekim · Etkileşimli 3B sayfa</span></div>
+    <h2>Dron Kalkanı Simülasyonu</h2>
+    <ul><li>Dron dalgalarına karşı taretin tespit, kilit ve atışını gösteren simülasyon.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/7V4VHVvJBVT8fmECVycWLt" target="_blank" rel="noopener">Özgün sayfasını aç</a>
+  </div>
+</article>
+<article class="surum" id="simulasyon-dikey">
+  <div class="media"><video controls playsinline preload="none" poster="kare/simulasyon-dikey.jpg" src="video/simulasyon-dikey.mp4" aria-label="Dron Kalkanı Simülasyonu, dikey kayıt"></video></div>
+  <div class="body">
+    <div class="ust"><span class="meta">28 Ekim · Telefon görünümü</span></div>
+    <h2>Dron Kalkanı Simülasyonu, dikey kayıt</h2>
+    <ul><li>Aynı simülasyonun telefon ekranındaki dikey görünümü.</li></ul>
+    <a class="git" href="https://claude.ai/artifact/7V4VHVvJBVT8fmECVycWLt" target="_blank" rel="noopener">Özgün sayfasını aç</a>
+  </div>
+</article>
+    </div>
+  </section>
+  <p class="not">Tam kaliteli 1080p dosyalar size yazışmada gönderildi. Her sürümün hangi kayıttan üretildiği proje klasöründeki <code>surumler/README.md</code> dosyasında yazılıdır.</p>
+</div>
+<script>
+/* aynı anda tek video oynasın */
+document.querySelectorAll('video').forEach(function(v){v.addEventListener('play',function(){document.querySelectorAll('video').forEach(function(o){if(o!==v)o.pause();});});});
+</script>

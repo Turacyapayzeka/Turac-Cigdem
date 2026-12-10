@@ -25,17 +25,22 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 
 18 Kasım 2026'da sıfırdan kurulan, 25 Kasım'da daha gerçekçi görüntülerle yeniden kurgulanan film: dronun kamerasından araca dalışla açılış, logolu başlık, hava savunma katmanları, arazide araç üstünden tek atışla dronun vurulması, kulenin tanıtımı, gemi güvertesi ve rafineri, logolu ve dört firmalı kapanış. Kaynak: `simulasyon/`; ayrıntı: `docs/SIMULASYON-FILMI.md`.
 
+`galeri-sayfasi.html`: bütün sürümlerin oynatıldığı galeri sayfasının kaynağıdır (videolar ve kapak kareleri sayfayla birlikte yayınlanır, depoda değildir).
+
+**Not (10 Aralık 2026):** MP4 dosyaları depoya girmez. Oturumun çalıştığı ortam 10 Aralık'ta yenilendi ve bu klasördeki eski videolar silindi; şu an burada yalnızca 75 saniyelik sürüm vardır. Önceki sürümler kullanıcıya gönderilen kopyalarda durur; her biri, tabloda yazan git kaydındaki kaynaktan yeniden render edilebilir.
+
 | Dosya | Süre | Ses | Açıklama |
 |---|---:|---|---|
-| `simulasyon-filmi-73sn.mp4` | 73 sn | var | Yazılı. 1920×1080, 24 fps. Güncel kurgu (8 Aralık): ağır çekimde vuruş, kulenin 3B açılış çekimi, yeni atış ve düşüş efektleri, gemide yalpa, rafineride ikaz ışıkları, sensör göstergeleri. |
-| `simulasyon-filmi-73sn-yazisiz.mp4` | 73 sn | var | Anlatım yazıları kapalı; göstergeler ve logolar durur. |
+| `simulasyon-filmi-75sn.mp4` | 75 sn | var | Yazılı. 1920×1080, 24 fps. Güncel kurgu (10 Aralık): deniz bölümü deniz broşürüne göre (karakol botu, iki kule, 360° halka, mavi güverte kulesi). |
+| `simulasyon-filmi-75sn-yazisiz.mp4` | 75 sn | var | Anlatım yazıları kapalı; göstergeler ve logolar durur. |
+| `simulasyon-filmi-73sn.mp4`, `simulasyon-filmi-73sn-yazisiz.mp4` | 73 sn | var | 8 Aralık kurgusu: ağır çekimde vuruş, kulenin 3B açılış çekimi, eski gemi güvertesi sahnesi. Kaynağı git geçmişindedir (`296b1bc`). |
 | `simulasyon-filmi-70sn.mp4`, `simulasyon-filmi-70sn-yazisiz.mp4` | 70 sn | var | 25 Kasım kurgusu (yeni açılış, logolar, tek atış, dört firma), 8 Aralık'ta Türkçe "DRON KALKANI" logosuyla. Kaynağı git geçmişindedir (`4c6b5e5`). |
 | `simulasyon-filmi-66sn.mp4`, `simulasyon-filmi-66sn-yazisiz.mp4` | 66 sn | var | 25 Kasım'ın ilk kurgusu: iki atış, logosuz, eski açılış. Kaynağı git geçmişindedir (`53337c8`). |
 | `simulasyon-filmi-60sn.mp4`, `simulasyon-filmi-60sn-yazisiz.mp4` | 60 sn | var | 18 Kasım'daki ilk kurgu (taktik şema ağırlıklı). Kaynağı git geçmişindedir (`394572f`). |
 
 ```
-node render/render.mjs --sayfa simulasyon --crf 21 --out surumler/simulasyon-filmi-73sn.mp4
-node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 21 --out surumler/simulasyon-filmi-73sn-yazisiz.mp4
+node render/render.mjs --sayfa simulasyon --crf 21 --out surumler/simulasyon-filmi-75sn.mp4
+node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 21 --out surumler/simulasyon-filmi-75sn-yazisiz.mp4
 ```
 
 ## Ürün filmi

@@ -45,7 +45,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--brass);height:28px}
 <div class="wrap">
   <header>
     <h1>Dron Kalkanı · 3B simülasyon</h1>
-    <div class="meta">73 sn · 1920×1080 · 24 fps · sesli</div>
+    <div class="meta">75 sn · 1920×1080 · 24 fps · sesli</div>
   </header>
   <div class="stage">
     <canvas id="film" width="1920" height="1080" aria-label="Dron Kalkanı 3B simülasyon filmi"></canvas>
@@ -53,24 +53,24 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--brass);height:28px}
   </div>
   <div class="bar">
     <button class="btn" id="playBtn" type="button" aria-pressed="false">OYNAT</button>
-    <div class="scrub"><input type="range" id="scrub" min="0" max="73" step="0.0417" value="0" aria-label="Zaman çubuğu"><span class="time" id="time">00:00 / 01:13</span></div>
+    <div class="scrub"><input type="range" id="scrub" min="0" max="75.5" step="0.0417" value="0" aria-label="Zaman çubuğu"><span class="time" id="time">00:00 / 01:15</span></div>
     <button class="btn" id="sndBtn" type="button" aria-pressed="false">SES: KAPALI</button>
     <button class="btn" id="txtBtn" type="button" aria-pressed="true">YAZILAR: AÇIK</button>
     <button class="btn" id="loopBtn" type="button" aria-pressed="true">DÖNGÜ: AÇIK</button>
   </div>
   <nav class="chips" id="chips" aria-label="Bölümler"></nav>
-  <p class="note"><strong>Yedi bölüm:</strong> tehdit, hava savunma katmanları, araç üstü, kulenin tanıtımı, gemi güvertesi, rafineri, kapanış. Açılışta dron önce uzaktan, sonra kendi kamerasından görülür. Her platformda aynı akış izlenir: tespit, otonom takip, 150 metrede iki namludan tek atış ve vuruş; araç bölümünde vuruş anı ağır çekimde gösterilir. Simülasyon hızlandırılmıştır; arazideki vuruş karesinde mesafe gösterim için kısaltılmıştır.</p>
+  <p class="note"><strong>Yedi bölüm:</strong> tehdit, hava savunma katmanları, araç üstü, kulenin tanıtımı, deniz konfigürasyonu, rafineri, kapanış. Açılışta dron önce uzaktan, sonra kendi kamerasından görülür. Deniz bölümü deniz broşürüne göre kuruldu: karakol botunda iki kuleli yerleşim, sekiz sabit kameralı 360° halka, güverte kaidesindeki kule. Simülasyon hızlandırılmıştır; arazideki vuruş karesinde mesafe gösterim için kısaltılmıştır. Gemi ve güverte görselleri konsept görseldir.</p>
   <audio id="snd" preload="none"></audio>
 </div>
 
 <script>
 (()=>{'use strict';
-const W=1920,H=1080,FPS=24,DUR=73,KAY=3.5;      /* KAY: açılış ve başlık eklenince sonraki bölümlerin kaydığı süre */
+const W=1920,H=1080,FPS=24,DUR=75.5,KAY=3.5;      /* KAY: açılış ve başlık eklenince sonraki bölümlerin kaydığı süre */
 const QS=new URLSearchParams(location.search),RENDER=QS.get('render')==='1';let YAZI=QS.get('temiz')!=='1';
-const BOLUM=[{ad:'Tehdit',t:0},{ad:'Katmanlar',t:9.5},{ad:'Araç üstü',t:19.5},{ad:'Kule',t:38},{ad:'Gemi güvertesi',t:47.5},{ad:'Rafineri',t:57},{ad:'Kapanış',t:66.5}];
+const BOLUM=[{ad:'Tehdit',t:0},{ad:'Katmanlar',t:9.5},{ad:'Araç üstü',t:19.5},{ad:'Kule',t:38},{ad:'Deniz',t:47.5},{ad:'Rafineri',t:59.5},{ad:'Kapanış',t:69}];
 const C={fg:'#eef0f2',muted:'#9aa4b0',brass:'#d4a853',tehdit:'#e8674c',temiz:'#63c794',tespit:'#8fc4ee',zemin:'#070a0e'};
 const FD='"Saira Condensed","Arial Narrow",sans-serif',FB='"Saira",system-ui,sans-serif',FM='"JetBrains Mono",ui-monospace,monospace';
-const SRC={arac:'assets/arac.jpg',aracGenis:'assets/arac-genis.jpg',aracUzak:'assets/arac-uzak.jpg',turac:'assets/logo-turac.png',ufukArac:'assets/ufuk-arac.jpg',ufukGemi:'assets/ufuk-gemi.jpg',ufukTesis:'assets/ufuk-tesis.jpg',gemi:'assets/gemi.jpg',tesis:'assets/tesis.jpg',kule:'assets/kule.jpg',logo:'assets/logo.png'};
+const SRC={arac:'assets/arac.jpg',aracGenis:'assets/arac-genis.jpg',aracUzak:'assets/arac-uzak.jpg',turac:'assets/logo-turac.png',ufukArac:'assets/ufuk-arac.jpg',ufukGemi:'assets/ufuk-gemi.jpg',ufukTesis:'assets/ufuk-tesis.jpg',gemi:'assets/gemi.jpg',guverte:'assets/guverte.jpg',tesis:'assets/tesis.jpg',kule:'assets/kule.jpg',logo:'assets/logo.png'};
 const IMG={},KARE={},DRON={ust:[],karsi:[]},SEQ=[];let SAHNE={};
 const ARAZI_F='contrast(1.09) saturate(1.16)';                 /* arazi çekimlerinin renk düzeni */
 const canvas=document.getElementById('film');const ekran=canvas.getContext('2d',{alpha:false});
@@ -120,7 +120,7 @@ function hedefKutusu(p,r,renk,a){const k=Math.max(10,r*0.2);c.save();c.globalAlp
 function resim(img,f,x,y,w,h,filtre){const sw=img.width/f[2],sh=img.height/f[2],sx=clamp(f[0]*img.width-sw/2,0,img.width-sw),sy=clamp(f[1]*img.height-sh/2,0,img.height-sh);
   c.save();if(filtre)c.filter=filtre;c.drawImage(img,sx,sy,sw,sh,x,y,w,h);c.restore();return {m:(nx,ny)=>({x:x+(nx*img.width-sx)/sw*w,y:y+(ny*img.height-sy)/sh*h}),olcek:w/sw*img.width};}
 function kar(a,b,p){return [lerp(a[0],b[0],p),lerp(a[1],b[1],p),lerp(a[2],b[2],p)];}
-function namluAtesi(G,S,k,guc){const n=S.namlu[k],p=G.m(n[0],n[1]),u=S.ates,L=G.olcek*0.05*guc*(S.alev||1);c.save();c.globalCompositeOperation='lighter';c.translate(p.x,p.y);c.rotate(Math.atan2(u[1],u[0]));
+function namluAtesi(G,S,k,guc){const n=S.namlu[k],p=G.m(n[0],n[1]),u=S.atesler?S.atesler[k]:S.ates,L=G.olcek*0.05*guc*(S.alev||1);c.save();c.globalCompositeOperation='lighter';c.translate(p.x,p.y);c.rotate(Math.atan2(u[1],u[0]));
   const h=c.createRadialGradient(L*0.4,0,0,L*0.4,0,L*2.7);h.addColorStop(0,`rgba(255,196,120,${0.32*guc})`);h.addColorStop(1,'rgba(255,150,60,0)');c.fillStyle=h;c.fillRect(-L*2.4,-L*2.8,L*5.6,L*5.6);      /* çevreye yayılan parlama */
   const g=c.createRadialGradient(L*0.3,0,0,L*0.3,0,L);g.addColorStop(0,`rgba(255,244,214,${0.95*guc})`);g.addColorStop(0.35,`rgba(255,190,96,${0.6*guc})`);g.addColorStop(1,'rgba(255,150,60,0)');c.fillStyle=g;
   c.beginPath();c.ellipse(L*0.45,0,L,L*0.36,0,0,6.2832);c.fill();c.beginPath();c.ellipse(L*0.1,0,L*0.3,L*0.5,0,0,6.2832);c.fill();
@@ -133,10 +133,10 @@ function duman(x,y,r,a,renk,ey){if(a<=0||r<=0.5)return;c.save();c.translate(x,y)
 /* atış: iki namluda aynı anda alev, ardından dağılan duman */
 function atesEt(G,S,tau,Z){for(const ta of Z.atis){const g=tau-ta;if(g<0||g>1.3)continue;
   if(g<0.09){namluAtesi(G,S,0,1-g*5);namluAtesi(G,S,1,1-g*5);if(g<0.05){c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,226,180,${0.07*(S.alev||1)})`;c.fillRect(0,0,W,H);c.restore();}}
-  const u=S.ates,L=G.olcek*0.05*(S.alev||1);for(let k=0;k<2;k++){const n=S.namlu[k],p=G.m(n[0],n[1]);for(let j=0;j<3;j++){const q=g*(0.7+j*0.35);duman(p.x+u[0]*L*(0.5+q*2.2)+Math.sin(j*2.1+k)*L*0.2*g,p.y+u[1]*L*(0.5+q*2.2)-L*0.9*g*g-j*L*0.08,L*(0.3+q*1.0),0.3*(1-g/1.3)*(1-j*0.2),'214,208,198');}}
-  if(!S.alev&&g<0.75){/* boş kovanlar: iki tüfekten birer tane, yukarı ve geriye fırlar; ölçü iki namlu arasındaki açıklıktan alınır */
-    const a=G.m(S.namlu[0][0],S.namlu[0][1]),b=G.m(S.namlu[1][0],S.namlu[1][1]),dn=Math.hypot(a.x-b.x,a.y-b.y),boy=dn*0.2;
-    for(let k=0;k<2;k++){const n=S.namlu[k],p=G.m(n[0]+(S.kule[0]-n[0])*0.62,n[1]+(S.kule[1]-n[1])*0.62),x=p.x+(-u[0]*0.9+0.25)*dn*(2.4+k*0.5)*g,y=p.y-dn*(7.2+k*1.1)*g+0.5*32.7*dn*g*g;
+  const L=G.olcek*0.05*(S.alev||1);for(let k=0;k<2;k++){const n=S.namlu[k],p=G.m(n[0],n[1]),u=S.atesler?S.atesler[k]:S.ates;for(let j=0;j<3;j++){const q=g*(0.7+j*0.35);duman(p.x+u[0]*L*(0.5+q*2.2)+Math.sin(j*2.1+k)*L*0.2*g,p.y+u[1]*L*(0.5+q*2.2)-L*0.9*g*g-j*L*0.08,L*(0.3+q*1.0),0.3*(1-g/1.3)*(1-j*0.2),'214,208,198');}}
+  if(!S.alev&&g<0.75){/* boş kovanlar: iki tüfekten birer tane fırlar. Ölçü: S.dn (görüntü genişliğinin oranı) ya da iki namlu arasındaki açıklık */
+    const a=G.m(S.namlu[0][0],S.namlu[0][1]),b=G.m(S.namlu[1][0],S.namlu[1][1]),dn=S.dn?S.dn*G.olcek:Math.hypot(a.x-b.x,a.y-b.y),boy=dn*0.2,u=S.ates||[0,-1];
+    for(let k=0;k<2;k++){const n=S.namlu[k],p=S.kovan?G.m(S.kovan[k][0],S.kovan[k][1]):G.m(n[0]+(S.kule[0]-n[0])*0.62,n[1]+(S.kule[1]-n[1])*0.62),vx=S.kovan?(k?1:-1)*dn*3.4:(-u[0]*0.9+0.25)*dn*(2.4+k*0.5),x=p.x+vx*g,y=p.y-dn*(S.kovan?5.2:7.2+k*1.1)*g+0.5*32.7*dn*g*g;
       c.save();c.translate(x,y);c.rotate(g*(15+k*4)+k);c.globalAlpha=clamp((0.75-g)*6);c.fillStyle='#8f2a22';c.fillRect(-boy/2,-boy*0.17,boy*0.72,boy*0.34);c.fillStyle='#c9a04a';c.fillRect(boy*0.22,-boy*0.17,boy*0.28,boy*0.34);c.restore();}}}}
 function sarsinti(tau,Z,guc){let x=0,y=0;for(const ta of Z.atis){const g=tau-ta;if(g>=0&&g<0.3){const k=Math.exp(-g*14)*guc;x+=Math.sin(g*95)*k;y+=Math.cos(g*71)*k*0.8;}}return [x,y];}
 
@@ -184,7 +184,7 @@ function sensor(K,us,tau,st,tohum){const img=IMG[K.ufuk],sars=[Math.sin(tau*13.1
     if(cy+dy<H+w){c.save();c.translate(cx+dx,cy+dy);c.rotate(v==null?Math.sin(tau*3.3)*0.05:0);c.filter=K.dronF;c.drawImage(D[k],-w*0.73,-w*0.73,w*1.46,w*1.46);c.restore();}
     if(v!=null&&v<1.3){/* duman: vuruş noktasında dağılan bulut, düşüş boyunca iz */const r=rasgele(tohum+9);for(let i=0;i<6;i++){const a2=r()*6.2832,q=r()*w*0.5;duman(cx+Math.cos(a2)*q*(1+v)+v*30,cy+Math.sin(a2)*q*0.7*(1+v)-v*26,w*(0.26+v*0.4)*(0.7+r()*0.6),0.22*(1-v/1.3),'52,50,50');}
       for(let i=0;i<12;i++){const q=v-i*0.045;if(q<=0)break;const yas=v-q;duman(cx+q*120+Math.sin(i*1.9)*w*0.07-yas*18,cy+q*q*1500-yas*46,w*(0.12+yas*0.45),0.2*(1-yas/0.55),'62,60,60');}}
-    if(v!=null&&v<0.22){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(cx,cy,0,cx,cy,w*(0.9+v*5));g.addColorStop(0,`rgba(255,240,205,${0.9*(1-v/0.22)})`);g.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=g;c.fillRect(cx-w*2.2,cy-w*2.2,w*4.4,w*4.4);c.restore();}
+    if(v!=null&&v<0.22){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(cx,cy,0,cx,cy,w*(0.6+v*3));g.addColorStop(0,`rgba(255,240,205,${0.75*(1-v/0.22)})`);g.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=g;c.fillRect(cx-w*2.2,cy-w*2.2,w*4.4,w*4.4);c.restore();}
     if(K.sicrama&&v!=null){const q=P(v,0.62,1.5);if(q>0&&q<1){c.save();c.globalAlpha=(1-q)*0.9;c.strokeStyle='rgba(235,243,250,0.95)';c.lineWidth=3;const sx=cx+0.62*120,sy=H*K.sicrama;for(let i=-3;i<=3;i++){cizgi(sx+i*9,sy,sx+i*(22+q*40),sy-(70-Math.abs(i)*14)*Math.sin(q*3.1416));}c.restore();}}
     if(v==null){const renk=DURUM[st.durum][2],r=st.durum==='tespit'?w*0.62+40*(1-P(tau,K.Z.gel[0]+0.2,K.Z.don[1])):w*0.62+8;hedefKutusu({x:cx,y:cy},r,renk,1);
       if(YAZI){metin(Math.round(st.R)+' m',cx+r+14,cy-r+16,{size:26,w:500,fam:FM,color:renk});
@@ -192,7 +192,7 @@ function sensor(K,us,tau,st,tohum){const img=IMG[K.ufuk],sars=[Math.sin(tau*13.1
   /* kamera çerçevesi */
   c.save();c.strokeStyle='rgba(238,240,242,0.45)';c.lineWidth=1.5;const m=46;for(const [sx,sy] of [[0,0],[1,0],[0,1],[1,1]]){const x=sx?W-m:m,y=sy?H-m:m;c.beginPath();c.moveTo(x+(sx?-46:46),y);c.lineTo(x,y);c.lineTo(x,y+(sy?-46:46));c.stroke();}
   c.strokeStyle='rgba(238,240,242,0.3)';cizgi(W/2-60,H/2,W/2-22,H/2);cizgi(W/2+22,H/2,W/2+60,H/2);cizgi(W/2,H/2-60,W/2,H/2-22);cizgi(W/2,H/2+22,W/2,H/2+60);c.restore();
-  metin('ELEKTRO-OPTİK SENSÖR · PASİF',W-64,74,{size:16,w:500,fam:FM,ls:1.5,align:'right'});c.fillStyle=C.tehdit;c.beginPath();c.arc(W-64-340,68,5,0,6.2832);c.fill();}
+  const sa=K.sensorAd||'ELEKTRO-OPTİK SENSÖR · PASİF';metin(sa,W-64,74,{size:16,w:500,fam:FM,ls:1.5,align:'right'});c.fillStyle=C.tehdit;c.beginPath();c.arc(W-64-sa.length*11.15-28,68,5,0,6.2832);c.fill();}
 
 /* akustik sensör göstergesi: pervane sesinin düzeyi; dron yaklaştıkça yükselir */
 function akustik(a,st,tau){if(a<=0)return;const x=56,y=292,w=400,h=74,renk=DURUM[st.durum][2],sev=!st.varMi?0.06:st.vur==null?clamp(1.15-st.R/900,0.12,1):Math.max(0.05,0.9-st.vur*1.6);
@@ -288,7 +288,7 @@ function tehdit(u,d){const kalan=Math.max(0,6-u),R=Math.max(kalan*50,1),f=Math.f
 /* başlık: Dron Kalkanı ve Turaç logoları */
 function baslik(u,d){const T=TK(W/2,H*0.69,1);zemin(T,0.6,false,u);const a=yum(P(u,0.1,0.7))*(1-yum(P(u,d-0.6,d-0.1))),k=lerp(1.07,1,eo(P(u,0.1,1.3))),lw=520*k,lh=lw*IMG.logo.height/IMG.logo.width,ly=H*0.3;
   c.save();c.globalAlpha=a;c.drawImage(IMG.logo,W/2-lw/2,ly-lh/2,lw,lh);c.restore();
-  if(YAZI){metin('OTONOM ROBOTİK ANTİ-DRON KULE',W/2,ly+250,{size:38,w:600,ls:7,align:'center',alpha:a*yum(P(u,0.5,1.1))});metin('Autonomous robotic counter-drone turret',W/2,ly+288,{size:22,w:300,fam:FB,color:'#c3cad3',align:'center',alpha:a*yum(P(u,0.6,1.2))});}
+  if(YAZI){metin('OTONOM ALÇAK İRTİFA DRONSAVAR SİSTEMİ',W/2,ly+250,{size:38,w:600,ls:7,align:'center',alpha:a*yum(P(u,0.5,1.1))});metin('Autonomous low-altitude counter-UAS system',W/2,ly+288,{size:22,w:300,fam:FB,color:'#c3cad3',align:'center',alpha:a*yum(P(u,0.6,1.2))});}
   const b=a*yum(P(u,0.8,1.4)),th=206,tw=th*IMG.turac.width/IMG.turac.height;c.save();c.globalAlpha=b;c.strokeStyle='rgba(238,240,242,0.28)';c.lineWidth=1;cizgi(W/2-150,ly+344,W/2+150,ly+344);c.drawImage(IMG.turac,W/2-tw/2,ly+378,tw,th);c.restore();}
 const KATMAN=[
   {R:760,sol:'Uzun menzil hava savunma',solEn:'Long-range air defence',thr:'Uçak, seyir füzesi',thrEn:'Aircraft, cruise missiles',renk:'#8aa3bd'},
@@ -327,15 +327,55 @@ const PLAT={
   arac:{no:'1 / 3',ad:'ARAÇ ÜSTÜ',en:'Vehicle-mounted',alt:'Pikap kasasında, tripod üstünde.',altEn:'On a tripod in the pickup bed.',ufuk:'ufukArac',dronF:'brightness(0.85)',az:150,
     Z:{t0:2.4,gel:[0.6,5.64],don:[1.6,2.5],atis:[5.64],vur:5.86,ucus:0.22,genis:4.6,h:[90,34]},agir:[8.2083,9.7917,0.12],       /* agir: ağır çekimin başı, sonu ve hızı */
     cekim:[[0,'genis'],[3.0,'sensor'],[4.0,'yakin'],[6.2,'sensor'],[7.0,'genis'],[7.75,'atis'],[8.2083,'agir'],[9.7917,'genis'],[12.0,'yakin'],[14.5,'genis']]},
-  gemi:{no:'2 / 3',ad:'GEMİ GÜVERTESİ',en:'On deck',alt:'Kargo gemisi ve tanker güvertesinde.',altEn:'On the deck of cargo ships and tankers.',img:'gemi',ufuk:'ufukGemi',ufukF:'blur(1.2px)',dronF:'brightness(0.5) contrast(1.15)',az:118,sicrama:0.955,sal:1,
-    Z:{t0:1.4,gel:[0.6,3.89],don:[1.6,2.5],atis:[3.89],vur:4.12,h:[45,16]},a:[0.58,0.5,1.0],b:[0.61,0.49,1.07],kule:[0.60,0.44,1.55],
-    cekim:[[0,'tam'],[2.0,'sensor'],[3.0,'kule'],[5.5,'sensor'],[7.2,'tam']]},
+  gemi:{no:'2 / 3',ad:'DENİZ KONFİGÜRASYONU',en:'Naval configuration · two turrets for the Tuzla-class patrol boat',panelEn:'Naval',alt:'Gemiye her yönden gelen drona, son 150 metrede cevap.',altEn:'Drones from every bearing, answered in the last 150 metres.',ufuk:'ufukGemi',ufukF:'blur(0.6px)',dronF:'brightness(0.8)',az:118,sicrama:0.95,sal:1,altBaslik:'Karakol botunda iki kuleli yerleşim',cikEk:0.4,
+    sensorAd:'KAMERA 3 / 8 · 360° HALKA · PASİF',Z:{t0:2.8,gel:[0.4,4.2],don:[1.3,2.1],atis:[4.2],vur:4.62,ucus:0.42,h:[60,90]},
+    cekim:[[0,'hava'],[2.8,'halka'],[5.8,'guverte'],[7.4,'sensor'],[8.5,'hava']]},
   tesis:{no:'3 / 3',ad:'RAFİNERİ',en:'Refinery · fixed site',alt:'Rafinerilerde ve kritik tesislerde sabit kurulum.',altEn:'Fixed installation at refineries and critical sites.',img:'tesis',ufuk:'ufukTesis',ufukF:'blur(1.2px)',dronF:'brightness(0.5) contrast(1.15)',az:150,isik:1,
     Z:{t0:1.4,gel:[0.6,3.89],don:[1.6,2.5],atis:[3.89],vur:4.12,h:[110,40]},a:[0.58,0.5,1.0],b:[0.61,0.49,1.07],kule:[0.60,0.44,1.55],
     cekim:[[0,'tam'],[2.0,'sensor'],[3.0,'kule'],[5.5,'sensor'],[7.2,'tam']]}};
 const TAM=[0,0,W,H];
 function simDurumu(Z,tau){const gel=P(tau,Z.gel[0],Z.gel[1]),varMi=tau>=Z.gel[0],vur=tau>=Z.vur?tau-Z.vur:null;let R=lerp(830,150,gel);if(tau>Z.gel[1])R-=(Math.min(tau,Z.vur)-Z.gel[1])*36;
   const durum=!varMi||R>760?'arama':tau<Z.don[1]?'tespit':tau<Z.atis[0]?'takip':vur==null||vur<0.35?'angajman':vur<1.4?'etkisiz':'temiz';return {R,h:lerp(Z.h[0],Z.h[1],yum(gel)),vur,varMi,durum};}
+/* ---------- deniz konfigürasyonu (deniz broşürüne göre) ---------- */
+/* angajman zinciri: broşürdeki dört adım; etkin adım vurgulanır */
+function zincir(a,st){if(a<=0)return;const ad=['GÖR','TESPİT ET','TAKİP ET','İMHA ET'],en=['See','Detect','Track','Destroy'],k={arama:0,tespit:1,takip:2,angajman:3,etkisiz:3,temiz:3}[st.durum],w=200,x0=W/2-2*w+10;
+  c.save();c.globalAlpha*=a;kutu(x0-22,40,4*w+24,86,6);c.fillStyle='rgba(9,12,16,0.62)';c.fill();for(let i=0;i<4;i++){const x=x0+i*w,et=i===k,gec=i<k;c.fillStyle=et?C.brass:gec?'rgba(238,240,242,0.55)':'rgba(238,240,242,0.2)';c.fillRect(x,58,w-20,3);
+    metin('0'+(i+1),x,92,{size:17,w:500,fam:FM,color:et?C.brass:C.muted,golge:true});metin(ad[i],x+34,92,{size:24,w:600,ls:1.5,color:et?C.fg:gec?'#c3cad3':C.muted});if(YAZI)metin(en[i],x+34,112,{size:13,w:300,fam:FB,color:C.muted});}c.restore();}
+/* kulenin engelsiz atış sektörü: geminin güverte düzleminde bir yelpaze; üst yapının ve direğin kapattığı dilim taralı kalır.
+   cn: kulenin görüntüdeki yeri; a, b: bir metrenin baş ve sancak yönündeki karşılığı (görüntünün oranı) */
+function sektor(G,cn,a,b,R,acik,merkez,renk,alfa){if(alfa<=0)return;const nokta=t=>G.m(cn[0]+R*(Math.cos(t)*a[0]+Math.sin(t)*b[0]),cn[1]+R*(Math.cos(t)*a[1]+Math.sin(t)*b[1])),m=G.m(cn[0],cn[1]),t0=(merkez-acik/2)*RAD,t1=(merkez+acik/2)*RAD;
+  c.save();c.globalAlpha*=alfa;c.beginPath();c.moveTo(m.x,m.y);for(let i=0;i<=48;i++){const p=nokta(lerp(t0,t1,i/48));c.lineTo(p.x,p.y);}c.closePath();c.fillStyle=rgba(renk,0.17);c.fill();c.strokeStyle=rgba(renk,0.9);c.lineWidth=2;c.stroke();
+  c.beginPath();c.moveTo(m.x,m.y);for(let i=0;i<=16;i++){const p=nokta(lerp(t1,t0+6.2832,i/16));c.lineTo(p.x,p.y);}c.closePath();c.fillStyle='rgba(238,240,242,0.1)';c.fill();c.setLineDash([4,5]);c.strokeStyle='rgba(238,240,242,0.55)';c.lineWidth=1.2;c.stroke();c.restore();}
+/* havadan görünüm: karakol botunda iki kuleli yerleşim. 1 köprüüstü tavanı (≈ 263° engelsiz), 2 kıç üst yapı (≈ 308° engelsiz) */
+function denizHava(us,ikinci){const S=SAHNE.gemi,f=ikinci?kar([0.34,0.36,1.5],[0.44,0.47,1.08],yum(P(us,0,3.6))):kar([0.5,0.5,1.02],[0.4,0.41,1.38],yum(P(us,0.2,2.8))),G=resim(IMG.gemi,f,0,0,W,H),g=ikinci?1:yum(P(us,1.5,2.3));
+  const B=[{renk:C.brass,acik:263,merkez:0,tr:'KÖPRÜÜSTÜ TAVANI',en:'Bridge roof',ac:'≈ 263° engelsiz'},{renk:C.tespit,acik:308,merkez:180,tr:'KIÇ ÜST YAPI',en:'Aft superstructure',ac:'≈ 308° engelsiz'}];
+  B.forEach((e,i)=>sektor(G,S.kule[i],S.a,S.b,9,e.acik,e.merkez,e.renk,g));
+  B.forEach((e,i)=>{const b=ikinci?1:yum(P(us,0.9+i*0.4,1.5+i*0.4));if(b<=0)return;const p=G.m(S.kule[i][0],S.kule[i][1]),y=p.y-G.olcek*0.03,x=p.x+(i?-1:1)*G.olcek*0.012;
+    c.save();c.globalAlpha=b;c.strokeStyle=e.renk;c.lineWidth=2;cizgi(p.x,p.y-G.olcek*0.008,x,y+15);c.fillStyle=e.renk;c.beginPath();c.arc(x,y,17,0,6.2832);c.fill();c.restore();metin(String(i+1),x,y+8,{size:22,w:700,color:'#0b0e12',align:'center',alpha:b,golge:false});
+    if(YAZI){const sx=i?x-28:x+28,hz=i?'right':'left';metin(e.tr,sx,y-2,{size:24,w:600,ls:2,alpha:b,align:hz});metin(e.en+' · '+e.ac,sx,y+22,{size:15,w:400,fam:FB,color:'#dfe4ea',alpha:b*g,align:hz});}});
+  return G;}
+/* 360° algılama: gemi ortada; sekiz sabit kamera 45°'lik dilimlerle ufkun tamamını izler, dronun girdiği dilim yanar */
+function halkaGorunumu(K,us,tau,st){const T=TK(W*0.52,H*0.5,0.78),az=K.az*RAD,renk=DURUM[st.durum][2],dilim=Math.floor(((K.az%360)+360)%360/45),gorulen=st.varMi&&st.vur==null;zemin(T,1,true,tau);
+  bant(T,600,800,rgba(C.tespit,0.1),1);halka(T,800,C.tespit,0.8);halka(T,600,C.tespit,0.45,{kesik:[5,6]});
+  for(let k=0;k<8;k++){const a0=k*45*RAD,a1=(k+1)*45*RAD,p=T.pr(830*Math.cos(a0),830*Math.sin(a0),0),et=gorulen&&k===dilim,m=T.pr(900*Math.cos((a0+a1)/2),900*Math.sin((a0+a1)/2),0);
+    if(et){c.save();c.beginPath();c.moveTo(T.cx,T.cy);for(let i=0;i<=12;i++){const q=T.pr(830*Math.cos(lerp(a0,a1,i/12)),830*Math.sin(lerp(a0,a1,i/12)),0);c.lineTo(q.x,q.y);}c.closePath();c.fillStyle=rgba(renk,0.16+0.05*Math.sin(tau*9));c.fill();c.restore();}
+    c.save();c.strokeStyle='rgba(190,205,220,0.36)';c.lineWidth=1.2;cizgi(T.cx,T.cy,p.x,p.y);c.restore();metin('K'+(k+1),m.x,m.y+6,{size:16,w:500,fam:FM,color:et?renk:C.muted,align:'center',golge:false});}
+  kubbe(T,150,C.tehdit,1,{dolgu:0.22,kalin:1.8});
+  /* gemi: görünsün diye ölçeğinden büyük çizilir; pruva sağ üste bakar */
+  const bas=40*RAD,gp=(x,y)=>T.pr(5.2*(x*Math.cos(bas)-y*Math.sin(bas)),5.2*(x*Math.sin(bas)+y*Math.cos(bas)),0),cokgen=(P2,dolgu,cizgiR)=>{c.beginPath();P2.forEach((q,i)=>{const r=gp(q[0],q[1]);i?c.lineTo(r.x,r.y):c.moveTo(r.x,r.y);});c.closePath();c.fillStyle=dolgu;c.fill();if(cizgiR){c.strokeStyle=cizgiR;c.lineWidth=1.2;c.stroke();}};
+  c.save();cokgen([[28,0],[19,4.4],[-27.5,4.4],[-27.5,-4.4],[19,-4.4]],'#8f9aa5','rgba(238,240,242,0.7)');cokgen([[-15,3.1],[9,3.1],[12,0],[9,-3.1],[-15,-3.1]],'#b9c2cb');
+  [[5,C.brass],[-9,C.tespit]].forEach(([x,r])=>{const q=gp(x,0);c.fillStyle=r;c.beginPath();c.arc(q.x,q.y,5,0,6.2832);c.fill();});c.restore();
+  if(st.varMi){const r=st.vur==null?st.R:Math.max(st.R-st.vur*30,90),X=[r*Math.cos(az),r*Math.sin(az),st.vur==null?st.h*1.5:Math.max(0,st.h*1.5-st.vur*st.vur*260)],p0=T.pr(830*Math.cos(az),830*Math.sin(az),0),p1=T.pr(X[0],X[1],0);
+    c.save();c.strokeStyle=rgba(C.tehdit,0.5);c.lineWidth=1.4;c.setLineDash([5,5]);cizgi(p0.x,p0.y,p1.x,p1.y);c.setLineDash([]);if(st.durum==='takip'||st.durum==='angajman'){c.strokeStyle=rgba(renk,0.75);c.lineWidth=1.6;const q=T.pr(X[0],X[1],X[2]);cizgi(T.cx,T.cy,q.x,q.y);}c.restore();
+    const q=dronIsareti(T,X,st.vur==null?C.tehdit:C.muted,1,13);if(st.vur==null)metin(Math.round(st.R)+' m',q.x+24,q.y-14,{size:22,w:500,fam:FM,color:renk});}
+  metin('8 SABİT KAMERA · 360°',W-64,74,{size:17,w:500,fam:FM,ls:1.5,align:'right'});metin('TAMAMEN PASİF · 0 EMİSYON',W-64,100,{size:14,w:500,fam:FM,ls:1.2,color:C.temiz,align:'right'});
+  if(YAZI)metin('Gemi ölçeğinden büyük çizilmiştir · Ship not to scale',W-64,126,{size:13,w:300,fam:FB,color:C.muted,align:'right'});}
+/* güvertedeki kule: kaidenin boynundaki sekiz kameralı halka işaretlenir; atış anında iki namludan alev */
+function denizGuverte(us,tau,Z){const S=SAHNE.guverte,sr=sarsinti(tau,Z,0.005),f=kar([0.545,0.47,1.08],[0.553,0.45,1.17],yum(P(us,0,1.4)));f[0]+=sr[0];f[1]+=sr[1];const G=resim(IMG.guverte,f,0,0,W,H),p=G.m(S.halka[0],S.halka[1]),rx=G.olcek*0.042,a=yum(P(us,0.1,0.5));
+  c.save();c.globalAlpha=a*(0.65+0.25*Math.sin(us*7));c.strokeStyle=C.tespit;c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,rx,rx*0.26,0,0,6.2832);c.stroke();c.globalAlpha=a;c.strokeStyle='rgba(238,240,242,0.6)';c.lineWidth=1.3;c.beginPath();c.moveTo(p.x-rx,p.y);c.lineTo(p.x-rx-80,p.y-64);c.lineTo(p.x-rx-170,p.y-64);c.stroke();c.restore();
+  if(YAZI){metin('Sekiz sabit kamera · 360° halka',p.x-rx-182,p.y-66,{size:30,w:600,align:'right',alpha:a});metin('Eight fixed cameras · 360° ring',p.x-rx-182,p.y-38,{size:17,w:400,fam:FB,color:'#eef0f2',align:'right',alpha:a});}
+  atesEt(G,S,tau,Z);}
+
 /* rafineri: baca tepelerinde yanıp sönen kırmızı ikaz ışıkları ve iki bacadan yükselen buhar (konumlar görüntünün oranıdır) */
 const BACA=[[0.146,0.108],[0.094,0.292],[0.264,0.292],[0.359,0.012],[0.435,0.348],[0.83,0.04],[0.925,0.228]];
 function tesisIsiklari(G,u){const s=G.olcek/1920;for(const k of [3,5]){const p=G.m(BACA[k][0],BACA[k][1]);for(let j=0;j<8;j++){const yas=(u*0.2+j/8+k*0.13)%1;duman(p.x+yas*(46+k*4)*s+Math.sin(j*1.9+u*0.7)*5*s,p.y-(6+yas*96)*s,(10+yas*52)*s,0.22*(1-yas)*clamp(yas*8),'214,198,194');}}
@@ -344,6 +384,9 @@ function tesisIsiklari(G,u){const s=G.olcek/1920;for(const k of [3,5]){const p=G
 function platform(u,d,K,ad){const Z=K.Z,ag=K.agir,uz=!ag||u<ag[0]?u:u<ag[1]?ag[0]+(u-ag[0])*ag[2]:ag[0]+(ag[1]-ag[0])*ag[2]+(u-ag[1]),tau=uz-Z.t0,st=simDurumu(Z,tau);let i=0;for(let j=0;j<K.cekim.length;j++)if(u>=K.cekim[j][0])i=j;const tur=K.cekim[i][1],us=u-K.cekim[i][0],sonCekim=i===K.cekim.length-1;
   if(tur==='sensor')sensor(K,us,tau,st,31+i);
   else if(tur==='agir')agirCekim(K,us,tau,st);
+  else if(tur==='halka')halkaGorunumu(K,us,tau,st);
+  else if(ad==='gemi'){/* güverte ve gemi denizle birlikte hafifçe yalpalar */c.save();c.translate(W/2,H/2+Math.sin(u*0.55+0.5)*5);c.rotate(Math.sin(u*0.8)*0.0065+Math.sin(u*0.33+1)*0.0035);c.scale(1.035,1.035);c.translate(-W/2,-H/2);
+    if(tur==='guverte')denizGuverte(us,tau,Z);else denizHava(us,i>0);c.restore();}
   else if(ad==='arac'){
     if(tur==='genis'){const f=i===0?kar([0.53,0.53,1.2],[0.575,0.565,1.6],yum(P(us,0,3.4))):sonCekim?kar([0.585,0.58,1.5],[0.52,0.52,1.12],yum(P(us,0,4.6))):kar([0.435,0.5,1.15],[0.45,0.51,1.36],yum(P(u-K.cekim[4][0],0,5)));genisArazi(K,f,tau,st);}
     else{const S=SAHNE.arac,sr=sarsinti(tau,Z,0.006),f=tur==='atis'?kar([0.385,0.385,1.72],[0.38,0.38,1.8],P(us,0,0.6)):kar([0.45,0.45,1.3],[0.43,0.44,1.42],yum(P(us,0,2.6)));f[0]+=sr[0];f[1]+=sr[1];const G=resim(IMG.arac,f,0,0,W,H,ARAZI_F);kuleKaresi(G,S,KARE.arac,poz(tau,Z),TAM,ARAZI_F);atesEt(G,S,tau,Z);}}
@@ -351,18 +394,22 @@ function platform(u,d,K,ad){const Z=K.Z,ag=K.agir,uz=!ag||u<ag[0]?u:u<ag[1]?ag[0
     if(K.sal){/* güverte denizle birlikte hafifçe yalpalar */c.save();c.translate(W/2,H/2+Math.sin(u*0.55+0.5)*5);c.rotate(Math.sin(u*0.8)*0.0065+Math.sin(u*0.33+1)*0.0035);c.scale(1.035,1.035);c.translate(-W/2,-H/2);}
     const G=resim(IMG[K.img],f,0,0,W,H);kuleKaresi(G,S,KARE[K.img],poz(tau,Z),TAM);if(K.isik)tesisIsiklari(G,u);atesEt(G,S,tau,Z);if(K.sal)c.restore();}
   /* göstergeler: simülasyon sürerken */
-  const gir=K.cekim[1][0],cik=K.cekim[K.cekim.length-1][0]+1.6,a=yum(P(u,gir-0.1,gir+0.4))*(1-yum(P(u,cik,cik+0.6)));
+  const gir=K.cekim[1][0],cik=K.cekim[K.cekim.length-1][0]+(K.cikEk||1.6),a=yum(P(u,gir-0.1,gir+0.4))*(1-yum(P(u,cik,cik+0.6)));
   altKarartma(0.6,tur==='sensor'?0.5:0.6);
-  panel(a,K.ad.charAt(0)+K.ad.slice(1).toLocaleLowerCase('tr'),K.en,st.durum,st.varMi&&st.vur==null?st.R:null,st.varMi&&st.vur==null?st.h:null);if(tur==='sensor')akustik(a,st,tau);menzilCubugu(a,st.varMi?Math.max(st.R,110):null,st.durum);taktikPencere(a,st,K.az);
+  panel(a,K.ad.charAt(0)+K.ad.slice(1).toLocaleLowerCase('tr'),K.panelEn||K.en,st.durum,st.varMi&&st.vur==null?st.R:null,st.varMi&&st.vur==null?st.h:null);if(tur==='sensor')akustik(a,st,tau);menzilCubugu(a,st.varMi?Math.max(st.R,110):null,st.durum);if(tur!=='halka'&&tur!=='hava')taktikPencere(a,st,K.az);if(ad==='gemi'&&tur!=='hava')zincir(a,st);
   /* başlık ve alt yazılar */
-  if(YAZI){const b=yum(P(u,0.3,1.0))*(1-yum(P(u,gir-0.5,gir-0.05)));if(b>0){metin('PLATFORM '+K.no,110,H-236,{size:20,w:600,ls:6,color:C.brass,alpha:b});metin(K.ad,108,H-150,{size:92,w:700,ls:4,alpha:b});metin(K.en,112,H-108,{size:24,w:300,fam:FB,color:'#c3cad3',alpha:b});}}
+  if(YAZI){const b=yum(P(u,0.3,1.0))*(1-yum(P(u,gir-0.5,gir-0.05)));if(b>0){metin('PLATFORM '+K.no,110,H-236,{size:20,w:600,ls:6,color:C.brass,alpha:b});metin(K.ad,108,H-150,{size:92,w:700,ls:4,alpha:b});if(K.altBaslik){metin(K.altBaslik,112,H-100,{size:32,w:500,ls:1,alpha:b});metin(K.en,112,H-68,{size:19,w:300,fam:FB,color:'#c3cad3',alpha:b});}else metin(K.en,112,H-108,{size:24,w:300,fam:FB,color:'#c3cad3',alpha:b});}}
   const t=u,g=K.cekim;
   if(ad==='arac'){yazi(t,3.15,6.1,'600–800 metrede tespit ve takip.','Detection and tracking at 600–800 m.',{y:H-170});yazi(t,7.05,8.4,'150 metrede iki namludan tek atış.','One salvo from both barrels at 150 m.',{y:H-170,renk:C.tehdit});
     yazi(t,8.5,11.9,'Metal bulutu: fiziksel imha.','A cloud of metal: physical defeat.',{y:H-170});
     if(YAZI&&tur==='agir'){const b=yum(P(us,0.05,0.3));metin('AĞIR ÇEKİM',W-64,78,{size:22,w:600,ls:6,align:'right',alpha:b});metin('Slow motion',W-64,104,{size:15,w:300,fam:FB,color:'#c3cad3',align:'right',alpha:b});}
     if(YAZI&&tur==='genis'&&i>0&&!sonCekim)metin('Gösterim için mesafe kısaltılmıştır · Distance compressed for illustration',W/2+120,62,{size:19,w:400,fam:FB,color:'#eef0f2',alpha:0.95*yum(P(u-g[4][0],0.2,0.8)),align:'center'});}
+  else if(ad==='gemi'){yazi(t,3.0,5.75,'Kule taramaz; halka her yönü aynı anda görür.','No scanning: the ring sees every bearing at once.',{y:H-170});
+    yazi(t,6.5,8.45,'150 metrede iki tüfek eş zamanlı ateşler.','At 150 m both guns fire; the metal cloud kills.',{y:H-170,renk:C.tehdit});
+    if(YAZI&&tur==='hava'){metin('Konsept görsel · Yeni Tip Karakol Botu (Tuzla sınıfı)',W-64,H-56,{size:15,w:400,fam:FB,color:'#dfe4ea',alpha:0.9*yum(P(us,0.3,1.0)),align:'right'});
+      if(i>0)metin('Karakol botu  ·  Korvet ve fırkateyn  ·  Çıkarma ve lojistik gemisi  ·  İnsansız deniz aracı  ·  Liman ve deniz üssü',110,H-88,{size:19,w:500,ls:1,color:C.brass,alpha:yum(P(us,1.2,2.0))*(1-yum(P(u,d-0.55,d-0.1)))});}}
   else{yazi(t,g[1][0]+0.15,g[2][0]+1.4,'Tespit ve otonom takip.','Detection and autonomous tracking.',{y:H-170});yazi(t,g[2][0]+1.6,g[4][0]-0.05,'150 metrede fiziksel imha.','Physical defeat at 150 m.',{y:H-170,renk:C.tehdit});}
-  const s0=g[g.length-1][0]+(ad==='arac'?0.5:0.3);yazi(t,s0,d-0.1,K.alt,K.altEn,{renk:C.temiz});}
+  const s0=g[g.length-1][0]+(ad==='arac'?0.5:0.3);yazi(t,s0,d-0.1,K.alt,K.altEn,ad==='gemi'?{renk:C.temiz,y:H-170,size:50}:{renk:C.temiz});}
 function kuleTanitimi(u,d){/* önce kulenin 3B açılış çekimi (karanlıktan ışığa, dönen kamera), sonra stüdyo karesi üstünde dört ana parça */const A=3.3;
   let G=null;if(u<A&&SEQ.length)c.drawImage(SEQ[Math.min(SEQ.length-1,Math.floor(u*FPS+1e-6))],0,0,W,H);
   else{G=resim(IMG.kule,kar([0.54,0.47,1.0],[0.57,0.46,1.1],yum(P(u,A,d))),0,0,W,H);if(u<A+0.2){c.fillStyle=`rgba(255,246,230,${0.3*(1-(u-A)/0.2)})`;c.fillRect(0,0,W,H);}}      /* kesmede kısa ışık patlaması */
@@ -373,21 +420,21 @@ function kuleTanitimi(u,d){/* önce kulenin 3B açılış çekimi (karanlıktan 
     c.save();c.globalAlpha=a*k;c.strokeStyle='rgba(238,240,242,0.6)';c.lineWidth=1.3;c.beginPath();c.moveTo(806,y-12);c.lineTo(Math.max(826,p.x-110),y-12);c.lineTo(p.x,p.y);c.stroke();c.strokeStyle=C.brass;c.lineWidth=1.6;c.beginPath();c.arc(p.x,p.y,9,0,6.2832);c.stroke();c.fillStyle=C.brass;c.beginPath();c.arc(p.x,p.y,2.6,0,6.2832);c.fill();c.restore();
     if(YAZI){metin(String(i+1).padStart(2,'0'),110,y,{size:22,w:500,fam:FM,color:C.brass,alpha:a});metin(e[0],158,y,{size:36,w:600,alpha:a});metin(e[1],160,y+30,{size:18,w:300,fam:FB,color:'#c3cad3',alpha:a});}});}
 /* kapanış: slogan, Dron Kalkanı ve Turaç logoları, en sonda dört firmanın küçük bilgisi (Derya MAX adı yalnızca burada geçer) */
-const ORTAK=[['PROJE LİDERİ','Turaç','Sterling anti-dron mühimmatı','Project lead · Sterling ammunition'],['ATIŞ BİRİMİ','Derya Arms','Derya MAX 12 kalibre tüfekler','Firing unit · Derya MAX 12-gauge shotguns'],
-  ['KULE VE SENSÖR','Lasersan','Robotik kule ve pasif elektro-optik sensörler','Turret and sensors · passive electro-optics'],['ENTEGRASYON','Urban Savunma','Mekanik tasarım, araç ve güverte montajı','Integration · vehicle and deck mounting']];
+const ORTAK=[['PROJE LİDERİ · MÜHİMMAT','Turaç','Sterling 12 kalibre anti-dron mühimmatı','Project lead · ammunition'],['SİLAH','Derya Arms','Derya MAX 12 kalibre yarı otomatik tüfekler','Weapons · Derya MAX 12-gauge shotguns'],
+  ['KULE VE SENSÖR','Lasersan','Robotik kule ve pasif sensörler','Turret and sensors'],['PLATFORM ENTEGRASYONU','Urban Savunma','Araç ve güverte entegrasyonu','Platform integration']];
 function kapanis(u,d){const T=TK(W/2,H*0.6,lerp(1.5,1.25,yum(P(u,0,d))));zemin(T,1,false,u);const lg=yum(P(u,1.9,2.9));kubbe(T,150,C.brass,yum(P(u,0.2,1.4))*(1-0.74*lg),{dolgu:0.16,kalin:2.2});
   c.save();const p=T.pr(0,0,0);c.globalAlpha=1-lg;c.fillStyle=C.fg;c.beginPath();c.arc(p.x,p.y,4,0,6.2832);c.fill();c.restore();
   const lh=190,lw=lh*IMG.logo.width/IMG.logo.height,th=176,tw=th*IMG.turac.width/IMG.turac.height,ara=96,x0=W/2-(lw+ara+tw)/2,cy=H*0.55;
   c.save();c.globalAlpha=lg;c.drawImage(IMG.logo,x0,cy-lh/2,lw,lh);c.drawImage(IMG.turac,x0+lw+ara,cy-th/2,tw,th);c.strokeStyle='rgba(238,240,242,0.3)';c.lineWidth=1;cizgi(x0+lw+ara/2,cy-72,x0+lw+ara/2,cy+72);c.restore();
   if(!YAZI)return;const a=yum(P(u,0.5,1.5));metin('Son 150 metre bizim.',W/2,H*0.2,{size:104,w:700,ls:3,alpha:a,align:'center'});metin('The last 150 metres are ours.',W/2,H*0.2+46,{size:25,w:300,fam:FB,color:C.muted,alpha:yum(P(u,1.0,2.0)),align:'center'});
   metin('Araçta  ·  Gemide  ·  Kritik tesiste',W/2,H*0.2+104,{size:30,w:500,ls:2,color:C.brass,alpha:yum(P(u,1.4,2.4)),align:'center'});
-  metin('dronkalkani.com.tr',W/2,cy+lh/2+66,{size:28,w:500,fam:FM,ls:2,color:C.brass,alpha:lg,align:'center'});
+  metin('dronkalkani.com.tr',W/2,cy+lh/2+62,{size:28,w:500,fam:FM,ls:2,color:C.brass,alpha:lg,align:'center'});metin('DRON KALKANI BİR TURAÇ MARKASIDIR  ·  TÜRKİYE\'DE TASARLANDI VE ÜRETİLDİ',W/2,cy+lh/2+96,{size:14,w:500,ls:3,color:C.muted,alpha:lg,align:'center',golge:false});
   const fa=yum(P(u,3.0,3.6));c.save();c.globalAlpha=fa*0.5;c.strokeStyle='rgba(238,240,242,0.35)';c.lineWidth=1;cizgi(W/2-790,856,W/2+790,856);c.restore();
   ORTAK.forEach((e,i)=>{const x=W/2+(i-1.5)*400,b=yum(P(u,3.1+i*0.14,3.8+i*0.14));metin(e[0],x,888,{size:13,w:500,fam:FM,ls:2.5,color:C.brass,alpha:b,align:'center',golge:false});metin(e[1],x,923,{size:30,w:600,ls:1,alpha:b,align:'center',golge:false});
     metin(e[2],x,951,{size:16,w:400,fam:FB,color:'#c3cad3',alpha:b,align:'center',golge:false});metin(e[3],x,973,{size:13,w:300,fam:FB,color:C.muted,alpha:b,align:'center',golge:false});});}
 
 /* ---------- kurgu ---------- */
-const KURGU=[{ad:'tehdit',t0:0,g:0},{ad:'baslik',t0:7,g:0.4},{ad:'katman',t0:9.5,g:0.5},{ad:'arac',t0:19.5,g:0.7},{ad:'kule',t0:38,g:0.7},{ad:'gemi',t0:47.5,g:0.7},{ad:'tesis',t0:57,g:0.7},{ad:'kapanis',t0:66.5,g:0.9}];
+const KURGU=[{ad:'tehdit',t0:0,g:0},{ad:'baslik',t0:7,g:0.4},{ad:'katman',t0:9.5,g:0.5},{ad:'arac',t0:19.5,g:0.7},{ad:'kule',t0:38,g:0.7},{ad:'gemi',t0:47.5,g:0.7},{ad:'tesis',t0:59.5,g:0.7},{ad:'kapanis',t0:69,g:0.9}];
 KURGU.forEach((k,i)=>{const n=KURGU[i+1];k.d=(n?n.t0+n.g:DUR)-k.t0;});
 const CEKIM={tehdit:(u,d)=>tehdit(u,d),baslik:(u,d)=>baslik(u,d),katman:(u,d,t)=>katmanlar(u,d,t-KAY),arac:(u,d)=>platform(u,d,PLAT.arac,'arac'),kule:(u,d)=>kuleTanitimi(u,d),gemi:(u,d)=>platform(u,d,PLAT.gemi,'gemi'),tesis:(u,d)=>platform(u,d,PLAT.tesis,'tesis'),kapanis:(u,d)=>kapanis(u,d)};
 function cek(k,t,hedef){c=hedef;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.filter='none';c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,W,H);CEKIM[k.ad](t-k.t0,k.d,t);}

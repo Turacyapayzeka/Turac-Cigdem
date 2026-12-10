@@ -1,4 +1,4 @@
-"""Dron Kalkanı 3B simülasyon filmi (73 sn) için sentezlenmiş ses bandı.
+"""Dron Kalkanı 3B simülasyon filmi (75,5 sn) için sentezlenmiş ses bandı.
 
     python3 render/ses/simulasyon_ses.py render/out/simulasyon-ses.wav
     ffmpeg -i render/out/simulasyon-ses.wav -af loudnorm=I=-17:TP=-1.5:LRA=11 -b:a 192k simulasyon/assets/ses.mp3
@@ -8,27 +8,29 @@ Zamanlar simulasyon/index.html içindeki kurguyla aynıdır. Tamamı sentezdir; 
 import sys, math, wave
 import numpy as np
 
-SR = 48000; DUR = 73.0; N = int(SR * DUR)
+SR = 48000; DUR = 75.5; N = int(SR * DUR)
 L = np.zeros(N); R = np.zeros(N); WL = np.zeros(N); WR = np.zeros(N)
 rng = np.random.default_rng(23); t_all = np.arange(N) / SR
 
 DALIS = (1.6, 5.75)                                         # açılış: dron kamerasına geçiş ve görüntünün kesildiği an
 BASLIK = 7.0                                                # logolu başlık
-B = dict(katman=9.5, arac=19.5, kule=38.0, gemi=47.5, tesis=57.0, kapanis=66.5)        # bölümlerin başlangıcı (simulasyon/index.html içindeki KURGU)
+B = dict(katman=9.5, arac=19.5, kule=38.0, gemi=47.5, tesis=59.5, kapanis=69.0)        # bölümlerin başlangıcı (simulasyon/index.html içindeki KURGU)
 KESME = list(B.values())                                    # bölüm geçişleri
 AGIR = (B['arac'] + 8.2083, B['arac'] + 9.7917, 0.12)       # araç bölümünde ağır çekimin başı, sonu ve hızı
 def arac_ani(tau):
     """Araç bölümünde simülasyon saatindeki bir anın (tau) filmdeki zamanı; ağır çekim arada zamanı uzatır."""
     u = 2.4 + tau; u0, u1, hiz = AGIR[0] - B['arac'], AGIR[1] - B['arac'], AGIR[2]; son = u0 + (u1 - u0) * hiz
     return B['arac'] + (u if u < u0 else u0 + (u - u0) / hiz if u < son else u1 + (u - son))
-ARA = [B['arac'] + x for x in (3.0, 4.0, 6.2, 7.0, 7.75, 8.2083, 9.7917, 12.0, 14.5)] + [B[p] + x for p in ('gemi', 'tesis') for x in (2.0, 3.0, 5.5, 7.2)]      # bölüm içi çekim değişimleri
+ARA = [B['arac'] + x for x in (3.0, 4.0, 6.2, 7.0, 7.75, 8.2083, 9.7917, 12.0, 14.5)] + [B['gemi'] + x for x in (2.8, 5.8, 7.4, 8.5)] + [B['tesis'] + x for x in (2.0, 3.0, 5.5, 7.2)]      # bölüm içi çekim değişimleri
 KUBBE = [10.1 + i * 0.5 for i in range(5)]                  # katman kubbelerinin belirişi (dıştan içe)
 DURDUR = [13.8 + i * 0.5 for i in range(5)]                 # her tehdidin kendi katmanında durdurulması
 KULE_KESME = B['kule'] + 3.3                                # kulenin 3B açılış çekiminden stüdyo karesine geçiş
 PARCA = [B['kule'] + 3.75 + i * 1.05 for i in range(4)]     # kule tanıtımında parça yazıları
 # platformlar: (ortam, tespit, kule dönüşünün başı, kilit, yaklaşan dron sesinin başı, atış (iki namlu aynı anda, tek kez), vuruş, düşüş, saha temiz)
 def sabit(p, ortam): t = B[p] + 1.4; return (ortam, t + 0.94, t + 1.6, t + 2.5, B[p] + 2.0, t + 3.89, t + 4.12, t + 4.95, t + 5.52)
-PLATFORM = [('arazi', arac_ani(1.12), arac_ani(1.6), arac_ani(2.5), B['arac'] + 3.0, arac_ani(5.64), arac_ani(5.86), arac_ani(6.81), arac_ani(7.26)), sabit('gemi', 'deniz'), sabit('tesis', 'tesis')]
+tg = B['gemi'] + 2.8                                        # deniz bölümünde simülasyon saati 360° halka görünümüyle başlar
+PLATFORM = [('arazi', arac_ani(1.12), arac_ani(1.6), arac_ani(2.5), B['arac'] + 3.0, arac_ani(5.64), arac_ani(5.86), arac_ani(6.81), arac_ani(7.26)),
+            ('deniz', tg + 0.79, tg + 1.3, tg + 2.1, tg, tg + 4.2, tg + 4.62, tg + 5.4, tg + 6.02), sabit('tesis', 'tesis')]
 
 def pan_gains(p): a = (p + 1) * math.pi / 4; return math.cos(a), math.sin(a)
 def add(sig, start, gain=1.0, pan=0.0, wet=0.0):
@@ -127,7 +129,7 @@ for ortam, tespit, don, kilit, bas, ta, vur, dus, temiz in PLATFORM:
     add(carpma(), vur, gain=0.2, pan=-0.4, wet=0.5); add(derin(0.6), dus, gain=0.22, pan=-0.3, wet=0.4)
     add(can(392.0, 2.5), temiz, gain=0.04, wet=0.6); add(can(587.33, 2.5), temiz + 0.18, gain=0.03, pan=0.2, wet=0.6)
     if ortam == 'arazi': rz = filt(noise(19.0), lo=70, hi=420) * (0.6 + 0.4 * np.sin(2 * math.pi * 0.11 * tt(19.0) + 0.7)); ort(B['arac'] + 0.2, B['kule'], rz, 0.03)
-    if ortam == 'deniz': dz = filt(noise(10.0), lo=160, hi=2400) * (0.55 + 0.45 * np.sin(2 * math.pi * 0.25 * tt(10.0) - 1)) ** 2; ort(B['gemi'] + 0.2, B['tesis'] + 0.2, dz, 0.03)
+    if ortam == 'deniz': dz = filt(noise(13.0), lo=160, hi=2400) * (0.55 + 0.45 * np.sin(2 * math.pi * 0.25 * tt(13.0) - 1)) ** 2; ort(B['gemi'] + 0.2, B['tesis'] + 0.2, dz, 0.03)
     if ortam == 'tesis': th = tt(10.0); ug = (np.sin(2 * math.pi * 50 * th) + 0.5 * np.sin(2 * math.pi * 100 * th)) * 0.5 + filt(noise(10.0), lo=90, hi=600) * 0.8; ort(B['tesis'] + 0.2, B['kapanis'] + 0.1, ug, 0.018)
 
 # ---- araç bölümünde ağır çekim: zaman yavaşlarken alçalan, hızlanırken yükselen ses; saçmaların gövdeye çarpması
@@ -155,4 +157,4 @@ cikti = sys.argv[1] if len(sys.argv) > 1 else 'simulasyon-ses.wav'
 with wave.open(cikti, 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix.T * 32767).astype('<i2').tobytes())
 db = lambda x: round(20 * math.log10(max(1e-9, float(np.sqrt(np.mean(x ** 2))))), 1)
-print('tepe', round(float(np.max(np.abs(mix))), 3), '| rms dBFS', {f'{a:g}-{b:g}': db(mix[:, int(a * SR):int(b * SR)]) for a, b in [(0, 5.75), (5.75, 7), (7, 9.5), (9.5, 19.5), (19.5, 38), (38, 47.5), (47.5, 57), (57, 66.5), (66.5, 73)]})
+print('tepe', round(float(np.max(np.abs(mix))), 3), '| rms dBFS', {f'{a:g}-{b:g}': db(mix[:, int(a * SR):int(b * SR)]) for a, b in [(0, 5.75), (5.75, 7), (7, 9.5), (9.5, 19.5), (19.5, 38), (38, 47.5), (47.5, 59.5), (59.5, 69), (69, 75.5)]})
