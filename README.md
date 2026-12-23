@@ -15,8 +15,8 @@ render/3d/pikap3b.py        Kodla kurulan çift kabin pikap ve açık arazi (ür
 render/rotus/pikap_studyo.py   Ürün filminin araç çekimi: aracın stüdyo render'ını temizler, kamerasını çözer, 3B kule katmanlarını bindirir.
 urunfilmi/                  Ürün filmi (35 sn): kurgu sayfası ve görüntüleri. Ayrıntı: docs/URUN-FILMI.md
 simulasyon/                 3B simülasyon filmi (75 sn): tehdit, katmanlar; arazide araç, deniz konfigürasyonu, rafineri. Ayrıntı: docs/SIMULASYON-FILMI.md
-simulasyon/bant.html        Reklam bandı (830×230, DefenseHere ana sayfası): filmin geniş arazi sahnesinden. Ayrıntı: docs/REKLAM-BANDI.md
-render/bant.mjs             Reklam bandını hareketli WebP ve GIF olarak üretir (surumler/reklam-bandi/).
+simulasyon/bant.html        Reklam bantları (830×230, DefenseHere ana sayfası): araç, gemi, rafineri ve üçü art arda; beş alternatif. Ayrıntı: docs/REKLAM-BANDI.md
+render/bant.mjs             Reklam bantlarını hareketli WebP ve GIF olarak üretir (--alt A…E; surumler/reklam-bandi/).
 render/3d/simfilm.py        Simülasyon filminin Blender tarafı: kule ve namlu konumları, kulenin dönüş kareleri.
 render/rotus/sim_kareler.py Kule dönüş karelerini arka plana bindirir.
 render/ses/simulasyon_ses.py   Simülasyon filminin sentez ses bandı.

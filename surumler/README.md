@@ -45,12 +45,15 @@ node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 21 --out surumle
 
 ## Reklam bandı
 
-DefenseHere ana sayfasındaki reklam alanı için hareketli bant (23 Aralık 2026). Kaynak: `simulasyon/bant.html`; ayrıntı: `docs/REKLAM-BANDI.md`. Dosyalar küçük olduğu için depoda durur.
+DefenseHere ana sayfasındaki reklam alanı için hareketli bantlar (23 Aralık 2026): beş alternatif, her biri Türkçe ve İngilizce, WebP ve GIF. Kaynak: `simulasyon/bant.html`; ayrıntı: `docs/REKLAM-BANDI.md`. Dosyalar küçük olduğu için depoda durur.
 
-| Dosya | Ölçü | Süre | Açıklama |
-|---|---|---:|---|
-| `reklam-bandi/dron-kalkani-830x230-tr.webp`, `.gif` | 830×230 | 8 sn | Türkçe. Tek geniş kadraj: kuleli araç, sağdan gelen dron, 800 m ve 150 m işaretleri. WebP 262 KB, GIF 509 KB. |
-| `reklam-bandi/dron-kalkani-830x230-en.webp`, `.gif` | 830×230 | 8 sn | İngilizce yazılarla aynı bant. |
+| Dosya (`reklam-bandi/dron-kalkani-830x230-…`) | Süre | Açıklama |
+|---|---:|---|
+| `A-arac-tr`, `-en` | 8 sn | Araç üstü; Dron Kalkanı logosu solda, Turaç sağ alt köşede. |
+| `B-arac-logolar-sagda-tr`, `-en` | 8 sn | Araç üstü; iki logo sağdaki panelde. |
+| `C-gemi-tr`, `-en` | 8 sn | Karakol botu; dron denize düşer. |
+| `D-rafineri-tr`, `-en` | 8 sn | Rafineri kulesi, alacakaranlık. |
+| `E-uc-platform-tr`, `-en` | 15,6 sn | Araç, gemi ve rafineri art arda. |
 
 ## Ürün filmi
 

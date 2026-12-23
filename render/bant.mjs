@@ -21,8 +21,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : def; };
 const DIL = opt('dil', 'tr') === 'en' ? 'en' : 'tr';
-const OUT = path.resolve(ROOT, opt('out', `surumler/reklam-bandi/dron-kalkani-830x230-${DIL}`));   // uzantısız
-const KARELER = path.resolve(ROOT, `render/out/bant-${DIL}`);
+const ADLAR = { A: 'A-arac', B: 'B-arac-logolar-sagda', C: 'C-gemi', D: 'D-rafineri', E: 'E-uc-platform' };   // alternatifler: simulasyon/bant.html içindeki ALTLAR
+const ALT = ADLAR[opt('alt', 'A')] ? opt('alt', 'A') : 'A';
+const OUT = path.resolve(ROOT, opt('out', `surumler/reklam-bandi/dron-kalkani-830x230-${ADLAR[ALT]}-${DIL}`));   // uzantısız
+const KARELER = path.resolve(ROOT, `render/out/bant-${ALT}-${DIL}`);
 const STILLS = opt('stills', null);
 const KALITE = opt('kalite', '74'), GIFKAYIP = opt('gifkayip', '60'), RENK = opt('renk', '256');
 const EN = +opt('en', 830), BOY = Math.round(EN * 230 / 830);
@@ -40,7 +42,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
 page.on('pageerror', e => console.error('sayfa hatası:', e.message));
-await page.goto(`http://127.0.0.1:${server.address().port}/bant.html?render=1&dil=${DIL}`);
+await page.goto(`http://127.0.0.1:${server.address().port}/bant.html?render=1&alt=${ALT}&dil=${DIL}`);
 await page.waitForFunction(() => window.__bant && (window.__bant.ready || window.__bant.error), null, { timeout: 180000 });
 const bant = await page.evaluate(() => ({ DUR: window.__bant.DUR, FPS: window.__bant.FPS, W: window.__bant.W, H: window.__bant.H, error: window.__bant.error }));
 if (bant.error) { console.error(bant.error); process.exit(1); }
