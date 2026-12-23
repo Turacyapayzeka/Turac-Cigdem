@@ -43,6 +43,15 @@ node render/render.mjs --sayfa simulasyon --crf 21 --out surumler/simulasyon-fil
 node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 21 --out surumler/simulasyon-filmi-75sn-yazisiz.mp4
 ```
 
+## Reklam bandı
+
+DefenseHere ana sayfasındaki reklam alanı için hareketli bant (23 Aralık 2026). Kaynak: `simulasyon/bant.html`; ayrıntı: `docs/REKLAM-BANDI.md`. Dosyalar küçük olduğu için depoda durur.
+
+| Dosya | Ölçü | Süre | Açıklama |
+|---|---|---:|---|
+| `reklam-bandi/dron-kalkani-830x230-tr.webp`, `.gif` | 830×230 | 8 sn | Türkçe. Tek geniş kadraj: kuleli araç, sağdan gelen dron, 800 m ve 150 m işaretleri. WebP 262 KB, GIF 509 KB. |
+| `reklam-bandi/dron-kalkani-830x230-en.webp`, `.gif` | 830×230 | 8 sn | İngilizce yazılarla aynı bant. |
+
 ## Ürün filmi
 
 Tanıtım filminden ayrı, fuar ekranı için 35 saniyelik sinematik ürün filmi (17 Kasım 2026). Kaynak: `urunfilmi/`; ayrıntı: `docs/URUN-FILMI.md`. 18 Kasım'da araç çekimi yenilendi: araç artık kullanıcının stüdyo render'ı, kule kasaya 3B olarak yerleştirildi.

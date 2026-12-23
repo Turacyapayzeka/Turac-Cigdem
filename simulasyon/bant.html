@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dron Kalkanı · reklam bandı 830×230</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Reklam bandının önizleme sayfası: üstte gerçek ölçü (830×230), altında masaüstündeki üçlü sırada göründüğü ölçü. */
+:root{--bg:#0a0c0f;--panel:#12161b;--line:#232a33;--fg:#e9ecef;--muted:#8b949f;--brass:#d4a853;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Saira",system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font:600 24px "Saira Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.meta,.etiket{font:400 12px "JetBrains Mono",ui-monospace,monospace;color:var(--muted);letter-spacing:.04em}
+.kutu{background:#e9ebee;padding:14px;overflow-x:auto}
+canvas{display:block;max-width:100%;height:auto}
+#bant{width:830px;aspect-ratio:830/230}
+#kucuk{width:403px;aspect-ratio:830/230}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:500 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:9px 14px;text-decoration:none;min-height:20px}
+.btn:hover,.btn[aria-current="true"]{border-color:var(--brass);color:var(--brass)}
+.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#film{position:absolute;width:0;height:0;border:0;visibility:hidden}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Dron Kalkanı · reklam bandı</h1>
+  <div class="meta">830×230 piksel · 8 sn döngü · 12,5 kare/sn · sahne 3B simülasyon filminin geniş arazi çekimi</div>
+  <div class="etiket" id="durum">FİLM YÜKLENİYOR</div>
+  <div class="kutu"><canvas id="bant" width="1660" height="460" aria-label="Dron Kalkanı reklam bandı"></canvas></div>
+  <div class="etiket">MASAÜSTÜNDE ÜÇLÜ SIRADA GÖRÜNDÜĞÜ ÖLÇÜ (YAKLAŞIK 400 PİKSEL)</div>
+  <div class="kutu"><canvas id="kucuk" width="806" height="224" aria-hidden="true"></canvas></div>
+  <div class="bar"><a class="btn" id="trBtn" href="?dil=tr">TÜRKÇE</a><a class="btn" id="enBtn" href="?dil=en">ENGLISH</a></div>
+</div>
+<iframe id="film" src="index.html?render=1&temiz=1" title="film kaynağı" aria-hidden="true" tabindex="-1"></iframe>
+
+<script>
+(()=>{'use strict';
+/* Bant, simülasyon filminin (index.html) geniş arazi sahnesinden kurulur: film gizli bir çerçevede çizilir, bu sayfa onu
+   sabit ve geniş tek kadrajda banda yerleştirir (masaüstü maketteki düzen: solda kuleli araç, sağdan gelen dron,
+   zeminde 800 m ve 150 m işaretleri). Logolar, işaretler, takip çizgisi ve açıklama yazıları bu sayfada çizilir. */
+const BW=830,BH=230,FPS=12.5,DUR=8;
+const QS=new URLSearchParams(location.search),RENDER=QS.get('render')==='1',DIL=QS.get('dil')==='en'?'en':'tr',OLCEK=Math.min(3,Math.max(1,+QS.get('olcek')||2));
+const C={fg:'#eef0f2',brass:'#d4a853',tespit:'#8fc4ee',tehdit:'#e8674c',temiz:'#63c794',zemin:'#070a0e'};
+const FD='"Saira Condensed","Arial Narrow",sans-serif',FM='"JetBrains Mono",ui-monospace,monospace';
+const tuval=document.getElementById('bant'),kucuk=document.getElementById('kucuk');tuval.width=BW*OLCEK;tuval.height=BH*OLCEK;
+const c=tuval.getContext('2d',{alpha:false}),ck=kucuk.getContext('2d',{alpha:false});
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,p)=>a+(b-a)*p,P=(t,a,b)=>clamp((t-a)/(b-a)),yum=p=>p*p*(3-2*p),eo=p=>1-Math.pow(1-p,3);
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`;}
+function yaz(s,o){c.font=`${o.w||600} ${o.size}px ${o.fam||FD}`;if('letterSpacing' in c)c.letterSpacing=(o.ls||0)+'px';}
+function metin(s,x,y,o){c.save();c.globalAlpha*=o.alpha==null?1:o.alpha;yaz(s,o);c.fillStyle=o.color||C.fg;c.textAlign=o.align||'left';c.textBaseline='alphabetic';if(o.golge){c.shadowColor='rgba(0,0,0,0.85)';c.shadowBlur=o.golge;}c.fillText(s,x,y);c.restore();}
+function genislik(s,o){c.save();yaz(s,o);const w=c.measureText(s).width;c.restore();return w;}
+function kutu(x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);c.lineTo(x+r,y+h);c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();}
+
+/* sahne: filmin geniş arazi karesi tam genişlikte çizilir (kadraj sabit), bandı dolduran yatay şeridi alınır ve aynalanır
+   (maketteki gibi araç solda, dron sağdan gelir). KY, KH: film tuvalindeki şerit; SX, SW: şeridin banttaki yeri. */
+const KADRAJ=[0.5,0.5,1],KY=320,KH=538.5,SX=10,SW=820,RENK='contrast(1.07) saturate(1.45) sepia(0.2)';
+const B=p=>({x:SX+SW-p.x*SW/1920,y:(p.y-KY)*BH/KH});
+/* simülasyon zamanlaması (saniye): dron sağ kenardan girer, kule döner ve izler, 150 m işaretinin üstünde tek atışta vurur */
+const Z={t0:0,gel:[0,2.78],don:[1.2,1.9],atis:[2.78],vur:3.0,ucus:0.22,genis:0,h:[90,34]};
+const SAHNE={Z,dronKat:2,rGir:16.4,rVur:7.4,dusHiz:1.4};      /* dron biraz büyük çizilir (küçük ölçüde seçilsin); vurulunca işaretin yanına düşer */
+const AGIR=[2.78,3.85,0.3];                           /* atış ve vuruş ağır çekimde: [bant başlangıç, bitiş, hız] */
+const simAni=t=>t<AGIR[0]?t:t<AGIR[1]?AGIR[0]+(t-AGIR[0])*AGIR[2]:AGIR[0]+(AGIR[1]-AGIR[0])*AGIR[2]+(t-AGIR[1]);
+const R_TESPIT=13,TESPIT=(SAHNE.rGir-R_TESPIT)/(SAHNE.rGir-SAHNE.rVur)*Z.vur;   /* 800 m işaretinin üstünden geçtiği an */
+const SLOGAN=5.2;
+const YAZI={tr:{a:['800 METREDE TESPİT EDER','OTONOM TAKİP EDER','150 METREDE VURUR'],slogan:'SON 150 METRE BİZİM.',tespit:'TESPİT',imha:'İMHA',etiket:'3B SİMÜLASYON · ÖLÇEKSİZ GÖSTERİM'},
+            en:{a:['DETECTS AT 800 METRES','TRACKS AUTONOMOUSLY','DESTROYS AT 150 METRES'],slogan:'THE LAST 150 METRES ARE OURS.',tespit:'DETECT',imha:'DEFEAT',etiket:'3D SIMULATION · NOT TO SCALE'}}[DIL];
+const IMG={};let F=null;
+
+function isaret(p,ust,alt,renk,guc){/* zemindeki mesafe işareti: halka ve maketteki gibi siyah etiket; guc: vurgu (0–1) */
+  c.save();c.fillStyle=rgba(renk,0.1+0.14*guc);c.strokeStyle=rgba(renk,0.75+0.25*guc);c.lineWidth=2+guc;c.beginPath();c.ellipse(p.x,p.y,19,8.5,0,0,6.2832);c.fill();c.stroke();
+  if(guc>0){c.strokeStyle=rgba(renk,0.5*guc);c.lineWidth=1.2;c.beginPath();c.ellipse(p.x,p.y,19+16*guc,8.5+7*guc,0,0,6.2832);c.stroke();}c.restore();
+  const o1={size:19,w:700,ls:0.5},o2={size:12.5,w:600,ls:1.2},w1=genislik(ust,o1),w2=genislik(alt,o2),w=w1+w2+25,h=24,x=clamp(p.x-w/2,4,BW-w-4),y=p.y+13;
+  kutu(x,y,w,h,4);c.fillStyle='rgba(9,11,14,0.94)';c.fill();c.strokeStyle=rgba(renk,0.35+0.65*guc);c.lineWidth=1.4;c.stroke();
+  metin(ust,x+8,y+18.5,o1);metin(alt,x+w1+17,y+17,{...o2,color:renk});}
+function hedefKutusu(p,r,renk){const k=r*0.42;c.save();c.strokeStyle=renk;c.lineWidth=3;c.shadowColor='rgba(0,0,0,0.7)';c.shadowBlur=3;
+  for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.moveTo(p.x+sx*r,p.y+sy*(r-k));c.lineTo(p.x+sx*r,p.y+sy*r);c.lineTo(p.x+sx*(r-k),p.y+sy*r);c.stroke();}c.restore();}
+function aciklama(t){/* sahnenin üstünde, ne olduğunu söyleyen büyük yazı */
+  const x=242,y=9;let s,renk,a,alt=null;
+  if(t<SLOGAN){const i=t<Z.don[1]?0:t<Z.atis[0]?1:2,t0=[0.1,Z.don[1],Z.atis[0]][i],t1=[Z.don[1],Z.atis[0],SLOGAN][i];s=YAZI.a[i];renk=[C.brass,C.tespit,C.tehdit][i];a=yum(P(t,t0,t0+0.2))*(1-yum(P(t,t1-0.16,t1)));}
+  else{s=YAZI.slogan;renk=C.temiz;a=yum(P(t,SLOGAN,SLOGAN+0.3));alt='dronkalkani.com.tr';}
+  if(a<=0)return;const o={size:alt?30:28,w:700,ls:1},w=Math.max(genislik(s,o),alt?genislik(alt,{size:15,w:500,fam:FM}):0)+30,h=alt?62:38;
+  c.save();c.globalAlpha=a;kutu(x,y,w,h,4);c.fillStyle='rgba(9,11,14,0.86)';c.fill();c.fillStyle=renk;c.fillRect(x,y+5,4,h-10);
+  metin(s,x+16,y+(alt?31:28),o);if(alt)metin(alt,x+16,y+52,{size:15,w:500,fam:FM,ls:0.3,color:C.brass});c.restore();}
+function marka(){/* sol blok: Dron Kalkanı logosu, altında Turaç */
+  const g=c.createLinearGradient(0,0,236,0);g.addColorStop(0,'rgba(7,10,14,1)');g.addColorStop(0.76,'rgba(7,10,14,0.96)');g.addColorStop(1,'rgba(7,10,14,0)');c.fillStyle=g;c.fillRect(0,0,236,BH);
+  const lw=172,lh=lw*IMG.logo.height/IMG.logo.width;c.drawImage(IMG.logo,9,12,lw,lh);
+  const r=31,tx=9+lw/2,ty=BH-r-11,th=2*r*IMG.turac.height/IMG.turac.width;c.drawImage(IMG.turac,tx-r,ty-th/2,2*r,th);}
+
+function ciz(t){t=((t%DUR)+DUR)%DUR;t=Math.floor(t*FPS+1e-6)/FPS;                 /* kare ızgarasına oturt: önizleme ile dosya aynı kareleri gösterir */
+  c.setTransform(OLCEK,0,0,OLCEK,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.imageSmoothingQuality='high';
+  const tau=simAni(t),iz=F.genis(KADRAJ,tau,SAHNE);
+  c.fillStyle='#000';c.fillRect(0,0,BW,BH);c.save();c.filter=RENK;c.translate(SX+SW,0);c.scale(-1,1);c.drawImage(F.tuval,0,KY,1920,KH,0,0,SW,BH);c.restore();
+  const vur=tau>=Z.vur?tau-Z.vur:null,namlu=B(iz.namlu),dron=iz.dron?B(iz.dron):null,p8=B(iz.zemin(R_TESPIT)),p1=B(iz.inis),hedef=B(iz.nokta(SAHNE.rVur));
+  /* işaretler: 800 m dron üstünden geçerken, 150 m vuruşta yanar */
+  isaret(p8,'800 m',YAZI.tespit,C.brass,tau<TESPIT?0:1-0.75*yum(P(tau,TESPIT+0.3,TESPIT+1.2)));
+  isaret(p1,'150 m',YAZI.imha,vur==null?C.tehdit:C.temiz,vur==null?yum(P(tau,Z.atis[0]-0.5,Z.atis[0])):1-0.4*yum(P(vur,1.6,2.6)));
+  if(dron&&vur==null&&tau>=TESPIT){const renk=tau<Z.don[1]?C.brass:tau<Z.atis[0]?C.tespit:C.tehdit,kilit=eo(P(tau,TESPIT,TESPIT+0.35));
+    if(tau>=Z.don[0]){/* takip çizgisi: namludan drona */c.save();c.globalAlpha=yum(P(tau,Z.don[0],Z.don[1]));c.strokeStyle=rgba(renk,0.95);c.lineWidth=2.2;c.shadowColor='rgba(0,0,0,0.5)';c.shadowBlur=2;c.setLineDash([8,6]);c.lineDashOffset=-t*30;c.beginPath();c.moveTo(namlu.x,namlu.y);c.lineTo(dron.x,dron.y);c.stroke();c.restore();}
+    hedefKutusu(dron,lerp(58,40,kilit),renk);}
+  if(tau>=Z.atis[0]&&tau<Z.vur+0.02){/* atış: namludan hedefe ilerleyen ışıklı iz (filmdeki saçmaların üstünde, küçük ölçüde de görünsün diye) */
+    const g=P(tau,Z.atis[0],Z.vur),a=lerp(namlu.x,hedef.x,Math.max(0,g-0.3)),b=lerp(namlu.y,hedef.y,Math.max(0,g-0.3)),u=lerp(namlu.x,hedef.x,g),v=lerp(namlu.y,hedef.y,g);
+    c.save();c.globalCompositeOperation='lighter';c.lineCap='round';const gr=c.createLinearGradient(a,b,u,v);gr.addColorStop(0,'rgba(255,214,140,0)');gr.addColorStop(1,'rgba(255,236,190,0.85)');c.strokeStyle=gr;c.lineWidth=5;c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke();c.restore();}
+  for(const [p,t0,sure,r] of [[namlu,Z.atis[0],0.07,34],[hedef,Z.vur,0.12,54]]){const q=(tau-t0)/sure;if(q<0||q>=1)continue;/* namlu ateşi ve vuruş parlaması */
+    c.save();c.globalCompositeOperation='lighter';const gr=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r*(0.6+q*0.6));gr.addColorStop(0,`rgba(255,240,205,${0.95*(1-q)})`);gr.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=gr;c.fillRect(p.x-r*1.3,p.y-r*1.3,r*2.6,r*2.6);c.restore();}
+  metin(YAZI.etiket,242,BH-8,{size:10.5,w:500,fam:FM,ls:1.2,color:'rgba(238,240,242,0.8)',golge:4});
+  aciklama(t);marka();
+  c.setTransform(1,0,0,1,0,0);ck.drawImage(tuval,0,0,kucuk.width,kucuk.height);}
+
+const yukle=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error(src));im.src=src;});
+const filmHazir=new Promise((res,rej)=>{const cer=document.getElementById('film'),t0=Date.now();(function bak(){const f=cer.contentWindow&&cer.contentWindow.__film;if(f&&f.ready)return res(f);if(Date.now()-t0>120000)return rej(new Error('film yüklenemedi'));setTimeout(bak,100);})();});
+const yazilar=Promise.race([Promise.allSettled(['700 30px "Saira Condensed"','600 13px "Saira Condensed"','500 15px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,5000))]);
+document.getElementById(DIL+'Btn').setAttribute('aria-current','true');
+Promise.all([filmHazir.then(f=>{F=f;}),yukle('assets/logo.png').then(im=>{IMG.logo=im;}),yukle('assets/logo-turac.png').then(im=>{IMG.turac=im;}),yazilar]).then(()=>{
+  document.getElementById('durum').textContent=DIL==='en'?'İNGİLİZCE SÜRÜM':'TÜRKÇE SÜRÜM';
+  if(RENDER){window.__bant={DUR,FPS,W:tuval.width,H:tuval.height,renderFrame(t){ciz(t);return tuval.toDataURL('image/png');},ready:true};return;}
+  const b=performance.now();(function tik(ts){ciz((ts-b)/1000);requestAnimationFrame(tik);})(b);
+}).catch(e=>{document.getElementById('durum').textContent='HATA: '+e.message;window.__bant={error:String(e.message||e)};});
+})();
+</script>
+</body>
+</html>
