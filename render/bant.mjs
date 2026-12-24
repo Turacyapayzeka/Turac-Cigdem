@@ -3,10 +3,11 @@
  * Kullanım:
  *   node render/bant.mjs --alt E                 -> surumler/reklam-bandi/dron-kalkani-830x230-E-uc-platform-tr.webp ve .gif
  *                                                   (alt: A araç, B araç/logolar sağda, C gemi, D rafineri, E üç platform; verilmezse A)
+ *   node render/bant.mjs --alt E --bicim yan     -> yan sütun biçimi: dron-kalkani-600x340-E-uc-platform-tr.webp ve .gif
  *   node render/bant.mjs --alt E --dil en        -> İngilizce sürüm (…-en.webp, …-en.gif)
- *   node render/bant.mjs --alt D --stills 0.5,1.5,3.3,6  -> verilen bant saniyelerinde PNG kareler (render/out/bant-<alt>-<dil>/stills/)
+ *   node render/bant.mjs --alt D --stills 0.5,1.5,3.3,6  -> verilen bant saniyelerinde PNG kareler (render/out/<biçim>-<alt>-<dil>/stills/)
  *   node render/bant.mjs --kalite 68 --gifkayip 90 --renk 160   -> dosya boyutunu küçültmek için (varsayılan: 74, 60, 256)
- * Kareler sayfada iki kat ölçüde (1660×460) çizilir, dosyalar 830×230'a küçültülür.
+ * Kareler sayfada iki kat ölçüde (1660×460 ya da 1200×680) çizilir, dosyalar 830×230'a ya da 600×340'a küçültülür.
  * Gereksinim: Playwright (Chromium) ve ffmpeg. gifsicle kuruluysa GIF onunla küçültülür (yoksa bu adım atlanır).
  */
 import { createRequire } from 'node:module';
@@ -24,11 +25,12 @@ const opt = (name, def) => { const i = args.indexOf('--' + name); return i >= 0 
 const DIL = opt('dil', 'tr') === 'en' ? 'en' : 'tr';
 const ADLAR = { A: 'A-arac', B: 'B-arac-logolar-sagda', C: 'C-gemi', D: 'D-rafineri', E: 'E-uc-platform' };   // alternatifler: simulasyon/bant.html içindeki ALTLAR
 const ALT = ADLAR[opt('alt', 'A')] ? opt('alt', 'A') : 'A';
-const OUT = path.resolve(ROOT, opt('out', `surumler/reklam-bandi/dron-kalkani-830x230-${ADLAR[ALT]}-${DIL}`));   // uzantısız
-const KARELER = path.resolve(ROOT, `render/out/bant-${ALT}-${DIL}`);
+const BICIM = opt('bicim', 'bant') === 'yan' ? 'yan' : 'bant';   // bant: 830×230 (ana sayfa) · yan: 600×340 (iç sayfalardaki yan sütun)
+const OUT = path.resolve(ROOT, opt('out', `surumler/reklam-bandi/dron-kalkani-${BICIM === 'yan' ? '600x340' : '830x230'}-${ADLAR[ALT]}-${DIL}`));   // uzantısız
+const KARELER = path.resolve(ROOT, `render/out/${BICIM}-${ALT}-${DIL}`);
 const STILLS = opt('stills', null);
 const KALITE = opt('kalite', '74'), GIFKAYIP = opt('gifkayip', '60'), RENK = opt('renk', '256');
-const EN = +opt('en', 830), BOY = Math.round(EN * 230 / 830);
+const EN = +opt('en', BICIM === 'yan' ? 600 : 830), BOY = Math.round(EN * (BICIM === 'yan' ? 340 / 600 : 230 / 830));
 const KOKDIZIN = path.resolve(ROOT, 'simulasyon');
 const MIME = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 
@@ -43,7 +45,7 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
 page.on('pageerror', e => console.error('sayfa hatası:', e.message));
-await page.goto(`http://127.0.0.1:${server.address().port}/bant.html?render=1&alt=${ALT}&dil=${DIL}`);
+await page.goto(`http://127.0.0.1:${server.address().port}/bant.html?render=1&alt=${ALT}&dil=${DIL}${BICIM === 'yan' ? '&bicim=yan' : ''}`);
 await page.waitForFunction(() => window.__bant && (window.__bant.ready || window.__bant.error), null, { timeout: 180000 });
 const bant = await page.evaluate(() => ({ DUR: window.__bant.DUR, FPS: window.__bant.FPS, W: window.__bant.W, H: window.__bant.H, error: window.__bant.error }));
 if (bant.error) { console.error(bant.error); process.exit(1); }
