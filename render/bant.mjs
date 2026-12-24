@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /* Reklam bandı (simulasyon/bant.html) render betiği: 830×230 hareketli WebP ve GIF üretir.
  * Kullanım:
- *   node render/bant.mjs                         -> surumler/reklam-bandi/dron-kalkani-830x230-tr.webp ve .gif
- *   node render/bant.mjs --dil en                -> İngilizce sürüm (…-en.webp, …-en.gif)
- *   node render/bant.mjs --stills 0.5,1.5,3.3,6  -> verilen bant saniyelerinde PNG kareler (render/out/bant-<dil>/stills/)
+ *   node render/bant.mjs --alt E                 -> surumler/reklam-bandi/dron-kalkani-830x230-E-uc-platform-tr.webp ve .gif
+ *                                                   (alt: A araç, B araç/logolar sağda, C gemi, D rafineri, E üç platform; verilmezse A)
+ *   node render/bant.mjs --alt E --dil en        -> İngilizce sürüm (…-en.webp, …-en.gif)
+ *   node render/bant.mjs --alt D --stills 0.5,1.5,3.3,6  -> verilen bant saniyelerinde PNG kareler (render/out/bant-<alt>-<dil>/stills/)
  *   node render/bant.mjs --kalite 68 --gifkayip 90 --renk 160   -> dosya boyutunu küçültmek için (varsayılan: 74, 60, 256)
  * Kareler sayfada iki kat ölçüde (1660×460) çizilir, dosyalar 830×230'a küçültülür.
  * Gereksinim: Playwright (Chromium) ve ffmpeg. gifsicle kuruluysa GIF onunla küçültülür (yoksa bu adım atlanır).
