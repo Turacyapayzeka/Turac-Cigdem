@@ -210,7 +210,7 @@ function ciz(t){t=((t%DUR)+DUR)%DUR;t=Math.floor(t*FPS+1e-6)/FPS;               
 
 const yukle=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error(src));im.src=src;});
 const filmHazir=new Promise((res,rej)=>{const cer=document.getElementById('film'),t0=Date.now();(function bak(){const f=cer.contentWindow&&cer.contentWindow.__film;if(f&&f.ready)return res(f);if(Date.now()-t0>120000)return rej(new Error('film yüklenemedi'));setTimeout(bak,100);})();});
-const yazilar=Promise.race([Promise.allSettled(['700 46px "Saira Condensed"','700 52px "Saira Condensed"','500 20px "JetBrains Mono"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,5000))]);
+const yazilar=Promise.race([Promise.allSettled(['700 46px "Saira Condensed"','700 52px "Saira Condensed"','500 20px "JetBrains Mono"'].map(f=>document.fonts.load(f,'Aa09 İıŞşĞğÇçÖöÜü'))),new Promise(r=>setTimeout(r,5000))]);
 const sorgu=(alt,dil,bicim=BICIM)=>`?alt=${alt}&dil=${dil}${bicim==='yan'?'&bicim=yan':''}`;
 document.getElementById('bicimler').innerHTML=[['bant','BANT 830×230 · ANA SAYFA'],['yan','YAN SÜTUN 600×340 · İÇ SAYFALAR']].map(([b,ad])=>`<a class="btn" href="${sorgu(ALT,DIL,b)}"${b===BICIM?' aria-current="true"':''}>${ad}</a>`).join('');
 document.getElementById('kucukEtiket').textContent=YAN?'İÇ SAYFALARDAKİ YAN SÜTUNDA GÖRÜNDÜĞÜ ÖLÇÜ (250 PİKSEL)':'ANA SAYFADAKİ ÜÇLÜ SIRADA GÖRÜNDÜĞÜ ÖLÇÜ (YAKLAŞIK 400 PİKSEL)';
