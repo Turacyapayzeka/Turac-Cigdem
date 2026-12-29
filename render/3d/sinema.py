@@ -1,0 +1,330 @@
+"""Simülasyon filminin sinematik sürümü (29 Aralık 2026): gün batımı ışığı ve tamamı 3B kare dizileri.
+
+    isik       Araç görüntülerinin yeniden aydınlatılması için aynı sahne iki ışıkla render edilir: kapalı hava ve gün batımı.
+               İkisinin oranı render/rotus/sinema_isik.py ile aracın kendi görüntüsüne uygulanır (araç render'ı ve markası değişmez).
+               --kare genis | yakin | uzak      --hal kapali | aksam
+    dronlar    Geniş araç planındaki dronun saydam zeminli kareleri (uçuş ve takla), gün batımı ışığında
+    kovalama   Alçaktan uçan dronun arkasından ve yanından giden kamera (kare dizisi)
+    sensor     Kulenin elektro-optik kamerasından yaklaşan dron, uzun odaklı mercek (kare dizisi)   --yer arazi | tesis
+    kule_cekimi  Araç üstündeki kulenin hedefe dönmesi, takip ve ateş; alçak açı, dar alan derinliği (kare dizisi)
+    vurus      Ağır çekim: metal bulutu ve dronun parçalanması (kare dizisi)
+    tesis      Rafineri platformu: kule, gelen dron, atış ve düşüş; kayan kamera (kare dizisi)   --plan genel | kule | vurus
+Ortak seçenekler: --yuzde 100 --ornek N --bas i --son j --adim k --kareler a,b --atla 1 --cikti KLASOR
+    PY=<bpy kurulu python>; $PY render/3d/sinema.py isik --kare genis --hal aksam
+"""
+import bpy, bmesh, json, math, os, random, sys, time
+import numpy as np
+from mathutils import Vector, Matrix, Euler, noise
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ARGS = sys.argv[1:]; sys.argv = [sys.argv[0], 'sinema', '--kalite', 'final']
+import urunfilmi, sahneler, pikap3b, dron3b
+from urunfilmi import kule, tripod, malzemeler, R, bagla
+KOK = os.path.dirname(os.path.abspath(__file__)); DEPO = os.path.join(KOK, '..', '..'); VARLIK = os.path.join(DEPO, 'simulasyon', 'assets')
+def opt(ad, v): return type(v)(ARGS[ARGS.index('--' + ad) + 1]) if '--' + ad in ARGS else v
+FPS = 24
+yum = lambda p: (lambda q: q * q * (3 - 2 * q))(min(1.0, max(0.0, p)))
+
+# ------------------------------------------------------------------ ışık
+GUNES_YON = Vector((-0.747, 0.664, 0.0))                # gün batımında ışığın yatay ilerleyişi: kulenin arkasından drona doğru
+def aksam(c, yuk=13.0, yon=GUNES_YON, guc=5.2, gok=0.55, aci=0.9, renk=(1.0, 0.62, 0.33)):
+    """Gün batımı: alçak ve sıcak güneş, soğuk gök ışığı."""
+    y = Vector(yon).normalized(); az = math.atan2(-y.y, -y.x)                                              # güneşin bulunduğu yön
+    w = bpy.data.worlds.new('aksam'); bpy.context.scene.world = w; w.use_nodes = True; nt = w.node_tree; bg = nt.nodes['Background']
+    s = nt.nodes.new('ShaderNodeTexSky'); s.sky_type = 'MULTIPLE_SCATTERING'; s.sun_elevation = R(max(yuk * 0.55, 2.0)); s.sun_rotation = math.pi / 2 - az; s.sun_disc = False; s.aerosol_density = 2.2
+    bg.inputs['Strength'].default_value = gok * 0.18; nt.links.new(s.outputs[0], bg.inputs['Color'])
+    ld = bpy.data.lights.new('gunes', 'SUN'); ld.energy = guc; ld.angle = R(aci); ld.color = renk; lo = bpy.data.objects.new('gunes', ld); c.objects.link(lo)
+    lo.rotation_euler = Vector((y.x * math.cos(R(yuk)), y.y * math.cos(R(yuk)), -math.sin(R(yuk)))).to_track_quat('-Z', 'Y').to_euler(); return lo, az
+
+def kapali(c):                                          # simfilm.kapali_hava ile aynı ışık
+    sahneler.sky(elev_deg=48, rot_deg=0, strength=0.07, aerosol=4.5, sun_intensity=0.0)
+    for n in bpy.context.scene.world.node_tree.nodes:
+        if n.bl_idname == 'ShaderNodeTexSky': n.sun_disc = False
+    ld = bpy.data.lights.new('gunes', 'SUN'); ld.energy = 5.0; ld.angle = R(28); ld.color = (1.0, 0.97, 0.93); lo = bpy.data.objects.new('gunes', ld); c.objects.link(lo)
+    lo.rotation_euler = Vector((-0.12, -0.62, -0.78)).to_track_quat('-Z', 'Y').to_euler()
+
+def ayar(en, boy, ornek, pozlama=0.0, ham=False):
+    sc = urunfilmi.ayar(en, boy, ornek, pozlama=pozlama); sc.cycles.samples = opt('ornek', ornek); sc.render.resolution_percentage = opt('yuzde', 100)
+    if ham:
+        sc.view_settings.view_transform = 'Raw'; sc.view_settings.look = 'None'; sc.view_settings.exposure = 0
+        sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_mode = 'RGB'; sc.render.image_settings.color_depth = '16'
+    return sc
+
+def plaka_kamerasi(sc, kare):
+    """Araç görüntülerinin paralel izdüşüm kamerası; sahne.json'daki izdüşüm matrisinden geri kurulur."""
+    S = json.load(open(os.path.join(VARLIK, 'sahne.json'))); G = S['arac_genis']; pm = G['pm']; A = np.array(G['A']) * np.array([[3840], [2160]]) / pm      # satırlar: sağ ve aşağı birim yönleri
+    sag, asagi = Vector(A[0]).normalized(), Vector(A[1]).normalized(); ileri = sag.cross(asagi).normalized()                                      # kameranın baktığı yön
+    if ileri.z > 0: ileri = -ileri
+    kule3 = Vector(G['kule3']); 
+    if kare in ('genis', 'uzak'): px, en = G['kule'], 25.0
+    else:                                               # yakın plan: ölçek iki namlunun uzaklığından
+        a, g = S['arac']['namlu'], G['namlu']; o = math.hypot((a[0][0] - a[1][0]) * 16, (a[0][1] - a[1][1]) * 9) / math.hypot((g[0][0] - g[1][0]) * 16, (g[0][1] - g[1][1]) * 9); px, en = S['arac']['kule'], 25.0 / o
+    merkez = kule3 - sag * ((px[0] - 0.5) * en) - asagi * ((px[1] - 0.5) * en * 9 / 16)
+    if kare == 'uzak': en = 100.0                        # geniş planla aynı merkez, dört katı en
+    cd = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', cd); sc.collection.objects.link(co); sc.camera = co; cd.type = 'ORTHO'; cd.ortho_scale = en; cd.clip_start = 0.1; cd.clip_end = 400; yer = merkez - ileri * 120
+    co.matrix_world = Matrix(((sag.x, -asagi.x, -ileri.x, yer.x), (sag.y, -asagi.y, -ileri.y, yer.y), (sag.z, -asagi.z, -ileri.z, yer.z), (0, 0, 0, 1))); bpy.context.view_layer.update(); return co, kule3
+
+def arazi_genislet(c, boyut=170):
+    """Ayrıntılı zemini ve otları 100 metrelik kadraja yayar (açılıştaki dalış)."""
+    from pikap3b import yukseklik, nesne, _rastgele_renk
+    uz = bpy.data.objects['arazi']
+    for v in uz.data.vertices:
+        if max(abs(v.co.x), abs(v.co.y)) < boyut / 2 + 8: v.co.z -= 0.6
+    me = bpy.data.meshes.new('zemin2'); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=420, y_segments=420, size=boyut / 2)
+    for v in bm.verts: v.co.z = yukseklik(v.co.x, v.co.y) - (0.05 if max(abs(v.co.x), abs(v.co.y)) < 34 else 0)
+    bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); o = bpy.data.objects.new('zemin2', me); o.data.materials.append(bpy.data.objects['zemin'].data.materials[0]); c.objects.link(o)
+    rnd = random.Random(21); bm = bmesh.new()
+    for i in range(5200):
+        x, y = rnd.uniform(-boyut / 2, boyut / 2), rnd.uniform(-boyut / 2, boyut / 2)
+        if math.hypot(x, y) < 24 or (abs(y) < 1.6 and x < 3): continue
+        z0 = yukseklik(x, y)
+        for k in range(rnd.randint(6, 12)):
+            b = rnd.uniform(0, 6.2832); h = rnd.uniform(0.10, 0.38); e = rnd.uniform(0.1, 0.55); g = rnd.uniform(0.004, 0.008); kk = Vector((x + rnd.uniform(-0.06, 0.06), y + rnd.uniform(-0.06, 0.06), z0 - 0.01)); yo = Vector((math.cos(b), math.sin(b), 0)); ya = Vector((-yo.y, yo.x, 0)) * g
+            v = [bm.verts.new(q) for q in (kk - ya, kk + ya, kk + yo * h * e + Vector((0, 0, h)))]; bm.faces.new(v)
+    nesne('otlar2', bm, _rastgele_renk('ot2', [(0.33, 0.27, 0.11), (0.25, 0.22, 0.09), (0.15, 0.17, 0.06), (0.36, 0.30, 0.14)], rough=0.8), c, aci=0)
+
+def isik(cikti):
+    kare, hal = opt('kare', 'genis'), opt('hal', 'aksam'); sahneler.reset(); c = sahneler.coll('arazi'); pikap3b.arazi(c)
+    if kare == 'uzak': arazi_genislet(c)
+    if opt('arac', 1): pikap3b.pikap(c)
+    M = malzemeler(); kok, yat, dik = kule(c, M, 0.0, 12.0); tripod(c, M, 0.95, kok)
+    sc = ayar(opt('en', 1920), opt('en', 1920) * 9 // 16, 48, ham=not opt('goster', 0)); co, k3 = plaka_kamerasi(sc, kare); kok.rotation_euler.z = R(140); bpy.context.view_layer.update(); kok.location += k3 - dik.matrix_world.translation
+    if hal == 'aksam': aksam(c, yuk=opt('yuk', 13.0), yon=Matrix.Rotation(R(opt('don', 0.0)), 3, 'Z') @ GUNES_YON)
+    else: kapali(c)
+    if opt('goster', 0): sc.view_settings.exposure = opt('pozlama', -0.5)
+    urunfilmi.kare(os.path.join(cikti, f'{kare}-{hal}' + ('.jpg' if opt('goster', 0) else '.exr')))
+
+# ------------------------------------------------------------------ kare dizileri: ortak
+def anahtar(o, fn, n, bas=-1):
+    """Nesnenin yerini ve dönüşünü her karede anahtarlar (hareket bulanıklığı için kareler arası doğrusal)."""
+    for i in range(bas, n + 2):
+        v = fn(i / FPS)
+        for ad in ('location', 'rotation_euler', 'scale'):
+            if ad in v: setattr(o, ad, v[ad]); o.keyframe_insert(ad, frame=i)
+    ad = o.animation_data.action
+    try: egriler = ad.fcurves
+    except AttributeError: egriler = [f for l in ad.layers for st in l.strips for b in st.channelbags for f in b.fcurves]
+    for f in egriler:
+        for k in f.keyframe_points: k.interpolation = 'LINEAR'
+
+def anahtar_deger(veri, alan_, fn, n):
+    for i in range(-1, n + 2): setattr(veri, alan_, fn(i / FPS)); veri.keyframe_insert(alan_, frame=i)
+
+def cek(cikti, ad, n, en=1920, boy=1080, ornek=20, pozlama=0.0, perde=0.5):
+    sc = ayar(en, boy, ornek, pozlama=pozlama); sc.cycles.denoising_quality = 'BALANCED'; sc.cycles.denoising_prefilter = 'ACCURATE'; sc.cycles.adaptive_threshold = 0.015; sc.render.use_persistent_data = True; sc.render.use_motion_blur = perde > 0; sc.render.motion_blur_shutter = perde; sc.cycles.max_bounces = opt('sekme', 4)
+    sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 96; d = os.path.join(cikti, ad); os.makedirs(d, exist_ok=True)
+    liste = [int(v) for v in opt('kareler', '').split(',') if v] or list(range(opt('bas', 0), min(opt('son', n), n), opt('adim', 1)))
+    for i in liste:
+        yol = os.path.join(d, f'k{i:03d}.jpg')
+        if os.path.exists(yol) and opt('atla', 0): continue
+        sc.frame_set(i); t0 = time.time(); sc.render.filepath = yol; bpy.ops.render.render(write_still=True); print(f'{ad} {i}/{n} {time.time() - t0:.1f} sn', flush=True)
+
+def gok_aksam(c, yuk=7.0, yon=GUNES_YON, guc=4.5, gok=0.11, bulut=0.7, aerosol=2.0, renk=(1.0, 0.60, 0.32), aci=0.6):
+    """Perspektif çekimler için gün batımı göğü (güneş diski yok; ışığı ayrı güneş verir), ince bulutlar."""
+    y = Vector(yon).normalized(); az = math.atan2(-y.y, -y.x); sahneler.sky(elev_deg=yuk * 0.6, rot_deg=0, strength=gok, aerosol=aerosol, sun_intensity=0.0)
+    for n in bpy.context.scene.world.node_tree.nodes:
+        if n.bl_idname == 'ShaderNodeTexSky': n.sun_disc = False; n.sun_rotation = math.pi / 2 - az
+    if bulut: pikap3b.bulutlar(bulut)
+    ld = bpy.data.lights.new('gunes', 'SUN'); ld.energy = guc; ld.angle = R(aci); ld.color = renk; lo = bpy.data.objects.new('gunes', ld); c.objects.link(lo)
+    lo.rotation_euler = Vector((y.x * math.cos(R(yuk)), y.y * math.cos(R(yuk)), -math.sin(R(yuk)))).to_track_quat('-Z', 'Y').to_euler(); return Vector((math.cos(az), math.sin(az), 0))     # güneşe doğru birim vektör
+
+def dron_kur(c, kanat=True, donme=1900.0, n=0, parcali=False):
+    """Dron: kullanıcının modeli + dönen gerçek kanatlar. parcali: iki kolu kopabilen sürüm. Döner: kök, kollar."""
+    kok, ledler = dron3b.dron_yukle(c, pervane=False); k = dron3b.GERCEK; govde = bpy.data.objects['dron_govde']; m = govde.data.materials[0]
+    b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (0.035, 0.037, 0.041, 1); b.inputs['Roughness'].default_value = 0.36
+    pm = urunfilmi.pbr('kanat', (0.02, 0.02, 0.022), 0.35, kenar=0.0); kollar = []; motor = [Vector((-my * k, mx * k, (mz + 2.5) * k)) for mx, my, mz in dron3b.MOTOR]
+    if parcali:
+        for i, mp in enumerate(motor):
+            o = govde.copy(); o.data = govde.data.copy(); o.name = f'kol{i}'; c.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.data)
+            icte = lambda f: (lambda q: (q.x - mp.x) ** 2 + (q.y - mp.y) ** 2 < (0.074 + 0.008 * noise.noise(q * 90)) ** 2)(f.calc_center_median())
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if not icte(f)], context='FACES'); bm.to_mesh(o.data); bm.free(); o.parent = kok; kollar.append(o)
+        bm = bmesh.new(); bm.from_mesh(govde.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if any((lambda q: (q.x - mp.x) ** 2 + (q.y - mp.y) ** 2 < (0.074 + 0.008 * noise.noise(q * 90)) ** 2)(f.calc_center_median()) for mp in motor)], context='FACES'); bm.to_mesh(govde.data); bm.free()
+    pervaneler = []
+    for i, mp in enumerate(motor):
+        e = bpy.data.objects.new(f'pervane{i}', None); c.objects.link(e); e.location = mp; e.parent = kollar[i] if parcali else kok
+        for a in (0, 180):                                                      # iki kanat: uca doğru incelen, burulan ince yüzey
+            bm = bmesh.new(); H = []
+            for j in range(9):
+                r = (0.008 + 0.080 * j / 8); g = 0.0085 * (1.0 - 0.55 * j / 8) * (0.7 if j == 0 else 1); bur = R(24 - 15 * j / 8)
+                H.append([bm.verts.new((r, s_ * g * math.cos(bur), s_ * g * math.sin(bur) + 0.0008 * u)) for s_, u in ((-1, 0), (1, 0), (1, 1), (-1, 1))])
+            for A, B in zip(H, H[1:]):
+                for q in range(4): bm.faces.new((A[q], A[(q + 1) % 4], B[(q + 1) % 4], B[q]))
+            me = bpy.data.meshes.new('kanat'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('kanat', me); o.data.materials.append(pm); c.objects.link(o); o.rotation_euler.z = R(a); o.parent = e
+        cyl_ = sahneler.cyl(0.010, (0, 0, -0.006), (0, 0, 0.004), m, c, verts=24); cyl_.parent = e; pervaneler.append(e)
+    if n:
+        for i, e in enumerate(pervaneler):
+            yon = 1 if i in (0, 3) else -1; h = donme if not callable(donme) else None
+            anahtar(e, lambda t, i=i, yon=yon: {'rotation_euler': (0, 0, yon * R((donme(t) if callable(donme) else h * t) + 40 * i))}, n)
+    return kok, kollar
+
+def dronlar(cikti):
+    """Geniş araç planındaki dron: aynı paralel kameradan, gün batımı ışığında; uçuş ve takla kareleri (kanatlar dönerken bulanık)."""
+    rnd = np.random.default_rng(5); sahneler.reset(); c = sahneler.coll('dron'); sc = ayar(400, 400, 48, pozlama=opt('pozlama', 0.1)); co, k3 = plaka_kamerasi(sc, 'genis'); kok, _ = dron_kur(c, donme=2300.0, n=2); aksam(c, yuk=13.0, guc=6.5, gok=0.9)
+    M = co.matrix_world.copy(); ileri = M.to_3x3() @ Vector((0, 0, -1)); M.translation = -ileri * 20; co.matrix_world = M; co.data.ortho_scale = 0.9; sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = 0.5
+    bas = R(140 + 180); pozlar = [(0.0, R(17), bas)] + [(R(40 * i + 15 * rnd.random()), R(17 + 33 * i), bas + R(24 * i)) for i in range(1, 17)]
+    for i, e in enumerate(pozlar): kok.rotation_euler = e; sc.frame_set(1); sc.render.filepath = os.path.join(cikti, f'ust{i:02d}.png'); bpy.ops.render.render(write_still=True)
+    print('dron', len(pozlar), flush=True)
+
+def kovalama(cikti):
+    """Alçaktan uçan FPV dron: kamera arkasında ve yanında, güneşe karşı."""
+    n = opt('n', 52); sahneler.reset(); c = sahneler.coll('sahne'); pikap3b.arazi(c); g = gok_aksam(c, yuk=6.5, guc=5.0); kok, _ = dron_kur(c, donme=4300.0, n=n); d = Matrix.Rotation(R(26), 3, 'Z') @ g; yan = Vector((-d.y, d.x, 0)); hiz = 27.0; bas = -d * 32
+    sars = lambda t, o: noise.noise(Vector((t * 2.3, o, 0.3))) * 0.05 + noise.noise(Vector((t * 7.0, o, 4.3))) * 0.012
+    yol = lambda t: bas + d * hiz * t + yan * (0.35 * math.sin(t * 1.9)) + Vector((0, 0, 1.75 + 0.18 * math.sin(t * 2.6 + 0.6)))
+    psi = math.atan2(d.y, d.x)
+    anahtar(kok, lambda t: {'location': yol(t), 'rotation_euler': (R(9 * math.cos(t * 1.9 + 0.5)), R(24 + 3 * math.sin(t * 2.6)), psi + R(4 * math.sin(t * 1.9)))}, n)
+    cam = urunfilmi.kamera((0, 0, 2), (1, 0, 2), 34, fstop=2.8, odak=1.5)
+    def k(t):
+        q = yum(t / (n / FPS)); X = yol(t * 0.985 + 0.0); X = bas + d * hiz * t; yer = X - d * (1.75 - 0.55 * q) - yan * (0.80 - 0.95 * q) + Vector((sars(t, 1) * 0.6, sars(t, 2) * 0.6, 1.86 - 0.05 * q + sars(t, 3)))
+        hedef = yol(t) + d * 0.35 + Vector((0, 0, 0.06)); e = (hedef - yer).to_track_quat('-Z', 'Y').to_euler(); e.z += sars(t, 5) * 0.12; e.y += 0; return {'location': yer, 'rotation_euler': e}
+    onceki = [None]
+    def k2(t):
+        v = k(t); e = v['rotation_euler']
+        if onceki[0] is not None: e.make_compatible(onceki[0])
+        onceki[0] = e.copy(); return v
+    anahtar(cam, k2, n); cek(cikti, 'kovalama', n, pozlama=opt('pozlama', 0.05))
+
+def sensor(cikti):
+    """Kulenin elektro-optik kamerasından yaklaşan dron: uzun odaklı mercek, arkada bulanık tepeler. --yer arazi | tesis"""
+    yer_ = opt('yer', 'arazi'); n = opt('n', {'arazi': 32, 'tesis': 28}[yer_]); sahneler.reset(); c = sahneler.coll('sahne'); g = gok_aksam(c, yuk=7.0, yon=Matrix.Rotation(R(opt('don', 9.0)), 3, 'Z') @ GUNES_YON, guc=6.5, gok={'arazi': 0.095, 'tesis': 0.075}[yer_])
+    d = -Vector((GUNES_YON[0], GUNES_YON[1], 0)).normalized(); yan = Vector((-d.y, d.x, 0)); K0 = Vector((0, 0, 40.0)); kok, _ = dron_kur(c, donme=3700.0, n=n); uz = lambda t: 21.0 - 7.0 * t / (n / FPS); Y = 0.066
+    P = lambda t: K0 + d * uz(t) + yan * (0.16 * math.sin(t * 2.4)) + Vector((0, 0, uz(t) * Y + 0.05 * math.cos(t * 3.1))); psi = math.atan2(-d.y, -d.x)
+    anahtar(kok, lambda t: {'location': P(t), 'rotation_euler': (R(7 * math.cos(t * 2.4)), R(19 + 2 * math.sin(t * 3)), psi + R(5 * math.sin(t * 1.7)))}, n)
+    if yer_ == 'arazi':                                                      # uzak sırtlar: üç kademe, geriye doğru pusla açılır
+        for i, (r, h, renk) in enumerate([(900, 67, (0.20, 0.13, 0.10)), (1500, 121, (0.40, 0.25, 0.17)), (2600, 227, (0.68, 0.42, 0.26))]):
+            bm = bmesh.new(); alt_ = None
+            for k in range(181):
+                a = -0.5 + k / 180; x = a * r * 0.9; z = 40 + h * (0.85 + 0.35 * noise.fractal(Vector((x / r * 7, i * 9.1, 0)), 1.0, 2.0, 6)) - 0.02 * r; q = d * r + yan * x; v = (bm.verts.new((q.x, q.y, z)), bm.verts.new((q.x, q.y, -400)))
+                if alt_: bm.faces.new((alt_[0], v[0], v[1], alt_[1]))
+                alt_ = v
+            me = bpy.data.meshes.new(f'sirt{i}'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(f'sirt{i}', me); c.objects.link(o); m = bpy.data.materials.new(f'sirt{i}'); m.use_nodes = True; nt = m.node_tree; e = nt.nodes.new('ShaderNodeEmission'); e.inputs['Color'].default_value = (*renk, 1); e.inputs['Strength'].default_value = opt('sirt', 0.55); nt.links.new(e.outputs[0], next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL').inputs['Surface']); me.materials.append(m)
+    ad_ = bpy.data.lights.new('dolgu', 'AREA'); ad_.energy = opt('dolgu', 900.0); ad_.size = 6; ad_.color = (0.72, 0.84, 1.0); ao = bpy.data.objects.new('dolgu', ad_); c.objects.link(ao); ao.location = K0 + d * 8 + yan * -5 + Vector((0, 0, 3)); ao.rotation_euler = (P(0.6) - ao.location).to_track_quat('-Z', 'Y').to_euler()
+    cam = urunfilmi.kamera(K0, P(0), 400, fstop=5.6, odak=20); cam.data.clip_end = 6000
+    def k(t):
+        e = (P(t * 0.96) + yan * 0.02 * math.sin(t * 9) + Vector((0, 0, 0.012 * math.sin(t * 13))) - K0).to_track_quat('-Z', 'Y').to_euler(); return {'location': K0, 'rotation_euler': e}
+    anahtar(cam, k, n); anahtar_deger(cam.data.dof, 'focus_distance', lambda t: uz(t), n); cek(cikti, 'sensor-' + yer_, n, pozlama=opt('pozlama', -0.5)); sc = bpy.context.scene; J = []
+    for i in range(n): sc.frame_set(i); J.append(urunfilmi.piksel(kok.matrix_world.translation))
+    json.dump({'dron': J, 'uzaklik': [uz(i / FPS) for i in range(n)]}, open(os.path.join(cikti, f'sensor-{yer_}.json'), 'w'))
+
+def arac_ustu(c, yukselis=12.0):
+    M = malzemeler(); taban = pikap3b.pikap(c); pikap3b.arazi(c); kok, yat, dik = kule(c, M, 0.0, yukselis); tripod(c, M, ebeveyn=kok)
+    kok.location = (-1.86, 0.0, taban + 0.95); kok.rotation_euler.z = R(140); bpy.context.view_layer.update(); return kok, yat, dik
+
+def uclar(dik):
+    import simfilm
+    return simfilm.namlu_uclari(dik)
+
+def kule_cekimi(cikti):
+    """Araç üstündeki kule hedefe döner, izler ve ateş eder."""
+    n = opt('n', 60); sahneler.reset(); c = sahneler.coll('sahne'); kok, yat, dik = arac_ustu(c); g = gok_aksam(c, yuk=8.0, yon=Matrix.Rotation(R(opt('don', 150.0)), 3, 'Z') @ GUNES_YON, guc=5.0)
+    P = dik.matrix_world.translation.copy(); T_ATES = opt('ates', 50) / FPS
+    def tepme(t): v = t - T_ATES; return 0 if v < 0 else 1.5 * math.exp(-v * 9) * math.cos(v * 24)
+    anahtar(yat, lambda t: {'rotation_euler': (0, 0, R(-34 * (1 - yum(t / 1.15)) + 1.2 * yum((t - 1.2) / 1.2)))}, n); anahtar(dik, lambda t: {'rotation_euler': (0, -R(3 + 9 * yum((t - 0.25) / 1.1) + 1.8 * yum((t - 1.3) / 1.1) + tepme(t)), 0)}, n)
+    uc, yon = uclar(dik); y = Vector((yon.x, yon.y, 0)).normalized(); s = Vector((-y.y, y.x, 0)); sn = opt('yan', 1.0)
+    cam = urunfilmi.kamera(P, P + y, opt('lens', 50.0), fstop=2.0, odak=1.6); A = P + y * opt('kx', 1.9) + s * sn * opt('ky', 1.05) + Vector((0, 0, opt('kz', -0.16))); B = A + s * sn * -0.22 + y * 0.12 + Vector((0, 0, 0.05))
+    def k(t):
+        q = yum(t / (n / FPS)); yer = A.lerp(B, q); sa = [noise.noise(Vector((t * 1.4, o, 0))) * 0.010 + (tepme(t) * 0.004 if t > T_ATES else 0) for o in (1, 2, 3)]; yer = yer + Vector(sa); hedef = P + Vector((0, 0, opt('hz', 0.13))) + y * opt('hx', 0.25)
+        return {'location': yer, 'rotation_euler': (hedef - yer).to_track_quat('-Z', 'Y').to_euler()}
+    anahtar(cam, k, n); anahtar_deger(cam.data.dof, 'focus_distance', lambda t: (P + y * 0.12 + Vector((0, 0, 0.2)) - k(t)['location']).length, n)
+    # alev ışığı: namlu uçlarında tek karelik parlama
+    for i, u in enumerate(uc):
+        ld = bpy.data.lights.new(f'alev{i}', 'POINT'); ld.color = (1.0, 0.62, 0.28); ld.shadow_soft_size = 0.05; lo = bpy.data.objects.new(f'alev{i}', ld); c.objects.link(lo); lo.location = u + yon * 0.14
+        anahtar_deger(ld, 'energy', lambda t: 0.0 if t < T_ATES - 0.001 else 36.0 * math.exp(-(t - T_ATES) * 34), n)
+    sc = bpy.context.scene; J = []
+    cek(cikti, opt('ad', 'kule'), n, pozlama=opt('pozlama', -0.05))
+    for i in range(n): sc.frame_set(i); bpy.context.view_layer.update(); u, yy = uclar(dik); J.append({'uc': [urunfilmi.piksel(q) for q in u], 'ileri': urunfilmi.piksel(u[0] + yy * 0.3)})
+    json.dump({'ates': T_ATES, 'kareler': J}, open(os.path.join(cikti, opt('ad', 'kule') + '.json'), 'w'))
+
+def parcalar(c, merkez, hiz0, n, t0, hizlandir=1.0, adet=90, yay=2.6, boy=0.012, tohum=4, yercekimi=9.81, m=None, kivilcim=36):
+    """Vuruştan sonra saçılan kırıklar ve kıvılcımlar. hizlandir: ekrandaki bir saniyenin gerçek saniye karşılığı (ağır çekimde < 1)."""
+    rnd = random.Random(tohum); m = m or urunfilmi.pbr('kirik', (0.022, 0.022, 0.025), 0.42, kenar=0.0); kv = bpy.data.materials.new('kivilcim'); kv.use_nodes = True; b = kv.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1.0, 0.55, 0.18, 1); b.inputs['Emission Strength'].default_value = 60.0
+    for i in range(adet + kivilcim):
+        kiv = i >= adet; bm = bmesh.new(); u = boy * (0.10 if kiv else rnd.uniform(0.25, 1.7) * (2.2 if rnd.random() < 0.08 else 1))
+        if kiv: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=u)
+        else:                                                                 # düzensiz ince kırık
+            q = [bm.verts.new((u * rnd.uniform(-1, 1), u * rnd.uniform(-1, 1), z)) for z in (-0.0008, 0.0008) for _ in range(1)]; k = [(u * math.cos(a) * rnd.uniform(0.4, 1.0), u * math.sin(a) * rnd.uniform(0.3, 0.8)) for a in sorted(rnd.uniform(0, 6.28) for _ in range(5))]
+            for v in q: bm.verts.remove(v)
+            A = [bm.verts.new((x, y, -0.0011)) for x, y in k]; B = [bm.verts.new((x, y, 0.0011)) for x, y in k]; bm.faces.new(A[::-1]); bm.faces.new(B)
+            for j in range(5): bm.faces.new((A[j], A[(j + 1) % 5], B[(j + 1) % 5], B[j]))
+        me = bpy.data.meshes.new('kirik'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('kirik', me); o.data.materials.append(kv if kiv else m); c.objects.link(o)
+        yon = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0.15, 1))).normalized(); h = Vector(hiz0) * rnd.uniform(0.2, 1.0) + yon * yay * rnd.uniform(0.15, 1.0) * (1.9 if kiv else 1.0); X0 = Vector(merkez) + yon * rnd.uniform(0.0, 0.07); w = [rnd.uniform(-26, 26) for _ in range(3)]; e0 = [rnd.uniform(0, 6.28) for _ in range(3)]
+        def f(t, X0=X0, h=h, w=w, e0=e0, kiv=kiv):
+            v = (t - t0) * hizlandir
+            if v < 0: return {'location': X0, 'rotation_euler': e0, 'scale': (0, 0, 0)}
+            olc = max(0.0, 1 - v / (0.10 if hizlandir < 0.5 else 0.35)) if kiv else 1.0
+            return {'location': X0 + h * v * (1 - 0.35 * min(v, 1)) - Vector((0, 0, 0.5 * yercekimi * v * v)), 'rotation_euler': [e0[j] + w[j] * v for j in range(3)], 'scale': (olc,) * 3}
+        anahtar(o, f, n)
+
+def sacma(c, hedef, yon, n, t0, hiz, adet=70, yaricap=0.0021, dagilim=0.22, uzun=0.9, tohum=9):
+    """Metal bulutu: hedefe doğru giden saçmalar. t0: bulutun ortasının hedefe vardığı an; hiz: ekrandaki hız (m/sn)."""
+    rnd = random.Random(tohum); m = urunfilmi.pbr('sacma', (0.62, 0.60, 0.57), 0.22, metal=1.0, kenar=0.0); yon = Vector(yon).normalized(); a = yon.orthogonal().normalized(); b = yon.cross(a)
+    for i in range(adet):
+        r = dagilim * math.sqrt(rnd.random()); q = rnd.uniform(0, 6.28); X = Vector(hedef) + a * r * math.cos(q) + b * r * math.sin(q) + yon * rnd.gauss(0, uzun / 2); o = sahneler.sphere(yaricap, X, m, c, name='sacma'); hh = hiz * rnd.uniform(0.94, 1.06)
+        anahtar(o, lambda t, X=X, hh=hh: {'location': X + yon * hh * (t - t0)}, n)
+
+def vurus(cikti):
+    """Ağır çekim: metal bulutu dronu parçalar. Kamera dronun önünde, güneş arkada."""
+    n = opt('n', 44); T = 11 / FPS; YAVAS = 0.075; sahneler.reset(); c = sahneler.coll('sahne'); g = gok_aksam(c, yuk=9.0, guc=9.0, bulut=1.0, gok=0.075); yan = Vector((-g.y, g.x, 0)); M0 = Vector((0, 0, 30.0))
+    kok, kollar = dron_kur(c, donme=1250.0, n=n, parcali=True); psi = math.atan2(-g.y, -g.x) + R(24); at = (yan * 0.75 + Vector((0, 0, 0.42)) + g * 0.25).normalized()       # saçmanın geliş yönü
+    def govde(t):
+        v = max(0.0, t - T); q = 1 - math.exp(-v * 3.2); return {'location': M0 + at * 0.17 * q + Vector((0, 0, -0.10 * v * v)) - g * 0.25 * min(t, T), 'rotation_euler': (R(3 + 74 * q), R(12 - 40 * q), psi + R(52 * q))}
+    anahtar(kok, govde, n); rnd = random.Random(3); motor = [Vector((-my * dron3b.GERCEK, mx * dron3b.GERCEK, mz * dron3b.GERCEK)) for mx, my, mz in dron3b.MOTOR]
+    for i, kol in enumerate(kollar):                                          # ilk ve üçüncü kol kopar
+        if i not in (0, 3): continue
+        def kf(t, i=i):
+            v = max(0.0, t - T - 0.04 * i); d = Vector((motor[i].x, motor[i].y, 0)).normalized(); ang = (2.6 if i == 0 else -2.0) * (1 - math.exp(-v * 1.6)); E = Euler((ang * 0.8, ang * 0.5, ang)); mp = motor[i]
+            return {'rotation_euler': E, 'location': mp + (d * 0.34 + Vector((0, 0, 0.16 if i else -0.10))) * (1 - math.exp(-v * 1.3)) - E.to_matrix() @ mp}
+        anahtar(kol, kf, n)
+    parcalar(c, M0 - g * 0.11, at * 1.6, n, T, hizlandir=YAVAS * 2.0, adet=130, yay=3.4, boy=0.0085, kivilcim=70); sacma(c, M0 - g * 0.11, at, n, T, 2.9, adet=150, yaricap=0.0048, dagilim=0.26, uzun=1.1)
+    ad_ = bpy.data.lights.new('dolgu', 'AREA'); ad_.energy = 85; ad_.size = 1.2; ad_.color = (0.72, 0.84, 1.0); ao = bpy.data.objects.new('dolgu', ad_); c.objects.link(ao); ao.location = M0 - g * 1.8 - yan * 1.1 + Vector((0, 0, 0.9)); ao.rotation_euler = (M0 - ao.location).to_track_quat('-Z', 'Y').to_euler()
+    cam = urunfilmi.kamera((0, 0, 0), (1, 0, 0), 62, fstop=2.0, odak=1.2)
+    def k(t):
+        q = t / (n / FPS); yer = M0 - g * (1.42 - 0.20 * q) + yan * (0.34 - 0.16 * q) + Vector((0, 0, -0.30 + 0.05 * q)); vv = t - T; s_ = 0.010 * math.exp(-vv * 8) * math.sin(vv * 70) if vv > 0 else 0; hedef = M0 + at * 0.15 * (1 - math.exp(-max(vv, 0) * 2.2)) - Vector((0, 0, 0.085 * max(vv, 0) ** 2)) - g * 0.1 + Vector((0, 0, 0.005 + s_))
+        return {'location': yer, 'rotation_euler': (hedef - yer).to_track_quat('-Z', 'Y').to_euler()}
+    anahtar(cam, k, n); anahtar_deger(cam.data.dof, 'focus_distance', lambda t: (M0 - g * 0.06 - k(t)['location']).length, n)
+    # vuruş parlaması
+    ld = bpy.data.lights.new('vurus', 'POINT'); ld.color = (1.0, 0.66, 0.32); ld.shadow_soft_size = 0.03; lo = bpy.data.objects.new('vurus', ld); c.objects.link(lo); lo.location = M0 - g * 0.2 - at * 0.08; anahtar_deger(ld, 'energy', lambda t: 0.0 if t < T - 0.02 else 7.0 * math.exp(-(t - T) * 9), n)
+    cek(cikti, 'vurus', n, pozlama=opt('pozlama', -0.25)); sc = bpy.context.scene; J = []
+    for i in range(n): sc.frame_set(i); J.append(urunfilmi.piksel(kok.matrix_world.translation))
+    json.dump({'vurus': T, 'dron': J}, open(os.path.join(cikti, 'vurus.json'), 'w'))
+
+def pus(koleksiyon, renk=(0.40, 0.235, 0.215), yakin=40.0, uzak=420.0, cok=0.62):
+    """Hava perspektifi: uzaktaki malzemeler ufkun rengine karışır (hacimsel pusun ucuz karşılığı)."""
+    for m in {sl.material for o in koleksiyon.objects for sl in o.material_slots if sl.material}:
+        nt = m.node_tree; N = nt.nodes; ck = next((n for n in N if n.type == 'OUTPUT_MATERIAL'), None); eski = ck.inputs['Surface'].links[0].from_socket
+        if m.name.startswith(('sodyum', 'led', 'kirmizi', 'alev', 'pencere')): continue
+        cd = N.new('ShaderNodeCameraData'); mr = N.new('ShaderNodeMapRange'); mr.interpolation_type = 'SMOOTHSTEP'; mr.inputs['From Min'].default_value = yakin; mr.inputs['From Max'].default_value = uzak; mr.inputs['To Max'].default_value = cok; nt.links.new(cd.outputs['View Distance'], mr.inputs['Value'])
+        em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*renk, 1); mx = N.new('ShaderNodeMixShader'); nt.links.new(mr.outputs['Result'], mx.inputs[0]); nt.links.new(eski, mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], ck.inputs['Surface'])
+
+def tesis(cikti):
+    """Rafineri platformu. --plan genel | kule | vurus"""
+    plan = opt('plan', 'vurus'); n = {'genel': 52, 'kule': 40, 'vurus': 152}[plan]; urunfilmi.kare = lambda yol: None; urunfilmi.ortam(cikti, 'tesis'); sc = bpy.context.scene; c = bpy.data.collections['urun']; cam = sc.camera; yat, dik, kok = (bpy.data.objects[a] for a in ('yatay', 'dikey', 'kule')); pus(bpy.data.collections['BG']); kok.rotation_euler.z = R(opt('yon', 143.0))      # kule ufka doğru nişan alır: dron uzaktan gelirken kadrajdadır
+    T_ATES = 46 / FPS; UC = 0.22; T = T_ATES + UC; tepme = lambda t: 0 if t < T_ATES or plan != 'vurus' else 1.4 * math.exp(-(t - T_ATES) * 9) * math.cos((t - T_ATES) * 24); kad = lambda t: {'genel': 42.0, 'kule': 78 * (1 - yum((t - 0.15) / 1.35)), 'vurus': 0.0}[plan]; yuk = lambda t: {'genel': 4.0, 'kule': 4 + 3 * yum((t - 0.15) / 1.3), 'vurus': 7 + 4 * yum(t / T_ATES)}[plan]
+    anahtar(yat, lambda t: {'rotation_euler': (0, 0, R(kad(t)))}, n); anahtar(dik, lambda t: {'rotation_euler': (0, -R(yuk(t) + tepme(t)), 0)}, n)
+    sc.frame_set(int(T_ATES * FPS)); bpy.context.view_layer.update(); uc, yon = uclar(dik); orta = (uc[0] + uc[1]) / 2; Rv = opt('rv', 3.5); H = orta + yon * Rv; L0 = cam.location.copy(); E0 = cam.rotation_euler.copy(); sag = cam.matrix_world.to_3x3() @ Vector((1, 0, 0)); ileri = cam.matrix_world.to_3x3() @ Vector((0, 0, -1))
+    kay = {'genel': (0.62, 0.15), 'kule': (0.30, 0.45), 'vurus': (0.42, 0.10)}[plan]
+    def k(t):
+        q = yum(t / (n / FPS)) if plan != 'vurus' else t / (n / FPS); sa = Vector([noise.noise(Vector((t * 0.9, o, 0))) * 0.008 for o in (1, 2, 3)]); vv = t - T_ATES; e = E0.copy()
+        if plan == 'vurus' and vv > 0: e.x += 0.004 * math.exp(-vv * 7) * math.sin(vv * 60)
+        return {'location': L0 + sag * kay[0] * (q - 0.5) * (1 if plan != 'genel' else -1) + ileri * (kay[1] * q + (0.7 if plan == 'kule' else 0)) + sa, 'rotation_euler': e}
+    anahtar(cam, k, n)
+    if plan == 'kule': cam.data.lens = 40
+    P = dik.matrix_world.translation.copy(); anahtar_deger(cam.data.dof, 'focus_distance', lambda t: (P - k(t)['location']).dot(ileri), n); cam.data.dof.aperture_fstop = 4.0 if plan != 'kule' else 2.4
+    if plan == 'vurus':
+        dk, _ = dron_kur(c, donme=2300.0, n=n); olc = opt('dron', 2.2); yatay = Vector((yon.x, yon.y, 0)).normalized(); hz = opt('hiz', 11.0)
+        def yer(t):
+            if t < T: r = Rv + hz * (T - t); X = orta + yon * r; X.z = H.z + 0.05 * math.sin(t * 4) + (r - Rv) * yon.z * 0.55; return X
+            v = t - T; return H - yatay * 1.7 * v - Vector((0, 0, 4.905 * v * v)) + sag * 0.35 * v
+        psi = math.atan2(-yatay.y, -yatay.x)
+        anahtar(dk, lambda t: {'location': yer(t), 'rotation_euler': (R(4 * math.sin(t * 3)), R(14), psi) if t < T else (R(330 * (t - T)), R(14 + 190 * (t - T)), psi + R(240 * (t - T))), 'scale': (olc,) * 3}, n)
+        parcalar(c, H, yon * 2.2, n, T, adet=70, yay=3.0, boy=0.02 * olc, kivilcim=50); sacma(c, H, yon, n, T, 40.0, adet=90, yaricap=0.004, dagilim=0.35, uzun=0.7)
+        for i, u in enumerate(uc):
+            ld = bpy.data.lights.new(f'alev{i}', 'POINT'); ld.color = (1.0, 0.6, 0.26); ld.shadow_soft_size = 0.05; lo = bpy.data.objects.new(f'alev{i}', ld); c.objects.link(lo); lo.location = u + yon * 0.16; anahtar_deger(ld, 'energy', lambda t: 0.0 if t < T_ATES - 0.001 else 42.0 * math.exp(-(t - T_ATES) * 34), n)
+        ld = bpy.data.lights.new('vurus', 'POINT'); ld.color = (1.0, 0.66, 0.32); lo = bpy.data.objects.new('vurus', ld); c.objects.link(lo); lo.location = H - yon * 0.2; anahtar_deger(ld, 'energy', lambda t: 0.0 if t < T - 0.02 else 60.0 * math.exp(-(t - T) * 14), n)
+    if opt('goster', 0): sc.cycles.samples = 16
+    cek(cikti, 'tesis-' + plan, n, pozlama=opt('pozlama', -0.05)); J = []
+    for i in range(n):
+        sc.frame_set(i); bpy.context.view_layer.update(); u, yy = uclar(dik); J.append({'uc': [urunfilmi.piksel(q) for q in u], 'ileri': urunfilmi.piksel(u[0] + yy * 0.3), 'dron': urunfilmi.piksel(bpy.data.objects['dron'].matrix_world.translation) if plan == 'vurus' else None, 'hedef': urunfilmi.piksel(H), 'baca': [urunfilmi.piksel(q) for q in ((-51, 92, 61), (2, 110, 55), (-80, 89, 53), (14, 134, 47), (-118, 120, 49))]})
+    json.dump({'ates': T_ATES, 'vurus': T, 'kareler': J}, open(os.path.join(cikti, 'tesis-' + plan + '.json'), 'w'))
+
+if __name__ == '__main__':
+    cikti = opt('cikti', os.path.join(DEPO, 'render', 'out', 'sinema')); os.makedirs(cikti, exist_ok=True); globals()[ARGS[0]](cikti)

@@ -1,0 +1,139 @@
+"""Araç görüntülerini gün batımı ışığına geçirir (sinematik sürüm).
+
+Aracın kendi görüntüsü (kullanıcının stüdyo render'ı, markası ve kamuflajı) değiştirilmez; üstüne ışık oranı çarpılır:
+aynı kamera ve aynı arazi Blender'da iki ışıkla render edilir (render/3d/sinema.py isik), oran = gün batımı / kapalı hava.
+Aracın üç boyutlu karşılığı kullanıcının aracıyla birebir aynı olmadığından araç bölgesinde oran yumuşatılır.
+
+Girdi:  render/out/sinema/isik/{genis,yakin,uzak}-{aksam,kapali}.exr, uzak-kapali.jpg; render/out/sinema/dron/ustNN.png
+Çıktı:  simulasyon/assets/aksam/  arac.jpg, arac-genis.jpg, arac-uzak.jpg, kare/arac-genis/pNN.jpg, kare/arac/pNN.jpg, dron/ustNN.webp, gemi.jpg, guverte.jpg, deniz-maske.png, klip/<çekim>/NNN.webp, klip/klip.json
+        (eski görüntüler yerinde durur; reklam bandı onları kullanır)
+    python3 render/rotus/sinema_isik.py [genis] [yakin] [uzak] [dron] [gemi] [kareler]
+"""
+import os, sys, glob, json
+import cv2, numpy as np, OpenEXR                       # pip install opencv-python-headless OpenEXR
+KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); VAR = os.path.join(KOK, 'simulasyon', 'assets'); HEDEF = os.path.join(VAR, 'aksam'); ISIK = os.path.join(KOK, 'render', 'out', 'sinema', 'isik')
+S = json.load(open(os.path.join(VAR, 'sahne.json')))
+oku = lambda p: cv2.imread(p).astype(np.float32) / 255
+def yaz(p, im, q=93): os.makedirs(os.path.dirname(p), exist_ok=True); cv2.imwrite(p, (np.clip(im, 0, 1) * 255).round().astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, q])
+GUC, SOG = 1.95, np.array([1.10, 1.0, 0.96], np.float32)                  # genel parlaklık; gölgelerdeki soğuk tonun payı (BGR)
+SICAK = np.array([0.74, 1.0, 1.17], np.float32)                           # güneş alan yerlerde altın ton (BGR)
+
+ARAC = [(0.5425, 0.6428), (0.5439, 0.5967), (0.5535, 0.5886), (0.5966, 0.5313), (0.6057, 0.5175), (0.6353, 0.4731), (0.6557, 0.4731), (0.683, 0.4626), (0.7103, 0.4674), (0.7303, 0.5014), (0.7316, 0.5539), (0.7289, 0.5862), (0.718, 0.5975), (0.7057, 0.5959), (0.6585, 0.663), (0.6521, 0.701), (0.6376, 0.7179), (0.6239, 0.709), (0.6103, 0.7147), (0.5876, 0.705), (0.5671, 0.6848), (0.5466, 0.6622)]      # aracın dış çizgisi (arac-genis.jpg, görüntünün oranı)
+
+def arac_maskesi(ad, w, h):
+    """Aracın dış çizgisi üç görüntüde de aynıdır: yakın plan kulenin çevresinde büyütülmüş, uzak plan ortada dörtte bire küçülmüş hâlidir."""
+    g, y = S['arac_genis'], S['arac']; u = lambda n: float(np.hypot((n[0][0] - n[1][0]) * 16, (n[0][1] - n[1][1]) * 9)); OR = u(y['namlu']) / u(g['namlu']); P = np.array(ARAC)
+    if ad == 'yakin': P = np.array(y['kule']) + (P - np.array(g['kule'])) * OR
+    if ad == 'uzak': P = 0.5 + (P - 0.5) / 4
+    m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [(P * [w, h] * 16).round().astype(np.int32)], 255, cv2.LINE_AA, 4); return cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), {'genis': 1.4, 'yakin': 3.0, 'uzak': 0.6}[ad])[..., None]
+
+def exr(p):
+    with OpenEXR.File(p) as f: K = f.channels(); k = next(iter(K)); return (K[k].pixels[..., :3][..., ::-1] if len(K) == 1 else np.stack([K[next(q for q in K if q.split('.')[-1] == h)].pixels for h in 'BGR'], -1)).astype(np.float32)
+
+def oran(ad, H, W, arac_yumusat=5.0):
+    G, O = (exr(os.path.join(ISIK, f'{ad}-{h}.exr')) for h in ('aksam', 'kapali')); e = 0.012; r = (G + e) / (O + e); h, w = r.shape[:2]
+    # araç bölgesi: kapalı hava render'ında zeminden ayrılan yer (doygunluk ve koyuluk), genişletilip yumuşatılır
+    k = S['arac_genis']['kule'] if ad != 'yakin' else S['arac']['kule']; m = np.zeros((h, w), np.float32); olc = {'genis': 1.0, 'uzak': 0.25, 'yakin': 2.85}[ad]; cx, cy = (k if ad != 'uzak' else [0.5 + (k[0] - 0.5) / 4, 0.5 + (k[1] - 0.5) / 4])
+    cv2.ellipse(m, (int((cx + 0.028 * olc) * w), int((cy + 0.035 * olc) * h)), (int(0.115 * olc * w), int(0.10 * olc * w)), -32, 0, 360, 1.0, -1); m = cv2.GaussianBlur(m, (0, 0), 6 * olc + 1)[..., None]
+    yum = cv2.GaussianBlur(cv2.bilateralFilter(np.clip(r, 0, 2.5), 9, 0.5, arac_yumusat * olc), (0, 0), arac_yumusat * 0.35 * max(olc, 0.5)); r = r * (1 - m) + yum * m
+    # aracın dibindeki temas gölgesi özgün görüntüde zaten var: oran açık zeminin oranını aşarsa parlak bir hale oluşur, bu yüzden sınırlanır
+    acik = np.median(r.reshape(-1, 3), 0); ma = arac_maskesi(ad, w, h); sinir = acik * (1.03 + 0.62 * ma); r = np.where(r > sinir * 0.8, sinir - sinir * 0.2 * np.exp(-(r - sinir * 0.8) / (sinir * 0.2)), r)
+    isikli = cv2.GaussianBlur(np.clip(r.mean(-1) / acik.mean(), 0, 1), (0, 0), 1.2)[..., None]; r = r * (1 + (SICAK - 1) * isikli)
+    return np.clip(cv2.resize(r.astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC), 0.02, 3.0)
+
+def ton(L):
+    """Doğrusal ışıktan ekrana: yumuşak omuz, gölgede hafif soğuk ton."""
+    L = L * GUC; Y = L.mean(-1, keepdims=True); L = L * (SOG + (1 - SOG) * np.clip(Y / 0.22, 0, 1)); x = np.maximum(L, 0); return np.clip((x * (1 + x / 2.6)) / (1 + x), 0, 1) ** (1 / 2.2) * 1.12
+
+def genis():
+    P = oku(os.path.join(VAR, 'arac-genis.jpg')); H, W = P.shape[:2]; r = oran('genis', H, W); yaz(os.path.join(HEDEF, 'arac-genis.jpg'), ton(P ** 2.2 * r)); parca(r, 'arac-genis', 'arac_genis', H, W)
+def yakin():
+    P = oku(os.path.join(VAR, 'arac.jpg')); H, W = P.shape[:2]; r = oran('yakin', H, W); yaz(os.path.join(HEDEF, 'arac.jpg'), ton(P ** 2.2 * r))
+def parca(r, klasor, ad, H, W):
+    k = S[ad]['kutu']; x0, y0 = int(round(k[0] * W)), int(round(k[1] * H))
+    for f in sorted(glob.glob(os.path.join(VAR, 'kare', klasor, 'p*.jpg'))):
+        p = oku(f); h, w = p.shape[:2]; yaz(os.path.join(HEDEF, 'kare', klasor, os.path.basename(f)), ton(p ** 2.2 * r[y0:y0 + h, x0:x0 + w]), 92)
+
+def calilar(im, P):
+    """Uzak karede pürüzsüz görünen çalılara dal ve yaprak dokusu verir: çalı pikselleri rastgele kaydırılır, aralarına ışık ve gölge serpilir."""
+    H, W = im.shape[:2]; r = np.random.default_rng(12); koyu = cv2.morphologyEx((P.max(-1) < 0.47).astype(np.float32), cv2.MORPH_OPEN, np.ones((5, 5))); m = cv2.GaussianBlur(cv2.dilate(koyu, np.ones((9, 9))), (0, 0), 2.2)
+    n = lambda sg: (lambda q: q / q.std())(cv2.GaussianBlur(r.standard_normal((H, W)).astype(np.float32), (0, 0), sg)); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); k = cv2.remap(im.astype(np.float32), X + m * n(1.1) * 3.2 + m * n(4) * 2.5, Y + m * n(1.1) * 3.0 + m * n(4) * 2.2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    ic = cv2.GaussianBlur(koyu, (0, 0), 1.5); d = 1 + ic * (0.34 * n(0.9) + 0.26 * n(2.2)); return k * np.clip(d, 0.4, 1.45)[..., None] + (ic * np.clip(n(1.0) - 1.1, 0, 2) * 0.10)[..., None] * np.array([0.35, 0.75, 1.0], np.float32)
+def uzak():
+    P = oku(os.path.join(ISIK, 'uzak-kapali.jpg')); H, W = P.shape[:2]; im = calilar(ton(P ** 2.2 * oran('uzak', H, W)), P); w, h = W // 4, H // 4; x0, y0 = (W - w) // 2, (H - h) // 2
+    a = cv2.resize(oku(os.path.join(HEDEF, 'arac-genis.jpg')), (w, h), interpolation=cv2.INTER_AREA); kx = np.clip(np.minimum(np.arange(w), w - 1 - np.arange(w)) / 60, 0, 1); ky = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / 60, 0, 1); m = np.outer(ky * ky * (3 - 2 * ky), kx * kx * (3 - 2 * kx))[..., None].astype(np.float32)
+    kes = im[y0:y0 + h, x0:x0 + w]; a = a * (np.median(kes, (0, 1)) / np.median(a, (0, 1))); im[y0:y0 + h, x0:x0 + w] = kes * (1 - m) + a * m; yaz(os.path.join(HEDEF, 'arac-uzak.jpg'), im, 90)
+def dron():
+    os.makedirs(os.path.join(HEDEF, 'dron'), exist_ok=True)
+    for f in sorted(glob.glob(os.path.join(KOK, 'render', 'out', 'sinema', 'dron', 'ust*.png'))): cv2.imwrite(os.path.join(HEDEF, 'dron', os.path.basename(f)[:-4] + '.webp'), cv2.imread(f, cv2.IMREAD_UNCHANGED), [cv2.IMWRITE_WEBP_QUALITY, 90])
+
+def kareler():
+    """3B çekimlerin karelerini renk düzeniyle WebP'ye çevirir ve ekran konumlarını tek dosyada toplar. SINEMA_EKSIK=1: eksik karelerin yerine en yakınını koyar (yalnızca deneme için)."""
+    G = os.path.join(KOK, 'render', 'out', 'sinema'); eksik = os.environ.get('SINEMA_EKSIK') == '1'; J = {}
+    for ad, (n, isik, doygun, kont) in KLIP.items():
+        yer = os.path.join(G, ad); var_ = sorted(int(f[1:4]) for f in os.listdir(yer)) if os.path.isdir(yer) else []; hedef = os.path.join(HEDEF, 'klip', ad); os.makedirs(hedef, exist_ok=True)
+        if not eksik and (not var_ or [i for i in range(n) if i not in var_]): raise SystemExit(f'{ad}: eksik kare var')
+        for i in range(n):
+            if not var_: break
+            y = os.path.join(yer, f'k{min(var_, key=lambda q: abs(q - i)):03d}.jpg'); c = os.path.join(hedef, f'{i:03d}.webp')
+            if os.path.exists(c) and not eksik and os.path.getmtime(c) > os.path.getmtime(y): continue
+            im = oku(y); im = im if im.shape[1] == 1920 else np.clip(cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_LANCZOS4), 0, 1); L = lin(im) * isik; Y = L.mean(-1, keepdims=True); L = Y + (L - Y) * doygun; g = yumusak(Y, 0.02, 0.5); L = L * (g * np.array([0.93, 1.0, 1.05], np.float32) + (1 - g) * np.array([1.10, 1.0, 0.94], np.float32))
+            cv2.imwrite(c, (np.clip(egri(ekran(L), kont), 0, 1) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
+        j = os.path.join(G, ad + '.json'); J[ad] = dict({'n': n}, **(json.load(open(j)) if os.path.exists(j) else {}))
+    json.dump(J, open(os.path.join(HEDEF, 'klip', 'klip.json'), 'w'), separators=(',', ':'))
+# çekim: (kare sayısı, parlaklık, doygunluk, karşıtlık)
+KLIP = {'kovalama': (48, 1.05, 1.12, 0.35), 'kule': (55, 1.08, 1.05, 0.35), 'vurus': (40, 0.92, 1.35, 0.45), 'sensor-arazi': (29, 1.0, 1.25, 0.35), 'sensor-tesis': (24, 0.95, 1.2, 0.35), 'tesis-genel': (48, 1.0, 1.12, 0.40), 'tesis-kule': (36, 1.05, 1.12, 0.40), 'tesis-vurus': (152, 1.0, 1.12, 0.40)}
+
+lin = lambda x: np.clip(x, 0, 1) ** 2.2
+ekran = lambda x: np.clip(x, 0, None) ** (1 / 2.2)
+def yumusak(x, a, b): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def egri(x, k=0.25): x = np.clip(x, 0, 1); return x * (1 - k) + (x * x * (3 - 2 * x)) * k
+def dikis(A, B):
+    """Üst üste binen iki parçanın arasında, farkın en az olduğu yoldan geçen düşey dikişin maskesi (1: B)."""
+    E = np.abs(cv2.GaussianBlur(A, (0, 0), 1.5) - cv2.GaussianBlur(B, (0, 0), 1.5)).sum(-1) + 0.02; H, W = E.shape; C = E.copy()
+    for y in range(1, H): q = np.pad(C[y - 1], 1, constant_values=1e9); C[y] += np.minimum(np.minimum(q[:-2], q[1:-1]), q[2:])
+    m = np.zeros((H, W), np.float32); x = int(C[-1].argmin())
+    for y in range(H - 1, -1, -1):
+        if y < H - 1: a = max(0, x - 1); x = a + int(C[y, a:x + 2].argmin())
+        m[y, x:] = 1
+    return cv2.GaussianBlur(m, (0, 0), 3)[..., None], float(C[-1].min()) / H
+def deniz_uzat(P):
+    """gemi.jpg'nin sağ yanı ayna görüntüsüdür (dalgalar simetrik, sağ altta ikinci bir burun). Orası aynı görüntünün temiz deniz parçalarıyla, çevrilmeden ve dikiş yeri aranarak doldurulur."""
+    EKSEN, BIN, ORT = 3228, 170, 1040; x0 = EKSEN - BIN; en = 3840 - x0; P = P.copy(); alt = lambda im, sg: cv2.GaussianBlur(im, (0, 0), sg)
+    def parca(y0, y1, xs, ys, komsu):      # kaynak yerlerinden dikişi en ucuz olanı seçer; geniş ölçekli parlaklığı hedefe uydurur
+        iyi = None; hedef = alt(P[:, x0 - 300:x0 + BIN].mean(1, keepdims=True).repeat(2, 1), 120)[y0:y1, :1]
+        for sx in xs:
+            for sy in ys:
+                k = P[sy:sy + y1 - y0, sx:sx + en]; k = k * (hedef / np.maximum(alt(k.mean(1, keepdims=True).repeat(2, 1), 120)[:, :1], 1e-3)); m, bedel = dikis(P[y0:y1, x0:x0 + BIN], k[:, :BIN])
+                if komsu is not None: my, b2 = dikis(komsu.transpose(1, 0, 2), k[:komsu.shape[0]].transpose(1, 0, 2)); bedel += b2
+                if iyi is None or bedel < iyi[0]: iyi = (bedel, k, m, None if komsu is None else my.transpose(1, 0, 2))
+        return iyi
+    _, U, mu, _ = parca(0, ORT + BIN // 2, range(2120, 2440, 40), (0,), None); _, A, ma, my = parca(ORT - BIN // 2, 2160, range(2360, EKSEN - en + 1, 16), (0, 20), U[ORT - BIN // 2:])
+    D = np.zeros((2160, en, 3), np.float32); D[:ORT + BIN // 2] = U; g = ORT - BIN // 2; D[ORT + BIN // 2:] = A[BIN:]; D[g:g + BIN] = U[g:] * (1 - my) + A[:BIN] * my
+    m = np.ones((2160, en, 1), np.float32); m[:, :BIN], _ = dikis(P[:, x0:x0 + BIN], D[:, :BIN]); P[:, x0:] = P[:, x0:] * (1 - m) + D * m; return P
+def gemi():
+    """Broşürdeki iki gemi görüntüsünü akşam ışığına çeker: ışık alan yerler altın, gölgeler soğuk; kulelerin mavisi korunur.
+    Ayrıca havadan görünümde denizin maskesi yazılır (sayfa dalgaları bununla kıpırdatır)."""
+    BGR = lambda r, g, b: np.array([b, g, r], np.float32)
+    # havadan görünüm
+    P = deniz_uzat(oku(os.path.join(VAR, 'gemi.jpg'))); H, W = P.shape[:2]; hsv = cv2.cvtColor(P, cv2.COLOR_BGR2HSV); h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    kule_ = yumusak(s, 0.62, 0.8) * yumusak(v, 0.30, 0.5) * ((h > 200) & (h < 226)); K = np.zeros((H, W), np.float32)
+    for x, y in S['gemi']['kule']: cv2.ellipse(K, (int(x * W), int(y * H)), (int(0.04 * W), int(0.055 * W)), 0, 0, 360, 1.0, -1)
+    kule_ = cv2.GaussianBlur((kule_ * cv2.GaussianBlur(K, (0, 0), 12)).astype(np.float32), (0, 0), 1.5)[..., None]
+    L = lin(P); Y = L @ np.array([0.0722, 0.7152, 0.2126], np.float32); g = yumusak(Y, 0.03, 0.42)[..., None]; x_ = np.linspace(0, 1, W, dtype=np.float32)[None, :, None]; y_ = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+    isik = 0.80 + 0.42 * np.clip(0.75 * (1 - x_) + 0.45 * (1 - y_), 0, 1); R = L * (g * BGR(1.42, 0.97, 0.62) + (1 - g) * BGR(0.92, 0.86, 0.86)) * isik; gri = R.mean(-1, keepdims=True); R = gri + (R - gri) * 0.90; R = R * (1 - kule_) + L * 1.02 * kule_
+    yaz(os.path.join(HEDEF, 'gemi.jpg'), egri(ekran(R), 0.30), 92)
+    # deniz maskesi: geminin gövdesi dışında kalan her yer
+    G = [(0.133, 0.262), (0.152, 0.250), (0.20, 0.240), (0.262, 0.225), (0.30, 0.232), (0.31, 0.16), (0.33, 0.0), (0.365, 0.0), (0.38, 0.27), (0.42, 0.33), (0.445, 0.32), (0.50, 0.42), (0.575, 0.60), (0.585, 0.65), (0.665, 0.77), (0.70, 0.85), (0.735, 0.95), (0.74, 1.02), (0.595, 1.02), (0.56, 0.985), (0.42, 0.83), (0.33, 0.70), (0.25, 0.56), (0.145, 0.38)]
+    m = np.full((H // 4, W // 4), 255, np.uint8); cv2.fillPoly(m, [(np.array(G) * [W // 4, H // 4]).astype(np.int32)], 0); cv2.rectangle(m, (int(0.17 * W / 4), 0), (int(0.215 * W / 4), int(0.26 * H / 4)), 0, -1); m = cv2.GaussianBlur(cv2.erode(m, np.ones((5, 5), np.uint8)), (0, 0), 5)
+    cv2.imwrite(os.path.join(HEDEF, 'deniz-maske.png'), cv2.merge([np.full_like(m, 255)] * 3 + [m]))
+    # güverte
+    P = oku(os.path.join(VAR, 'guverte.jpg')); H, W = P.shape[:2]; hsv = cv2.cvtColor(P, cv2.COLOR_BGR2HSV); h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]; L = lin(P); y_ = np.linspace(0, 1, H, dtype=np.float32)[:, None]; x_ = np.linspace(0, 1, W, dtype=np.float32)[None, :]
+    kule_ = cv2.GaussianBlur((yumusak(s, 0.60, 0.74) * yumusak(v, 0.10, 0.25) * ((h > 196) & (h < 228)) * ((x_ > 0.44) & (x_ < 0.64))).astype(np.float32), (0, 0), 1.6)[..., None]
+    Y = L @ np.array([0.0722, 0.7152, 0.2126], np.float32); ufuk = 0.592; gok_ = (yumusak(v, 0.55, 0.72) * (y_ < ufuk) * (x_ < np.interp(y_[:, 0], [0, 0.10, 0.22, 0.32, 0.60, 1], [0.918, 0.920, 0.930, 0.925, 0.910, 0.90])[:, None]) * (1 - kule_[..., 0]) * ((h > 195) & (h < 235) | (s < 0.14))).astype(np.float32); gok_ = cv2.GaussianBlur(gok_, (0, 0), 1.2)[..., None]
+    q = np.clip(y_ / ufuk, 0, 1)[..., None]; bulut = yumusak(1 - s, 0.62, 0.93)[..., None]; ust, orta, alt_ = BGR(0.12, 0.20, 0.34), BGR(0.46, 0.40, 0.42), BGR(1.02, 0.60, 0.27); zemin = np.where(q < 0.55, ust + (orta - ust) * yumusak(q, 0, 0.55), orta + (alt_ - orta) * yumusak(q, 0.55, 1.0)); parlak = BGR(1.12, 0.70, 0.42) * (0.55 + 0.55 * q); G_ = zemin * (1 - bulut) + (zemin * 0.35 + parlak * 0.75) * bulut; G_ = G_ * (0.80 + 0.35 * (1 - x_[..., None]))
+    g = yumusak(Y, 0.04, 0.55)[..., None]; R = L * (g * BGR(1.16, 0.83, 0.55) + (1 - g) * BGR(0.74, 0.77, 0.80)) * (0.66 + 0.30 * (1 - x_[..., None])); R = R * (1 - gok_) + G_ * gok_ ; R = R * (1 - kule_) + L * BGR(0.92, 0.94, 0.86) * kule_
+    yaz(os.path.join(HEDEF, 'guverte.jpg'), egri(ekran(R), 0.22), 92)
+
+if __name__ == '__main__':
+    for a in sys.argv[1:] or ['genis', 'yakin', 'uzak', 'dron', 'gemi', 'kareler']: globals()[a](); print(a, 'tamam', flush=True)

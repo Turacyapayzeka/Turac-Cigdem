@@ -1,0 +1,50 @@
+<title>Dron Kalkanı 3B Simülasyon</title>
+<meta name="claude:search" content="Dron Kalkanı için 74 saniyelik sinematik 3B simülasyon filmi; video olarak oynatılır. Gün batımı ışığında koyu bir film sahnesi, altında bölüm düğmeleri vardır. Bölümler: FPV dron tehdidi, hava savunma katmanları, araç üstü, kule, gemi, rafineri. Animasyon, tanıtım videosu, counter-drone simulation film.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: tek koyu sahne. 16:9 film ortada, altında bölüm düğmeleri ve kısa açıklama. */
+:root{
+  --bg:#0a0c0f; --panel:#12161b; --line:#232a33;
+  --fg:#e9ecef; --muted:#9aa4b0; --brass:#d4a853;
+  --font-display:"Saira Condensed","Arial Narrow",sans-serif;
+  --font-body:"Saira",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);color-scheme:dark;font-family:var(--font-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px}
+h1{margin:0;font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.1;letter-spacing:.03em;text-wrap:balance}
+.meta{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
+.bolumler{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.bolum{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:500 15px var(--font-body);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:9px 12px;min-height:48px;cursor:pointer;text-align:left}
+.bolum span{font:400 13px var(--font-mono);color:var(--muted)}
+.bolum:hover{border-color:var(--muted)}
+.bolum[aria-current="true"]{border-color:var(--brass);color:var(--brass)}
+.bolum:focus-visible,video:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+p{margin:0;color:var(--muted);max-width:72ch}
+@media (max-width:860px){.bolumler{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}h1{font-size:26px}}
+</style>
+<div class="wrap">
+  <header>
+    <h1>Dron Kalkanı, 3B simülasyon filmi</h1>
+    <div class="meta">74 sn · 1920×1080 · sesli</div>
+  </header>
+  <video id="film" controls playsinline preload="metadata" poster="kare/kapak.jpg" src="video/film.mp4" aria-label="Dron Kalkanı 3B simülasyon filmi"></video>
+  <nav class="bolumler" id="bolumler" aria-label="Bölümler"></nav>
+  <p>Dron arazide, denizde ve rafineride ilk atışta vurulur. Simülasyon hızlandırılmıştır; kule ile dronun birlikte göründüğü karelerde mesafe gösterim için kısaltılmıştır. Gemi ve güverte görselleri konsept görseldir.</p>
+</div>
+<script>
+{
+  const BOLUM=[['Tehdit',0],['Katmanlar',9.5],['Araç üstü',18],['Kule',34.5],['Deniz',44],['Rafineri',57],['Kapanış',66.5]];
+  const film=document.getElementById('film'),nav=document.getElementById('bolumler');
+  const sure=t=>'0'+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+  const dugme=BOLUM.map(([ad,t])=>{const b=document.createElement('button');b.type='button';b.className='bolum';b.id='bolum-'+Math.round(t*10);b.textContent=ad;
+    const s=document.createElement('span');s.textContent=sure(t);b.append(s);b.addEventListener('click',()=>{film.currentTime=t+.05;film.play().catch(()=>{});});nav.append(b);return b;});
+  const isaretle=()=>{let k=0;BOLUM.forEach(([,t],i)=>{if(film.currentTime>=t)k=i;});dugme.forEach((b,i)=>b.setAttribute('aria-current',String(i===k)));};
+  film.addEventListener('timeupdate',isaretle);film.addEventListener('seeked',isaretle);isaretle();
+}
+</script>

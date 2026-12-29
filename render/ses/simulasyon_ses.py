@@ -12,7 +12,7 @@ SR = 48000; DUR = 74.0; N = int(SR * DUR)
 L = np.zeros(N); R = np.zeros(N); WL = np.zeros(N); WR = np.zeros(N)
 rng = np.random.default_rng(23); t_all = np.arange(N) / SR
 
-DALIS = (1.6, 5.75)                                         # açılış: dron kamerasına geçiş ve görüntünün kesildiği an
+DALIS = (2.0, 5.75)                                         # açılış: dronu arkadan izleyen çekimden dron kamerasına geçiş ve görüntünün kesildiği an
 BASLIK = 7.0                                                # logolu başlık
 B = dict(katman=9.5, arac=18.0, kule=34.5, gemi=44.0, tesis=57.0, kapanis=66.5)        # bölümlerin başlangıcı (simulasyon/index.html içindeki KURGU)
 KESME = list(B.values())                                    # bölüm geçişleri
@@ -101,9 +101,10 @@ def pervane(dur):
 # ---- açılış: yaklaşan FPV dron, dronun kamerasına geçiş, geri sayım, görüntünün kesilmesi; ardından logolu başlık
 add(derin(), 0.05, gain=0.4, wet=0.3)
 sure = DALIS[1] - 0.15; t = tt(sure); f = 170 * (1 + 1.3 * (t / sure) ** 3) * (1 + 0.004 * np.sin(2 * math.pi * 4.7 * t)); ph = 2 * math.pi * np.cumsum(f) / SR
-yakin = 1 + 0.9 / (1 + np.exp(-(t + 0.15 - DALIS[0]) / 0.02))                                        # kameraya geçince motor sesi yakından duyulur
-vin = sum(np.sin(h * ph + h) / h ** 1.1 for h in range(1, 7)) * (1 + 0.4 * np.sin(2 * math.pi * 88 * t)); add(filt(vin, hi=2800) * (0.1 + (t / sure) ** 2.2) * yakin * ramp(len(t), 0.4, 0.012), 0.15, gain=0.07, wet=0.25)
+yakin = 1.7 + 0.5 / (1 + np.exp(-(t + 0.15 - DALIS[0]) / 0.02))                                     # kamera dronun hemen arkasında başlar; dron kamerasına geçince motor sesi daha da yakından duyulur
+vin = sum(np.sin(h * ph + h) / h ** 1.1 for h in range(1, 7)) * (1 + 0.4 * np.sin(2 * math.pi * 88 * t)); add(filt(vin, hi=2800) * (0.16 + (t / sure) ** 2.2) * yakin * ramp(len(t), 0.4, 0.012), 0.15, gain=0.07, wet=0.25)
 t = tt(DALIS[1] - DALIS[0]); add(filt(noise(len(t) / SR), lo=320, hi=3400) * (t / t[-1]) ** 2.2 * ramp(len(t), 0.1, 0.01), DALIS[0], gain=0.13, wet=0.2)     # dalışta artan rüzgâr
+add(filt(noise(DALIS[0]), lo=140, hi=1500) * ramp(int(DALIS[0] * SR), 0.35, 0.05), 0.0, gain=0.035, wet=0.2)                       # alçak uçuşta zeminden yansıyan rüzgâr
 add(filt(noise(0.12), lo=900, hi=7000) * ramp(int(0.12 * SR), 0.004, 0.05), DALIS[0] - 0.02, gain=0.16)                                       # kameraya geçişte parazit
 for k in [1.0, 2.0, 3.0, 4.0, 5.0, 5.25, 5.5, 5.62]: add(blip(880.0 if k < 5 else 1318.5, 0.14, 0.03), k, gain=0.03 if k < 5 else 0.036, pan=0.5, wet=0.3)
 add(filt(noise(0.1), lo=700, hi=8000) * ramp(int(0.1 * SR), 0.002, 0.06), DALIS[1], gain=0.2); add(carpma(), DALIS[1], gain=0.24, wet=0.5); add(derin(), DALIS[1] + 0.03, gain=0.4, wet=0.45)   # görüntü kesilir

@@ -19,6 +19,8 @@ simulasyon/bant.html        DefenseHere reklamları: ana sayfa bandı (830×230;
 render/bant.mjs             Reklam bantlarını hareketli WebP ve GIF olarak üretir (--alt A…E, --bicim yan; surumler/reklam-bandi/).
 render/3d/simfilm.py        Simülasyon filminin Blender tarafı: kule ve namlu konumları, kulenin dönüş kareleri.
 render/rotus/sim_kareler.py Kule dönüş karelerini arka plana bindirir.
+render/3d/sinema.py         Simülasyon filminin sinematik 3B çekimleri: takip uçuşu, sensör, kulenin atışı, ağır çekimde vuruş, rafineri.
+render/rotus/sinema_isik.py Araç ve gemi görüntülerini gün batımı ışığına çevirir; 3B kareleri sayfaya hazırlar.
 render/ses/simulasyon_ses.py   Simülasyon filminin sentez ses bandı.
 render/3d/kule3b.py      Gerçek kule CAD modeliyle stüdyo çekimi: sahne 04'teki 3B yörünge kareleri (animasyon/assets/kule3b/).
 render/3d/taret3b.py     Tamamı 3B deneme: fotoğraflardan sadeleştirilmiş taret, pikap ve arazi; pilot çekim.
