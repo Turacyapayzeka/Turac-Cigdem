@@ -194,7 +194,7 @@ function sensor(K,us,tau,st){const J=KLIP[K.sensorKlip],i=Math.min(J.n-1,kareNo(
 /* 3B çekimde atış: namlu uçları ve namlunun yönü her karenin verisinden okunur */
 function klipAtesi(G,J,i,tau,Z,alev){const k=J.kareler[clamp(i,0,J.kareler.length-1)],x=(k.ileri[0]-k.uc[0][0])*16,y=(k.ileri[1]-k.uc[0][1])*9,b=Math.hypot(x,y)||1;atesEt(G,{namlu:k.uc,ates:[x/b,y/b],alev},tau,Z);}
 /* araç üstündeki kule hedefe döner (0–43. kareler), izler ve ateş eder (atış 50. karede) */
-function kuleCekimi(u,tau,Z,atista){const J=KLIP.kule,i=atista?43+kareNo(u-9.1):kareNo(u-5.8),sr=sarsinti(tau,Z,0.006),G=klip('kule',i,[0.5+sr[0],0.5+sr[1],atista?1.05:1.02]);klipAtesi(G,J,i,tau,Z,2.5);isilti(0.2);}
+function kuleCekimi(u,tau,Z,atista){const J=KLIP.kule,i=atista?43+kareNo(u-9.1):kareNo(u-5.8),sr=sarsinti(tau,Z,0.006),G=klip('kule',i,[0.5+sr[0],0.5+sr[1],atista?1.05:1.02]);klipAtesi(G,J,i,tau,Z,1.7);isilti(0.2);}
 /* vuruş anının ağır çekimi: metal bulutu drona ulaşır, kollar kopar, parçalar ve kıvılcımlar saçılır */
 function agirCekim(us){const J=KLIP.vurus,i=1+kareNo(us),v=i/FPS-J.vurus,G=klip('vurus',i,[0.5,0.5,1.02]);
   if(v>=0&&v<0.13){const p=G.m(J.dron[i][0],J.dron[i][1]),a=1-v/0.13,r=520;c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(255,226,176,${0.62*a})`);g.addColorStop(0.35,`rgba(255,176,96,${0.22*a})`);g.addColorStop(1,'rgba(255,150,60,0)');c.fillStyle=g;c.fillRect(p.x-r,p.y-r,2*r,2*r);c.restore();}isilti(0.24);}
