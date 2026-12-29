@@ -206,7 +206,7 @@ function tesisCekimi(tur,u,us,K,tau,st){const Z=K.Z,ad={tam:'tesis-genel',kule:'
     if(v<1.6)for(let j=0;j<6;j++)duman(H0.x+(r()-0.5)*110*(1+v)-v*26,H0.y+(r()-0.5)*70*(1+v)-v*48,(52+v*86)*(0.7+r()*0.6),0.34*(1-v/1.6),'70,58,60');
     if(v<0.16){c.save();c.globalCompositeOperation='lighter';const rr=230,a=1-v/0.16,g=c.createRadialGradient(H0.x,H0.y,0,H0.x,H0.y,rr);g.addColorStop(0,`rgba(255,226,176,${0.8*a})`);g.addColorStop(0.3,`rgba(255,170,90,${0.3*a})`);g.addColorStop(1,'rgba(255,150,60,0)');c.fillStyle=g;c.fillRect(H0.x-rr,H0.y-rr,2*rr,2*rr);c.restore();}}
   klipAtesi(G,J,i,tau,Z,0.85);isilti(0.24);
-  isaret(H0,'150 m',v==null?C.tehdit:C.temiz,v==null?yum(P(tau,Z.atis[0]-0.6,Z.atis[0])):1-0.5*yum(P(v,0.8,1.4)),'alt',v==null?yum(P(tau,Z.atis[0]-1.1,Z.atis[0]-0.6)):1-yum(P(v,1.2,1.8)),true);
+  isaret({x:H0.x+30,y:H0.y+H*0.4},'150 m',v==null?C.tehdit:C.temiz,v==null?yum(P(tau,Z.atis[0]-0.6,Z.atis[0])):1-0.5*yum(P(v,0.8,1.4)),'sag',v==null?yum(P(tau,Z.atis[0]-1.1,Z.atis[0]-0.6)):1-yum(P(v,1.2,1.8)),false);
   if(v==null){const d=pt(D.dron),uz=5.7+11*Math.max(0,J.vurus-i/FPS);takip(pt(D.uc[0]),d,42+980/uz*0.62,st,tau,Z,true);}}
 
 /* ---------- kule ile dronun aynı karede göründüğü çekimler için ortak parçalar ---------- */
@@ -238,7 +238,7 @@ function suSicramasi(I,sn,k){if(sn>3.2)return;const r=rasgele(19),ak='236,244,25
 /* gemi ve rafineri: dronun gelişi, atış, vuruş ve düşüş kuleyle aynı karede. Konumlar görüntünün oranıdır, boylar 1920 piksellik görüntüye göredir; kamera hareket edince hepsi birlikte kayar.
    V: {namlu, giris, hedef, inis (yoksa kadrajın altına düşer), Rg: dronun kadraja girdiği menzil, boy:[uzak, yakın], dusus:[vx, vy, g], dronF, duman, sicrama, isaret, isaretYon, hava} */
 /* kule ile dronun aynı karede olduğu çekimlerde: mesafe notu, sağa yaslı iki satır */
-function mesafeNotu(y,a){if(!YAZI||a<=0)return;metin('Gösterim için mesafe kısaltılmıştır',W-64,y,{size:22,w:400,fam:FB,color:'#eef0f2',alpha:0.95*a,align:'right'});metin('Distance compressed for illustration',W-64,y+28,{size:20,w:400,fam:FB,color:'#c3cad3',alpha:0.95*a,align:'right'});}
+function mesafeNotu(y,a){if(!YAZI||a<=0)return;if(y<H/2){/* açık gök üstünde okunsun diye yumuşak gölge */c.save();c.translate(W-210,y+6);c.scale(1,0.36);const g=c.createRadialGradient(0,0,0,0,0,560);for(let i=0;i<=12;i++){const q=i/12;g.addColorStop(q,`rgba(14,12,16,${(0.62*a*(Math.exp(-q*q*5.5)-Math.exp(-5.5))).toFixed(4)})`);}c.fillStyle=g;c.fillRect(-560,-560,1120,1120);c.restore();}metin('Gösterim için mesafe kısaltılmıştır',W-64,y,{size:22,w:400,fam:FB,color:'#eef0f2',alpha:0.95*a,align:'right'});metin('Distance compressed for illustration',W-64,y+28,{size:20,w:400,fam:FB,color:'#c3cad3',alpha:0.95*a,align:'right'});}
 function plakaVurus(G,K,tau,st){const V=K.vurus,Z=K.Z,k=G.olcek/1920,pt=a=>G.m(a[0],a[1]),N=V.namlu.map(pt),M={x:(N[0].x+N[1].x)/2,y:(N[0].y+N[1].y)/2},H0=pt(V.hedef),I=V.inis?pt(V.inis):null,Rv=menzilAni(Z,Z.vur),q=(V.Rg-menzilAni(Z,tau))/(V.Rg-Rv),v=tau>=Z.vur?tau-Z.vur:null;
   const g=V.dusus[2]*k,vy=V.dusus[1]*k,son=((I?I.y:H+160)-H0.y),tDus=(-vy+Math.sqrt(vy*vy+2*g*son))/g,vx=I?(I.x-H0.x)/tDus:V.dusus[0]*k,konum=t=>({x:H0.x+vx*t,y:H0.y+vy*t+0.5*g*t*t}),D=DRON.aksam,b1=V.boy[1]*k,du=V.duman||'54,52,50';
   isaret(I||H0,'150 m',v==null?C.tehdit:C.temiz,v==null?yum(P(tau,Z.atis[0]-0.6,Z.atis[0])):1-0.5*yum(P(v,1.4,2.4)),V.isaretYon||'sag',v==null?1:1-yum(P(v,V.isaretSon||2.2,(V.isaretSon||2.2)+0.6)),!I);
