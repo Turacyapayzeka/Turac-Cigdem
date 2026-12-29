@@ -70,7 +70,9 @@ def dron():
 def kareler():
     """3B çekimlerin karelerini renk düzeniyle WebP'ye çevirir ve ekran konumlarını tek dosyada toplar. SINEMA_EKSIK=1: eksik karelerin yerine en yakınını koyar (yalnızca deneme için)."""
     G = os.path.join(KOK, 'render', 'out', 'sinema'); eksik = os.environ.get('SINEMA_EKSIK') == '1'; J = {}
+    y = os.path.join(HEDEF, 'klip', 'klip.json'); eski = json.load(open(y)) if os.path.exists(y) else {}      # kareler <çekim> …: yalnızca o çekimler yenilenir
     for ad, (n, isik, doygun, kont) in KLIP.items():
+        if set(sys.argv) & set(KLIP) and ad not in sys.argv: J[ad] = eski.get(ad, {'n': n}); continue
         yer = os.path.join(G, ad); var_ = sorted(int(f[1:4]) for f in os.listdir(yer)) if os.path.isdir(yer) else []; hedef = os.path.join(HEDEF, 'klip', ad); os.makedirs(hedef, exist_ok=True)
         if not eksik and (not var_ or [i for i in range(n) if i not in var_]): raise SystemExit(f'{ad}: eksik kare var')
         for i in range(n):
@@ -78,11 +80,13 @@ def kareler():
             y = os.path.join(yer, f'k{min(var_, key=lambda q: abs(q - i)):03d}.jpg'); c = os.path.join(hedef, f'{i:03d}.webp')
             if os.path.exists(c) and not eksik and os.path.getmtime(c) > os.path.getmtime(y): continue
             im = oku(y); im = im if im.shape[1] == 1920 else np.clip(cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_LANCZOS4), 0, 1); L = lin(im) * isik; Y = L.mean(-1, keepdims=True); L = Y + (L - Y) * doygun; g = yumusak(Y, 0.02, 0.5); L = L * (g * np.array([0.93, 1.0, 1.05], np.float32) + (1 - g) * np.array([1.10, 1.0, 0.94], np.float32))
+            if ad.startswith('sensor'):      # gün batımı göğü: ufukta turuncu, yukarıda soğuk mavi
+                y_ = np.linspace(0, 1, L.shape[0], dtype=np.float32)[:, None, None]; q = yumusak(y_, 0.04, 0.62); L = L * (np.array([1.10, 0.66, 0.50], np.float32) * (1 - q) + np.array([0.40, 0.78, 1.22], np.float32) * q)
             cv2.imwrite(c, (np.clip(egri(ekran(L), kont), 0, 1) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
         j = os.path.join(G, ad + '.json'); J[ad] = dict({'n': n}, **(json.load(open(j)) if os.path.exists(j) else {}))
     json.dump(J, open(os.path.join(HEDEF, 'klip', 'klip.json'), 'w'), separators=(',', ':'))
 # çekim: (kare sayısı, parlaklık, doygunluk, karşıtlık)
-KLIP = {'kovalama': (48, 1.05, 1.12, 0.35), 'kule': (55, 1.08, 1.05, 0.35), 'vurus': (40, 0.92, 1.35, 0.45), 'sensor-arazi': (29, 1.0, 1.25, 0.35), 'sensor-tesis': (24, 0.95, 1.2, 0.35), 'tesis-genel': (48, 1.0, 1.12, 0.40), 'tesis-kule': (36, 1.05, 1.12, 0.40), 'tesis-vurus': (152, 1.0, 1.12, 0.40)}
+KLIP = {'kovalama': (48, 1.05, 1.12, 0.35), 'kule': (55, 1.08, 1.05, 0.35), 'vurus': (40, 0.92, 1.35, 0.45), 'sensor-arazi': (29, 0.72, 1.0, 0.35), 'sensor-tesis': (24, 0.72, 1.0, 0.35), 'tesis-genel': (48, 1.0, 1.12, 0.40), 'tesis-kule': (36, 1.05, 1.12, 0.40), 'tesis-vurus': (152, 1.0, 1.12, 0.40)}
 
 lin = lambda x: np.clip(x, 0, 1) ** 2.2
 ekran = lambda x: np.clip(x, 0, None) ** (1 / 2.2)
@@ -136,4 +140,5 @@ def gemi():
     yaz(os.path.join(HEDEF, 'guverte.jpg'), egri(ekran(R), 0.22), 92)
 
 if __name__ == '__main__':
-    for a in sys.argv[1:] or ['genis', 'yakin', 'uzak', 'dron', 'gemi', 'kareler']: globals()[a](); print(a, 'tamam', flush=True)
+    for a in sys.argv[1:] or ['genis', 'yakin', 'uzak', 'dron', 'gemi', 'kareler']:
+        if a not in KLIP: globals()[a](); print(a, 'tamam', flush=True)
