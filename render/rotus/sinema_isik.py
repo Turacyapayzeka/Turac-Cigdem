@@ -67,6 +67,12 @@ def dron():
     os.makedirs(os.path.join(HEDEF, 'dron'), exist_ok=True)
     for f in sorted(glob.glob(os.path.join(KOK, 'render', 'out', 'sinema', 'dron', 'ust*.png'))): cv2.imwrite(os.path.join(HEDEF, 'dron', os.path.basename(f)[:-4] + '.webp'), cv2.imread(f, cv2.IMREAD_UNCHANGED), [cv2.IMWRITE_WEBP_QUALITY, 90])
 
+def bacalar(p, _t={}):
+    """Rafineri sensör görüntüsünün arkasındaki odak dışı kuleler: rafineri çekiminin ilk karesinden kırpılır, bulanıklaştırılır, göğe oranı çarpan olarak döner; p ile yavaşça kayar."""
+    if not _t:
+        im = lin(oku(os.path.join(KOK, 'render', 'out', 'sinema', 'tesis-vurus', 'k000.jpg'))); H, W = im.shape[:2]; k = cv2.resize(im[int(0.03 * H):int(0.57 * H), :int(0.54 * W)], (2080, 1170), interpolation=cv2.INTER_CUBIC); Y = np.minimum(k.mean(-1), np.percentile(k.mean(-1), 85, axis=1, keepdims=True) * 1.05)
+        gok = cv2.GaussianBlur(np.percentile(Y, 80, axis=1, keepdims=True).astype(np.float32), (1, 0), sigmaX=0.1, sigmaY=60); _t['T'] = cv2.GaussianBlur(np.clip(Y / np.maximum(gok, 1e-3), 0.0, 1.0).astype(np.float32), (0, 0), 24)
+    x = 20 + int(round(110 * p)); return (0.30 + 0.70 * _t['T'][45:1125, x:x + 1920])[..., None]
 def kareler():
     """3B çekimlerin karelerini renk düzeniyle WebP'ye çevirir ve ekran konumlarını tek dosyada toplar. SINEMA_EKSIK=1: eksik karelerin yerine en yakınını koyar (yalnızca deneme için)."""
     G = os.path.join(KOK, 'render', 'out', 'sinema'); eksik = os.environ.get('SINEMA_EKSIK') == '1'; J = {}
@@ -80,6 +86,7 @@ def kareler():
             y = os.path.join(yer, f'k{min(var_, key=lambda q: abs(q - i)):03d}.jpg'); c = os.path.join(hedef, f'{i:03d}.webp')
             if os.path.exists(c) and not eksik and os.path.getmtime(c) > os.path.getmtime(y): continue
             im = oku(y); im = im if im.shape[1] == 1920 else np.clip(cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_LANCZOS4), 0, 1); L = lin(im) * isik; Y = L.mean(-1, keepdims=True); L = Y + (L - Y) * doygun; g = yumusak(Y, 0.02, 0.5); L = L * (g * np.array([0.93, 1.0, 1.05], np.float32) + (1 - g) * np.array([1.10, 1.0, 0.94], np.float32))
+            if ad == 'sensor-tesis': L = L * bacalar(i / n)
             if ad.startswith('sensor'):      # gün batımı göğü: ufukta turuncu, yukarıda soğuk mavi
                 y_ = np.linspace(0, 1, L.shape[0], dtype=np.float32)[:, None, None]; q = yumusak(y_, 0.04, 0.62); L = L * (np.array([1.10, 0.66, 0.50], np.float32) * (1 - q) + np.array([0.40, 0.78, 1.22], np.float32) * q)
             cv2.imwrite(c, (np.clip(egri(ekran(L), kont), 0, 1) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])

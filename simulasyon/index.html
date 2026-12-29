@@ -316,7 +316,7 @@ function fpv(u,R){const SA=SAHNE.arac,SG=SAHNE.arac_genis,KAT=SAHNE.arac_uzak.ka
   if(YAZI)metin('Dronun kamerası · Drone camera',W/2,112,{size:24,w:400,fam:FB,color:o,align:'center',alpha:yum(P(u,DALIS[0]+0.15,DALIS[0]+0.6))});}
 function tehdit(u,d){const kalan=Math.max(0,6-u),R=Math.max(kalan*50,1),f=Math.floor(u*FPS+0.001);
   if(u<DALIS[0]){/* alçaktan gelen dron: kamera arkasından yetişir (3B çekim) */
-    klip('kovalama',kareNo(u),[0.5,0.5,1.02]);isilti(0.26);altKarartma(0.6,0.5);yazi(u,0.3,DALIS[0]+0.5,'FPV dron: saatte 180 km.','An FPV drone flies at 180 km/h.');}
+    klip('kovalama',kareNo(u),[0.5,0.5,1.02]);isilti(0.26);altKarartma(0.6,0.5);if(YAZI){const g=c.createRadialGradient(W-170,120,0,W-170,120,760);for(let i=0;i<=12;i++){const q=i/12;g.addColorStop(q,`rgba(14,12,14,${(0.50*(Math.exp(-q*q*5.5)-Math.exp(-5.5))).toFixed(4)})`);}c.fillStyle=g;c.fillRect(W-930,0,930,880);}yazi(u,0.3,DALIS[0]+0.5,'FPV dron: saatte 180 km.','An FPV drone flies at 180 km/h.');}
   else if(u<DALIS[1]){fpv(u,R);altKarartma(0.62,0.6);yazi(u,DALIS[0]+0.35,DALIS[1]+0.4,'Hedefine 6 saniyede ulaşır.','It reaches its target in six seconds.',{renk:C.tehdit});}
   else{/* görüntü kesilir: siyah ekran ve süre */c.fillStyle='#05070a';c.fillRect(0,0,W,H);const v=u-DALIS[1];
     if(YAZI){const a=yum(P(v,0.07,0.2))*(1-yum(P(u,d-0.55,d-0.1))),k=1+0.2*(1-eo(P(v,0.07,0.45))),g=eo(P(v,0.16,0.6));
