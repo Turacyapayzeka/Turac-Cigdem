@@ -62,7 +62,7 @@ Her platformda akış aynıdır: **arama → tespit ve kilitlenme → takip → 
 Önceki kurguda ana görüntü koyu zeminli taktik şemaydı. Bu kurguda şema yalnızca katmanlar bölümünde, 360° halka görünümünde ve kapanışta kaldı; platform bölümleri fotoğraf gerçekliğindeki görüntülerden oluşur:
 
 - **Araç arazide.** Araç, kullanıcının stüdyo render'ından zemininden ayrılıp Blender'da üretilen çakıllı arazi görüntüsüne yerleştirildi; stüdyodaki gölgesi araziye taşındı. Kasadaki kule gerçek CAD modelidir. İki kadraj vardır: yakın plan ve 25 metrelik geniş plan.
-- **Sensör görüntüsü.** Kulenin elektro-optik kamerasından bakış: ufuk, yaklaşan dron, hedef kutusu ve mesafe. Uzun odaklı mercekle 3B çekimdir (`sinema.py sensor`): arkada bulanık sırtlar ve gün batımı.
+- **Sensör görüntüsü.** Kulenin elektro-optik kamerasından bakış: ufuk, yaklaşan dron, hedef kutusu ve mesafe. Uzun odaklı mercekle 3B çekimdir (`sinema.py sensor`): arazide arkada bulanık sırtlar, rafineride odak dışı kuleler ve gün batımı. Göğün rengi ve rafineri kuleleri renk düzeninde eklenir (`sinema_isik.py`).
 - **Açılıştaki dalış.** Dronun kamerasından görünen çekim, aracın üç ölçekteki görüntüsüne art arda yaklaşılarak kurulur: 100 metrelik arazi karesi, 25 metrelik geniş plan, yakın plan. Yaklaşma hızı mesafeyle ters orantılıdır (hedef son anda hızla büyür). Üstüne tarama çizgileri, parazit ve görüntü kopmaları biner.
 - **Vuruş.** Tek atış: yakın planda iki namludan aynı anda alev, geri tepme sarsıntısı ve duman; geniş planda saçma demeti drona ulaşır, dron takla atarak yere düşer ve toz kaldırır. Gemi ve rafineride de vuruş kulenin göründüğü karededir (29 Aralık'tan önce yalnız sensör görüntüsündeydi).
 - **Logolar.** Dron Kalkanı ve Turaç logoları başlıkta ve kapanışta yer alır. Dron Kalkanı logosu kullanıcının 8 Aralık'ta gönderdiği Türkçe yazılı logodur (`docs/kaynak-gorseller/dron-kalkani-logo.webp`); koyu zemin için beyaza çevrilmiştir. Önceki sürümlerde afişten ayıklanmış İngilizce "DRONE SHIELD" logosu vardı. Turaç logosu afişten ayıklanmış küçük dosyadır; iki kat büyütülmüş ve kırpık alt yayı tamamlanmıştır. İkisini `render/rotus/logo_hazirla.py` üretir.
@@ -140,10 +140,13 @@ O=render/out/sinema
 for h in aksam kapali; do for k in genis yakin uzak; do $B render/3d/sinema.py isik --kare $k --hal $h --cikti $O/isik; done; done
 $B render/3d/sinema.py isik --kare uzak --hal kapali --goster 1 --en 3200 --ornek 32 --cikti $O/isik
 $B render/3d/sinema.py dronlar --cikti $O/dron
-$B render/3d/sinema.py kule_cekimi --son 55 --yuzde 83 --cikti $O      # %83: 1594 piksel; sinema_isik.py 1920 piksele büyütür
-$B render/3d/sinema.py kovalama --son 48 --yuzde 83 --cikti $O; $B render/3d/sinema.py vurus --son 40 --yuzde 83 --cikti $O
-$B render/3d/sinema.py sensor --yer arazi --son 29 --yuzde 83 --cikti $O; $B render/3d/sinema.py sensor --yer tesis --son 24 --yuzde 83 --cikti $O
-$B render/3d/sinema.py tesis --plan genel --son 48 --yuzde 83 --cikti $O; $B render/3d/sinema.py tesis --plan kule --son 36 --yuzde 83 --cikti $O; $B render/3d/sinema.py tesis --plan vurus --yuzde 83 --cikti $O      # --atla 1: biten kareleri atlar
+# kareler 1594 piksel genişlikte (%83) render edilir, sinema_isik.py 1920 piksele büyütür; --atla 1: biten kareleri atlar
+$B render/3d/sinema.py vurus --son 40 --yuzde 83 --cikti $O
+$B render/3d/sinema.py kovalama --son 48 --yuzde 83 --ornek 12 --cikti $O
+$B render/3d/sinema.py kule_cekimi --son 55 --yuzde 83 --ornek 14 --cikti $O
+$B render/3d/sinema.py sensor --yer arazi --son 29 --yuzde 83 --ornek 14 --cikti $O; $B render/3d/sinema.py sensor --yer tesis --son 24 --yuzde 83 --ornek 14 --cikti $O
+$B render/3d/sinema.py tesis --plan genel --son 48 --yuzde 83 --ornek 14 --cikti $O; $B render/3d/sinema.py tesis --plan kule --son 36 --yuzde 83 --ornek 14 --cikti $O; $B render/3d/sinema.py tesis --plan vurus --yuzde 83 --ornek 14 --cikti $O
+# yalnızca renk düzeni değişirse: $B render/rotus/sinema_isik.py kareler <çekim adı>
 $B render/rotus/sinema_isik.py
 python3 render/ses/simulasyon_ses.py render/out/simulasyon-ses.wav
 ffmpeg -i render/out/simulasyon-ses.wav -af loudnorm=I=-17:TP=-3:LRA=11 -b:a 192k simulasyon/assets/ses.mp3
