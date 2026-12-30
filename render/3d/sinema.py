@@ -140,6 +140,7 @@ def dron_kur(c, kanat=True, donme=1900.0, n=0, parcali=False):
             bmesh.ops.delete(bm, geom=[f for f in bm.faces if not icte(f)], context='FACES'); bm.to_mesh(o.data); bm.free(); o.parent = kok; kollar.append(o)
             if i < len(ledler): ledler[i].parent = o                                # koldaki ışık kolla birlikte kopar
         bm = bmesh.new(); bm.from_mesh(govde.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if any((lambda q: (q.x - mp.x) ** 2 + (q.y - mp.y) ** 2 < (0.074 + 0.008 * noise.noise(q * 90)) ** 2)(f.calc_center_median()) for mp in motor)], context='FACES'); bm.to_mesh(govde.data); bm.free()
+    ledler[0].data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 5.5; ledler[0].data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.25, 0.01, 0.01, 1)      # kırmızı kalsın, beyaza patlamasın
     pervaneler = []
     for i, mp in enumerate(motor):
         e = bpy.data.objects.new(f'pervane{i}', None); c.objects.link(e); e.location = mp; e.parent = kollar[i] if parcali else kok
@@ -192,11 +193,11 @@ def sensor(cikti):
     anahtar(kok, lambda t: {'location': P(t), 'rotation_euler': (R(7 * math.cos(t * 2.4)), R(19 + 2 * math.sin(t * 3)), psi + R(5 * math.sin(t * 1.7)))}, n)
     if yer_ == 'arazi':                                                      # uzak sıradağlar, geriye doğru pusla açılır
         zengin.sirtlar(c, GOK, K0, d)
-    ad_ = bpy.data.lights.new('dolgu', 'AREA'); ad_.energy = opt('dolgu', 900.0); ad_.size = 6; ad_.color = (0.72, 0.84, 1.0); ao = bpy.data.objects.new('dolgu', ad_); c.objects.link(ao); ao.location = K0 + d * 8 + yan * -5 + Vector((0, 0, 3)); ao.rotation_euler = (P(0.6) - ao.location).to_track_quat('-Z', 'Y').to_euler()
+    ad_ = bpy.data.lights.new('dolgu', 'AREA'); ad_.energy = opt('dolgu', 9000.0); ad_.size = 6; ad_.color = (0.72, 0.84, 1.0); ao = bpy.data.objects.new('dolgu', ad_); c.objects.link(ao); ao.location = K0 + d * 8 + yan * -5 + Vector((0, 0, 3)); ao.rotation_euler = (P(0.6) - ao.location).to_track_quat('-Z', 'Y').to_euler()
     cam = urunfilmi.kamera(K0, P(0), 400, fstop=5.6, odak=20); cam.data.clip_end = 20000
     def k(t):
         e = (P(t * 0.96) + yan * 0.02 * math.sin(t * 9) + Vector((0, 0, 0.012 * math.sin(t * 13))) - K0).to_track_quat('-Z', 'Y').to_euler(); return {'location': K0, 'rotation_euler': e}
-    anahtar(cam, k, n); anahtar_deger(cam.data.dof, 'focus_distance', lambda t: uz(t), n); cek(cikti, 'sensor-' + yer_, n, pozlama=opt('pozlama', -0.5)); sc = bpy.context.scene; J = []
+    anahtar(cam, k, n); anahtar_deger(cam.data.dof, 'focus_distance', lambda t: uz(t), n); cek(cikti, 'sensor-' + yer_, n, pozlama=opt('pozlama', -1.55)); sc = bpy.context.scene; J = []
     for i in range(n): sc.frame_set(i); J.append(urunfilmi.piksel(kok.matrix_world.translation))
     json.dump({'dron': J, 'uzaklik': [uz(i / FPS) for i in range(n)]}, open(os.path.join(cikti, f'sensor-{yer_}.json'), 'w'))
 
@@ -210,7 +211,7 @@ def uclar(dik):
 
 def namlu_dumani(c, uc, yon, kare_):
     """İki namludan çıkan kısa, ince duman (duman.py benzetimi). Aralık benzetimle uyuşmazsa ölçek düzeltilir."""
-    ara = (uc[0] - uc[1]).length; print('namlu aralığı', round(ara, 4), flush=True); return duman.koy(c, 'namlu', (uc[0] + uc[1]) / 2 + yon * 0.01, yon, duman.malzeme('barut', (0.80, 0.77, 0.73), opt('barut', 34.0), 0.45), kare_, ara / duman.ARA)
+    ara = (uc[0] - uc[1]).length; print('namlu aralığı', round(ara, 4), flush=True); return duman.koy(c, 'namlu', (uc[0] + uc[1]) / 2 + yon * 0.01, yon, duman.malzeme('barut', (0.80, 0.77, 0.73), opt('barut', 13.0), 0.45), kare_, ara / duman.ARA)
 
 def kule_cekimi(cikti):
     """Araç üstündeki kule hedefe döner, izler ve ateş eder."""
@@ -237,8 +238,8 @@ def kule_cekimi(cikti):
 
 def parcalar(c, merkez, hiz0, n, t0, hizlandir=1.0, adet=90, yay=2.6, boy=0.012, tohum=4, yercekimi=9.81, m=None, kivilcim=36):
     """Vuruştan sonra saçılan kırıklar ve kıvılcımlar. hizlandir: ekrandaki bir saniyenin gerçek saniye karşılığı (ağır çekimde < 1)."""
-    rnd = random.Random(tohum); m = m or zengin.yuzey('kirik', (0.024, 0.024, 0.027), 0.40, tur='polimer', asinma=0.8, toz=0.1, cizik=0.6); kv = bpy.data.materials.new('kivilcim'); kv.use_nodes = True; b = kv.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1.0, 0.55, 0.18, 1); b.inputs['Emission Strength'].default_value = 60.0
-    kart = zengin.yuzey('kart', (0.012, 0.075, 0.035), 0.32, tur='polimer', asinma=0.6, toz=0.2, cizik=0.6)
+    rnd = random.Random(tohum); m = m or urunfilmi.pbr('kirik', (0.024, 0.024, 0.027), 0.40, kenar=0.0); kv = bpy.data.materials.new('kivilcim'); kv.use_nodes = True; b = kv.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value = (1.0, 0.55, 0.18, 1); b.inputs['Emission Strength'].default_value = 60.0
+    kart = urunfilmi.pbr('kart', (0.012, 0.075, 0.035), 0.32, kenar=0.0)
     for i in range(adet + kivilcim):
         kiv = i >= adet; bm = bmesh.new(); u = boy * (0.10 if kiv else (0.16 + 1.9 * rnd.random() ** 2.6) * (2.2 if rnd.random() < 0.06 else 1))
         if kiv: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=u)
@@ -333,7 +334,7 @@ def tesis(cikti):
         bm = duman.malzeme('buhar', (0.97, 0.95, 0.93), opt('buhar_yogun', 0.75), 0.55)
         for (x, y, z), olc_, aci, kay in (((-80, 89, 53), 1.0, 8, 0), ((14, 134, 47), 1.25, -6, 38), ((-118, 120, 49), 0.85, 14, 72), ((70, 230, 62), 1.7, 2, 20)): duman.koy(c, 'buhar', (x, y, z), Matrix.Rotation(R(aci), 3, 'Z') @ Vector((0.94, 0.34, 0)), bm, -1, olc_, adet=n + 4, kaydir=kay)
     duman.koy(c, 'mesale', (-170, 271, 78), Matrix.Rotation(R(10), 3, 'Z') @ Vector((0.94, 0.34, 0)), duman.alev_malzemesi(), -1, 1.25)
-    ad_ = bpy.data.lights.new('dolgu', 'AREA'); ad_.energy = opt('dolgu', 55.0); ad_.size = 3.0; ad_.color = (0.80, 0.88, 1.0); ao = bpy.data.objects.new('dolgu', ad_); c.objects.link(ao); ao.location = P - ileri * 3.6 + sag * 2.4 + Vector((0, 0, 1.7)); ao.rotation_euler = (P - ao.location).to_track_quat('-Z', 'Y').to_euler()
+    ad_ = bpy.data.lights.new('dolgu', 'AREA'); ad_.energy = opt('dolgu', 170.0); ad_.size = 3.0; ad_.color = (0.80, 0.88, 1.0); ao = bpy.data.objects.new('dolgu', ad_); c.objects.link(ao); ao.location = P - ileri * 3.6 + sag * 2.4 + Vector((0, 0, 1.7)); ao.rotation_euler = (P - ao.location).to_track_quat('-Z', 'Y').to_euler()
     zengin.toz_zerresi(c, P - ileri * 0.8, ileri, (3.4, 3.0, 1.8), 330, sag * 0.16 + Vector((0, 0, 0.03)), n, cap=(0.0003, 0.0011))
     if opt('goster', 0): sc.cycles.samples = 16
     cek(cikti, 'tesis-' + plan, n, pozlama=opt('pozlama', -0.05)); J = []

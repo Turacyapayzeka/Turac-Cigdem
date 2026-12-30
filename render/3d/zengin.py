@@ -160,7 +160,7 @@ def kule_malzemeleri():
              vida=yuzey('vida', (0.13, 0.13, 0.135), 0.30, metal=1.0, tur='metal', asinma=0.7, toz=0.30, cizik=0.3, kenar=0.0004, ao=0.006), kaide=yuzey('kaide', (0.012, 0.012, 0.013), 0.60, tur='polimer', asinma=0.45, toz=0.55, cizik=0.4, doku=0.12))
     return M
 def dron_malzemesi(o):
-    o.data.materials.clear(); o.data.materials.append(yuzey('dron_gri', (0.030, 0.031, 0.034), 0.40, tur='polimer', asinma=0.55, toz=0.30, cizik=0.5, kenar=0.0010, doku=0.16, ao=0.018))
+    o.data.materials.clear(); o.data.materials.append(yuzey('dron_gri', (0.030, 0.031, 0.034), 0.40, tur='polimer', asinma=0.22, toz=0.22, cizik=0.45, kenar=0.0010, doku=0.14, ao=0.018))
 
 def sac(ad, renk, rough=0.5, metal=0.0, pas=0.4, kir=0.5, panel=0.0, tur='boya'):
     """Tesis yüzeyleri: güneşten solmuş boya ya da galvaniz; dikişlerden aşağı akan pas, dipte çamur, yer yer yıkanma izi. Dünya koordinatında."""
@@ -391,7 +391,7 @@ def yansit(BG, yol):
 def sirtlar(c, G, goz, yon, en=5.2, D=4200.0):
     """Sensör kamerasının baktığı uzak sıradağlar: aşınmış yükseklik alanı; uzaklaştıkça göğün rengine karışır. yon: bakış yönü (yatay), en: açı (derece)."""
     n, k = 420, 520; rr = np.geomspace(500, 7000, n); a = np.radians(np.linspace(-en, en, k)); RR, AA = np.meshgrid(rr, a, indexing='ij'); p = math.atan2(yon[1], yon[0]); dx = RR * np.cos(AA); dy = RR * np.sin(AA); q = asinmis((dx / 1500).ravel(), (dy / 1500).ravel(), 7, 23).reshape(RR.shape); q2 = asinmis((dx / 210).ravel(), (dy / 210).ravel(), 8, 29).reshape(RR.shape)
-    e = np.radians(1.2 + 1.35 * np.clip((RR - 500) / 5200, 0, 1) ** 0.8); Z = goz[2] + RR * np.tan(e) + RR * (0.070 * (q - 0.33) + 0.004 * (q2 - 0.33)); X = goz[0] + dx * math.cos(p) - dy * math.sin(p); Y = goz[1] + dx * math.sin(p) + dy * math.cos(p); ag('sirtlar', np.stack([X, Y, Z], -1).reshape(-1, 3), izgara_yuz(n, k), G.hava(sac('sirt', (0.17, 0.115, 0.075), 0.9, pas=0.0, kir=0.0), D), c)
+    e = np.radians(1.2 + 1.35 * np.clip((RR - 500) / 5200, 0, 1) ** 0.8); Z = goz[2] + RR * np.tan(e) + RR * (0.030 * (q - 0.33) + 0.050 * fbm((dx / 1300).ravel(), (dy / 700).ravel() + 3.3, 5, 0.42, 71).reshape(RR.shape)); X = goz[0] + dx * math.cos(p) - dy * math.sin(p); Y = goz[1] + dx * math.sin(p) + dy * math.cos(p); ag('sirtlar', np.stack([X, Y, Z], -1).reshape(-1, 3), izgara_yuz(n, k), G.hava(sac('sirt', (0.17, 0.115, 0.075), 0.9, pas=0.0, kir=0.0), D), c)
 
 def toz_zerresi(c, merkez, yon, boy, adet, hiz, sure, bas=-1, cap=(0.0004, 0.0016), tohum=6, parlak=0.55):
     """Işıkta parlayan ince toz: üç katman, her biri kendi hızıyla sürüklenir. boy: kutunun ölçüsü (yon ekseninde, yanda, düşeyde)."""
