@@ -5,7 +5,7 @@ Son güncelleme: 29 Aralık 2026. Bu belge projeyi başka bir konuşmaya ya da e
 ## Tek bakışta
 
 - **Ne:** Turaç liderliğindeki **Dron Kalkanı** otonom robotik anti-dron kule sistemi için tanıtım filmi.
-- **Güncel sürüm:** v10, ortak kurgu ve gerçek kule modeliyle 3B çekim. 88 saniye, 1920×1080, 30 fps, sesli. Türkçe ekran yazıları, altında küçük İngilizce karşılıkları.
+- **Güncel sürüm:** v11 (v10'dan tek farkı: İTÜ ARC satırı yok), ortak kurgu ve gerçek kule modeliyle 3B çekim. 88 saniye, 1920×1080, 30 fps, sesli. Türkçe ekran yazıları, altında küçük İngilizce karşılıkları.
 - **Yöntem:** Gerçek saha fotoğrafları üzerine tarayıcıda çizilen animasyon katmanları. Sahne 04'te gerçek kule CAD modelinin 3B çekimi. Gemi ve rafineri sahneleri 3B render. Dronlar 3B modelden. Ses sentez.
 - **3B simülasyon filmi (en yeni çalışma):** 18 Kasım'da sıfırdan kuruldu; 25 Kasım'da daha gerçekçi görüntülerle yeniden kurgulandı, 8 Aralık'ta Türkçe logo, ağır çekimde vuruş, kulenin 3B açılış çekimi ve yeni efektlerle genişletildi; 10 Aralık'ta deniz bölümü kullanıcının gönderdiği deniz broşürüne göre yeniden kuruldu; 29 Aralık'ta gemi ve rafineride de vuruş kuleyle aynı kareye alındı, 800 m ve 150 m işaretleri eklendi, Turaç logosu ve yazılar büyütüldü; aynı gün sinematik sürüme çevrildi: gün batımı ışığı, gerçek 3B vuruş çekimleri, 2:1 çerçeve, sade göstergeler (74 saniye). Broşür bilgileri: `docs/BROSUR-NOTLARI.md`. Açılışta dronun kamerasından araca dalış ve 6 saniyelik geri sayım, Dron Kalkanı ve Turaç logolu başlık, hava savunma katmanları, arazide araç üstünden tek atışla dronun vurulması, kulenin tanıtımı, gemi güvertesi ve rafineri; kapanışta iki logo ve dört firmanın küçük bilgisi. Araç, stüdyo render'ından ayrılıp 3B arazi görüntüsüne yerleştirildi. Anlatım, Anadolu Ajansı haberinin basın metnine dayanır; kullanıcının gönderdiği iki YouTube videosu bu ortamdan açılamadığı için dinlenemedi. Kaynak: `simulasyon/`; ayrıntı: `docs/SIMULASYON-FILMI.md`.
 - **Reklam bandı (23–24 Aralık):** DefenseHere için hareketli reklamlar; simülasyon filminin görüntülerinden, masaüstü maketin düzeninde (bir yanda kule, öbür yandan gelen dron, 800 m ve 150 m işaretleri). Ana sayfadaki üçlü sıra için 830×230 (beş alternatif: araç, iki logo düzeni; gemi; rafineri; üçü art arda), firma tanıtım sayfasındaki yan sütun için 600×340; Türkçe ve İngilizce, WebP ve GIF. Kullanıcı üç platformlu olanı (E) seçti; ilk sürümünün GIF'i iki alanda da yayında. Sitede küçük göründüğü için (ana sayfada yaklaşık 400, yan sütunda 250 piksel) yazılar, logolar (özellikle Turaç) ve sahne büyütüldü, yan sütun için ayrı ölçü kuruldu; yeni dosyalar hazır, siteye yüklenmesi bekleniyor. Ayrıntı: `docs/REKLAM-BANDI.md`.
@@ -69,6 +69,7 @@ Videolar `surumler/` klasöründe durur (sürüm kontrolüne girmez). Her biri i
 
 | Sürüm | Tarih | Süre | Ses | Commit | Ne değişti |
 |---|---|---:|---|---|---|
+| v11 | 30 Aralık | 88 sn | var | `3cc757a` | Ortak yapım sahnesinden İTÜ ARC satırı çıkarıldı; dört firma ve üretim rakamları kaldı. |
 | v10 | 13 Kasım | 88 sn | var | `d317e20` | Sahne 04'e gerçek kule CAD modeliyle 3B yörünge çekimi eklendi: kamera kulenin çevresinde 95 derece döner. 17 Kasım'da çekim, aynalaması düzeltilmiş modelle yenilendi (`04fb130`). |
 | v9 | 13 Kasım | 88 sn | var | `e432c93` | Ortak kurgu: önceki konuşmanın kuralları, sloganları, beş katmanlı savunma şeması, ortak yapım sahnesi ve kapanışı bu filmle birleşti. Fotoğraflardan başka firma işaretleri silindi. |
 | v8 | 12 Kasım | 80 sn | var | `a9f3a74` | Katman sahnesi yeniden kuruldu: gökyüzünde dört ağ katmanı, yerde iç içe kubbeler; ardından fotoğrafta en iç kubbe ve angajman. |
@@ -99,7 +100,7 @@ Brife göre sapmalar: çözünürlük 4K değil 1080p; gerçek 3B kamera hareket
 
 `render/3d/modeller/taret.glb` aynalı aktarılmış: tüfeklerdeki kabartma yazı ters okunuyor ve ters monte tüfek kulenin sağında duruyordu; saha fotoğraflarında solunda. `render/3d/kule_parcala.py` modeli parçalara ayırırken (sabit taban, yatay dönen gövde, dikey dönen beşik, tüfekler, namlular, vidalar) aynalamayı da düzeltir; çıktı `modeller/kule-parcalar.npz`. Ürün filmi ve tanıtım filminin sahne 04 çekimi bu düzeltilmiş modeli kullanır. Önceki konuşmadaki 3B Vitrin hâlâ aynalı modeli kullanıyor.
 
-## Güncel filmin sahneleri (v10)
+## Güncel filmin sahneleri (v11)
 
 | # | Zaman | Sahne | İçerik |
 |---|---|---|---|

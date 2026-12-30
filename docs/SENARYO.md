@@ -1,6 +1,6 @@
 # Dron Kalkanı · Drone Shield — Tanıtım Filmi Senaryosu
 
-**Sürüm:** v10, ortak kurgu ve gerçek kule modeliyle 3B çekim · **Süre:** 88 saniye · **Format:** 1920×1080, 30 fps · **Dil:** Türkçe büyük, İngilizce karşılığı küçük ve silik
+**Sürüm:** v11 (v10'dan tek farkı: İTÜ ARC satırı yok), ortak kurgu ve gerçek kule modeliyle 3B çekim · **Süre:** 88 saniye · **Format:** 1920×1080, 30 fps · **Dil:** Türkçe büyük, İngilizce karşılığı küçük ve silik
 **Görsel yaklaşım:** Gerçek saha fotoğrafları (pikap kasasındaki sistem, kule yakın planı, sensör başlığı) üzerine animasyonlu gösterge, dron, atış ve yazı katmanları. Kule fotoğraflardan alfa kanallı olarak ayrıldı ve dönüş ekseni etrafında döndürülerek dronları izliyor. Sahne 04'te gerçek kule CAD modelinden render edilmiş 3B yörünge çekimi var. Gemi güvertesi ve rafineri 3B render; dronlar 3B modelden. Sinematik renk düzeni, hafif film greni, el kamerası hareketi.
 **Ses:** Sentezlenmiş müzik yatağı ve efektler (`render/ses/ses.py`). Seslendirme kaydı yoktur; aşağıdaki metin stüdyo kaydı içindir.
 
