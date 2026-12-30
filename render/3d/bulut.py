@@ -8,7 +8,7 @@ Sonuç bir kez üretilir, sinema.py bütün çekimlerde hem arka plan hem ortam 
     $PY render/3d/bulut.py aksam   # arazi çekimleri: güneş 4,5 derece
     $PY render/3d/bulut.py tesis   # rafineri: güneş ufka daha yakın
     seçenekler: --en 8192  --goster 1 (önizleme JPEG'i)
-Çıktı: render/out/sinema/gok/<ad>.exr (güneş görüntünün tam ortasında: yön +Y)
+Çıktı: render/out/sinema/gok/<ad>.exr ve <ad>-ufuk.exr (pusun yöne göre rengi); güneş görüntünün tam ortasındadır. --ufuk 1: yalnızca ikincisi
 """
 import math, os, sys, time
 import numpy as np
@@ -25,7 +25,7 @@ def exr_yaz(p, X):
     OpenEXR.File({'compression': OpenEXR.ZIP_COMPRESSION, 'type': OpenEXR.scanlineimage}, {'RGB': X.astype(np.float16)}).write(p)
 # ad: güneş yüksekliği (derece), aerosol, örtü, alt taban (m), kalınlık (m), güneş rengi, güneş gücü (ufuk parlaklığına göre), tohum
 AYAR = {'aksam': dict(gunes=4.5, aerosol=2.0, ortu=0.50, taban=1700.0, kalin=1500.0, renk=(1.0, 0.60, 0.30), guc=2.6, tohum=11, tul=0.55),
-        'tesis': dict(gunes=1.6, aerosol=1.6, ortu=0.46, taban=2200.0, kalin=1300.0, renk=(1.0, 0.44, 0.20), guc=2.2, tohum=29, tul=0.60)}
+        'tesis': dict(gunes=1.6, aerosol=1.6, ortu=opt('ortu', 0.42), taban=2400.0, kalin=1200.0, renk=(1.0, 0.44, 0.20), guc=2.2, tohum=opt('tohum', 29), tul=0.60)}
 
 # ------------------------------------------------------------------ döşenebilir üç boyutlu gürültü
 def perlin3(n, hucre, tohum):
@@ -145,7 +145,8 @@ def main(ad):
     ufuk = lambda a: int(np.argmin(np.abs(el - math.radians(a)))); Y = lambda c: c.mean(-1, keepdims=True); g = G[:ust]; ufk = cv2.GaussianBlur(G[ufuk(3):ufuk(1.0)].mean(0, keepdims=True), (0, 1), sigmaX=W / 60)        # ufkun yöne göre rengi
     olcu = float(np.percentile(Y(G[ufuk(14):ufuk(1)]), 60)); tepe = G[ufuk(75):ufuk(35)].mean((0, 1)); gunes = np.array(A['renk'], np.float32) * olcu * A['guc']; ortam = (tepe * 1.15 + G[ufuk(20):ufuk(4)].mean((0, 1)) * 0.55)
     T, L, K, U, ci, ut = [O[..., i:i + 1] for i in range(6)]; mes = np.exp(-U / 34000.0); alt_isik = np.exp(-np.maximum(U, 1) / 90000.0)
-    bulut = L * gunes * 0.62 * alt_isik + K * ortam * np.array([0.40, 0.42, 0.47], np.float32); bulut = bulut * mes + ufk * (1 - T) * (1 - mes)                                        # hava perspektifi: uzak bulut ufkun rengine karışır
+    bulut = L * gunes * 0.62 * alt_isik + K * ortam * np.array([0.40, 0.42, 0.47], np.float32); yakin = np.exp(-np.maximum(el[:ust, None, None], 0) / math.radians(5.0)); pus = g * (1 - yakin) + ufk * yakin                        # pusun rengi: ufka yakınken ufkun, yukarıda o yöndeki göğün rengi
+    bulut = bulut * mes + pus * (1 - T) * (1 - mes)                                        # hava perspektifi: uzak bulut pusun rengine karışır
     az = (np.arange(W) + 0.5) / W * 2 * math.pi - math.pi; cosg = (np.cos(el[:ust])[:, None] * np.cos(az)[None] * math.cos(math.radians(A['gunes'])) + np.sin(el[:ust])[:, None] * math.sin(math.radians(A['gunes'])))[..., None]
     ci = ci * np.exp(-ut / 120000.0) * np.clip((el[:ust, None, None] - math.radians(0.8)) / math.radians(7), 0, 1); tulr = gunes * (0.34 + 0.55 * np.clip(cosg, 0, 1) ** 6) + ortam * 0.25
     S = G.copy(); S[:ust] = (g * (1 - ci) + tulr * ci) * T + bulut
@@ -154,4 +155,13 @@ def main(ad):
     if opt('goster', 0):
         v = S / olcu * 0.55; v = v / (1 + v * 0.55); v = np.clip(v, 0, 1) ** (1 / 2.2); cv2.imwrite(os.path.join(hedef, ad + '-goster.jpg'), (cv2.resize(v[:ust + H // 40], (2048, int(2048 * (ust + H // 40) / W)), interpolation=cv2.INTER_AREA)[..., ::-1] * 255).astype(np.uint8), [1, 93])
 
-if __name__ == '__main__': main(ARGS[0])
+def ufuk_yaz(ad):
+    """Hava perspektifinin renk haritası: göğün, yöne göre yumuşatılmış ufuk rengi (<ad>-ufuk.exr). Ufkun altı da aynı rengi alır."""
+    import cv2
+    hedef = opt('cikti', os.path.join(DEPO, 'render', 'out', 'sinema', 'gok')); S = cv2.resize(exr_oku(os.path.join(hedef, ad + '.exr')), (1024, 512), interpolation=cv2.INTER_AREA); el = (0.5 - (np.arange(512) + 0.5) / 512) * 180
+    S = np.minimum(S, np.percentile(S[(el > 0) & (el < 30)], 99.2)); U = np.concatenate([S] * 3, 1); U = cv2.GaussianBlur(U, (0, 0), sigmaX=1024 / 360 * 5.0, sigmaY=512 / 180 * 1.2)[:, 1024:2048]; k = U[(el > 1.0) & (el < 4.0)].mean(0, keepdims=True); y = k.mean(-1, keepdims=True); o = float(np.median(y)); y2 = np.where(y > o, o + 1.1 * o * (1 - np.exp(-(y - o) / (1.1 * o))), y); f = np.clip((y - o) / (3 * o), 0, 1) * 0.45; k = (k * (1 - f) + y * f * np.array([1.12, 0.98, 0.90], np.float32)) * np.array([1.05, 0.955, 0.97], np.float32) * y2 / np.maximum(y, 1e-6); U = np.minimum(U, k.max(axis=(0, 1)) * 1.1);      # güneşe bakan pus parlak ama boğulmadan, sarıya kaçmadan
+    m = np.clip((el - 2.0) / 4.0, 0, 1)[:, None, None]; exr_yaz(os.path.join(hedef, ad + '-ufuk.exr'), U * m + k * (1 - m)); print(ad, 'ufuk', k.mean((0, 1)).round(2), flush=True)
+
+if __name__ == '__main__':
+    if not opt('ufuk', 0): main(ARGS[0])
+    ufuk_yaz(ARGS[0])

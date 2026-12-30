@@ -73,11 +73,22 @@ def bacalar(p, _t={}):
         im = lin(oku(os.path.join(KOK, 'render', 'out', 'sinema', 'tesis-vurus', 'k000.jpg'))); H, W = im.shape[:2]; k = cv2.resize(im[int(0.03 * H):int(0.57 * H), :int(0.54 * W)], (2080, 1170), interpolation=cv2.INTER_CUBIC); Y = np.minimum(k.mean(-1), np.percentile(k.mean(-1), 85, axis=1, keepdims=True) * 1.05)
         gok = cv2.GaussianBlur(np.percentile(Y, 80, axis=1, keepdims=True).astype(np.float32), (1, 0), sigmaX=0.1, sigmaY=60); _t['T'] = cv2.GaussianBlur(np.clip(Y / np.maximum(gok, 1e-3), 0.0, 1.0).astype(np.float32), (0, 0), 24)
     x = 20 + int(round(110 * p)); return (0.30 + 0.70 * _t['T'][45:1125, x:x + 1920])[..., None]
+def keskin(im, guc=0.35):
+    """Küçük render boyutundan büyütülen karede ince ayrıntıyı geri getirir (gürültüyü artırmadan)."""
+    d = im - cv2.GaussianBlur(im, (0, 0), 1.3); return np.clip(im + guc * np.sign(d) * np.maximum(np.abs(d) - 0.004, 0), 0, 1)
+def isima_kat(L, guc):
+    """Bloom: lamba, güneş parlaması, kıvılcım ve dronun kırmızı ışığı çevresine dört ölçekte ışık yayılır; geniş ölçek sıcak, dar ölçek ışığın kendi rengindedir."""
+    en = L.max(-1, keepdims=True); Y = L @ np.array([0.0722, 0.7152, 0.2126], np.float32); nokta = np.clip(en[..., 0] - cv2.GaussianBlur(en[..., 0], (0, 0), 14) - 0.12, 0, 1)[..., None]      # çevresinden parlak küçük ışıklar
+    P = L * np.clip(nokta * 2.4, 0, 1); S = L * yumusak(Y, 0.55, 0.98)[..., None]; k = lambda im, o, sg: cv2.resize(cv2.GaussianBlur(cv2.resize(im, None, fx=1 / o, fy=1 / o, interpolation=cv2.INTER_AREA), (0, 0), sg / o), (im.shape[1], im.shape[0]), interpolation=cv2.INTER_CUBIC)
+    B = 1.5 * k(P, 1, 3.0) + 2.6 * k(P, 2, 11) + 3.4 * k(P, 4, 34) + (0.10 * k(S, 4, 22) + 0.13 * k(S, 8, 80)) * np.array([0.72, 0.95, 1.12], np.float32); return np.maximum(B, 0) * guc
+def renk_duzeni(L, isik, doygun, kont, isima):
+    """Bütün 3B çekimlerin ortak renk düzeni: ışıma, soğuk gölge, sıcak ışık, aynı karşıtlık. L: doğrusal BGR; döner: ekran değeri."""
+    L = L * isik; L = 1 - (1 - np.clip(L, 0, 1)) * (1 - np.clip(isima_kat(L, isima), 0, 1)); Y = L.mean(-1, keepdims=True); L = Y + (L - Y) * doygun; g = yumusak(Y, 0.015, 0.42); L = L * (g * np.array([0.91, 1.0, 1.055], np.float32) + (1 - g) * np.array([1.15, 1.0, 0.91], np.float32)); return np.clip(egri(ekran(L), kont), 0, 1)
 def kareler():
     """3B çekimlerin karelerini renk düzeniyle WebP'ye çevirir ve ekran konumlarını tek dosyada toplar. SINEMA_EKSIK=1: eksik karelerin yerine en yakınını koyar (yalnızca deneme için)."""
     G = os.path.join(KOK, 'render', 'out', 'sinema'); eksik = os.environ.get('SINEMA_EKSIK') == '1'; J = {}
     y = os.path.join(HEDEF, 'klip', 'klip.json'); eski = json.load(open(y)) if os.path.exists(y) else {}      # kareler <çekim> …: yalnızca o çekimler yenilenir
-    for ad, (n, isik, doygun, kont) in KLIP.items():
+    for ad, (n, isik, doygun, kont, isima) in KLIP.items():
         if set(sys.argv) & set(KLIP) and ad not in sys.argv: J[ad] = eski.get(ad, {'n': n}); continue
         yer = os.path.join(G, ad); var_ = sorted(int(f[1:4]) for f in os.listdir(yer)) if os.path.isdir(yer) else []; hedef = os.path.join(HEDEF, 'klip', ad); os.makedirs(hedef, exist_ok=True)
         if not eksik and (not var_ or [i for i in range(n) if i not in var_]): raise SystemExit(f'{ad}: eksik kare var')
@@ -85,15 +96,13 @@ def kareler():
             if not var_: break
             y = os.path.join(yer, f'k{min(var_, key=lambda q: abs(q - i)):03d}.jpg'); c = os.path.join(hedef, f'{i:03d}.webp')
             if os.path.exists(c) and not eksik and os.path.getmtime(c) > os.path.getmtime(y): continue
-            im = oku(y); im = im if im.shape[1] == 1920 else np.clip(cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_LANCZOS4), 0, 1); L = lin(im) * isik; Y = L.mean(-1, keepdims=True); L = Y + (L - Y) * doygun; g = yumusak(Y, 0.02, 0.5); L = L * (g * np.array([0.93, 1.0, 1.05], np.float32) + (1 - g) * np.array([1.10, 1.0, 0.94], np.float32))
+            im = oku(y); im = im if im.shape[1] == 1920 else np.clip(cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_LANCZOS4), 0, 1); im = keskin(im); L = lin(im)
             if ad == 'sensor-tesis': L = L * bacalar(i / n)
-            if ad.startswith('sensor'):      # gün batımı göğü: ufukta turuncu, yukarıda soğuk mavi
-                y_ = np.linspace(0, 1, L.shape[0], dtype=np.float32)[:, None, None]; q = yumusak(y_, 0.04, 0.62); L = L * (np.array([1.10, 0.66, 0.50], np.float32) * (1 - q) + np.array([0.40, 0.78, 1.22], np.float32) * q)
-            cv2.imwrite(c, (np.clip(egri(ekran(L), kont), 0, 1) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 82])
+            cv2.imwrite(c, (renk_duzeni(L, isik, doygun, kont, isima) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 84])
         j = os.path.join(G, ad + '.json'); J[ad] = dict({'n': n}, **(json.load(open(j)) if os.path.exists(j) else {}))
     json.dump(J, open(os.path.join(HEDEF, 'klip', 'klip.json'), 'w'), separators=(',', ':'))
-# çekim: (kare sayısı, parlaklık, doygunluk, karşıtlık)
-KLIP = {'kovalama': (48, 1.05, 1.12, 0.35), 'kule': (55, 1.08, 1.05, 0.35), 'vurus': (40, 0.92, 1.35, 0.45), 'sensor-arazi': (29, 0.72, 1.0, 0.35), 'sensor-tesis': (24, 0.72, 1.0, 0.35), 'tesis-genel': (48, 1.0, 1.12, 0.40), 'tesis-kule': (36, 1.05, 1.12, 0.40), 'tesis-vurus': (152, 1.0, 1.12, 0.40)}
+# çekim: (kare sayısı, parlaklık, doygunluk, karşıtlık, ışıma)
+KLIP = {'kovalama': (48, 1.05, 1.10, 0.38, 1.0), 'kule': (55, 1.08, 1.06, 0.38, 0.8), 'vurus': (40, 0.95, 1.18, 0.42, 1.0), 'sensor-arazi': (29, 0.80, 1.08, 0.40, 0.8), 'sensor-tesis': (24, 0.80, 1.08, 0.40, 0.8), 'tesis-genel': (48, 1.0, 1.10, 0.44, 1.0), 'tesis-kule': (36, 1.04, 1.10, 0.44, 1.0), 'tesis-vurus': (152, 1.0, 1.10, 0.44, 1.0)}
 
 lin = lambda x: np.clip(x, 0, 1) ** 2.2
 ekran = lambda x: np.clip(x, 0, None) ** (1 / 2.2)
