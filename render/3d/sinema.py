@@ -114,6 +114,7 @@ def zemin(cikti):
     zengin.arazi(c, _Havasiz(), merkez=(-3, 0), boy=(84, 80), yogun=opt('yogun', 1.5), adim=adim, ag_boy=boy, ag_merkez=(m.x, m.y), dag=False, zemin_z=_iz_kabartma, bos=lambda x, y: (abs(x) < 3.1 and abs(y) < 1.2) or (x < 2.2 and abs(abs(y - float(_iz_y(np.float64(x)))) - pikap3b.TEKER_Y) < 0.24), cali_bos=lambda x, y: math.hypot(x + 3, y) < 9.0)
     aksam(c, yuk=13.0, yon=GUNES_YON)
     if opt('goster', 0): sc.view_settings.exposure = opt('pozlama', -0.5)
+    if opt('pencere', ''): x0, x1, y0, y1 = (float(v) for v in opt('pencere', '').split(',')); sc.render.use_border = True; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = x0, x1, 1 - y1, 1 - y0       # karenin yalnızca bir parçası, dışı boş
     os.makedirs(cikti, exist_ok=True); t0 = time.time(); urunfilmi.kare(os.path.join(cikti, f'zemin-{kare}' + ('.jpg' if opt('goster', 0) else '.exr'))); print('zemin', kare, round(time.time() - t0), 'sn', flush=True)
 
 # ------------------------------------------------------------------ kare dizileri: ortak
@@ -232,7 +233,7 @@ def uclar(dik):
 
 def namlu_dumani(c, uc, yon, kare_):
     """İki namludan çıkan kısa, ince duman (duman.py benzetimi). Aralık benzetimle uyuşmazsa ölçek düzeltilir."""
-    ara = (uc[0] - uc[1]).length; print('namlu aralığı', round(ara, 4), flush=True); return duman.koy(c, 'namlu', (uc[0] + uc[1]) / 2 + yon * 0.01, yon, duman.malzeme('barut', (0.80, 0.77, 0.73), opt('barut', 13.0), 0.45), kare_, ara / duman.ARA)
+    ara = (uc[0] - uc[1]).length; print('namlu aralığı', round(ara, 4), flush=True); return duman.koy(c, 'namlu', (uc[0] + uc[1]) / 2 + yon * 0.01, yon, duman.malzeme('barut', (0.80, 0.77, 0.73), opt('barut', 5.5), 0.45), kare_, ara / duman.ARA)
 
 def kule_cekimi(cikti):
     """Araç üstündeki kule hedefe döner, izler ve ateş eder."""

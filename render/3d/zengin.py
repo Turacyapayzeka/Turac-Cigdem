@@ -259,11 +259,11 @@ def arazi(c, G, merkez=(0, 0), yon=0.0, boy=(60, 26), adim=0.05, yogun=1.0, bos=
     mt = G.hava(tek_renk('tas', [(0.13, 0.112, 0.092), (0.24, 0.212, 0.175), (0.33, 0.305, 0.268), (0.19, 0.155, 0.115)]), D); mo = G.hava(tek_renk('ot', [(0.36, 0.285, 0.125), (0.28, 0.235, 0.105), (0.17, 0.175, 0.070), (0.42, 0.345, 0.180)], 0.7, 0.35), D); mc = G.hava(tek_renk('cali', [(0.070, 0.082, 0.038), (0.115, 0.112, 0.052), (0.155, 0.132, 0.066), (0.085, 0.075, 0.042)], 0.75, 0.30), D)
     top = 0
     for i in range(6):
-        V, F = _tas(100 + i, 5 if i < 3 else 4); me = ag('tas', V, F, mt, c).data; bpy.data.objects.remove(bpy.data.objects['tas']); S = serp(int(520 * yogun), 0.72, lambda: 0.018 + 0.055 * r.random() ** 3 + (0.22 * r.random() ** 2 if r.random() < 0.035 else 0)); S[:, 2] += S[:, 4] * 0.12; _kopya('tas', me, S, c); top += len(S) * len(F)
+        V, F = _tas(100 + i, 5 if i < 3 else 4); o_ = ag('tas', V, F, mt, c); me = o_.data; bpy.data.objects.remove(o_); S = serp(int(520 * yogun), 0.72, lambda: 0.018 + 0.055 * r.random() ** 3 + (0.22 * r.random() ** 2 if r.random() < 0.035 else 0)); S[:, 2] += S[:, 4] * 0.12; _kopya('tas', me, S, c); top += len(S) * len(F)
     for i, (n, b, y) in enumerate(((46, 0.34, 1.0), (34, 0.22, 1.4), (60, 0.42, 0.8), (22, 0.13, 1.6))):
-        V, F = _ot(200 + i, n, b, y); me = ag('ot', V, F, mo, c, False).data; bpy.data.objects.remove(bpy.data.objects['ot']); S = serp(int((1500, 1700, 900, 2200)[i] * yogun), 0.62, lambda: r.uniform(0.65, 1.35)); _kopya('ot', me, S, c); top += len(S) * len(F)
+        V, F = _ot(200 + i, n, b, y); o_ = ag('ot', V, F, mo, c, False); me = o_.data; bpy.data.objects.remove(o_); S = serp(int((1500, 1700, 900, 2200)[i] * yogun), 0.62, lambda: r.uniform(0.65, 1.35)); _kopya('ot', me, S, c); top += len(S) * len(F)
     for i in range(3):
-        V, F = _cali(300 + i); me = ag('cali', V, F, mc, c, False).data; bpy.data.objects.remove(bpy.data.objects['cali']); S = serp(int(190 * yogun), 0.10, lambda: r.uniform(0.22, 0.75), 420); S = np.array([q for q in S if math.hypot(q[0] - merkez[0], q[1] - merkez[1]) > 6 and not (cali_bos and cali_bos(q[0], q[1]))]); _kopya('cali', me, S, c); top += len(S) * len(F)
+        V, F = _cali(300 + i); o_ = ag('cali', V, F, mc, c, False); me = o_.data; bpy.data.objects.remove(o_); S = serp(int(190 * yogun), 0.10, lambda: r.uniform(0.22, 0.75), 420); S = np.array([q for q in S if math.hypot(q[0] - merkez[0], q[1] - merkez[1]) > 6 and not (cali_bos and cali_bos(q[0], q[1]))]); _kopya('cali', me, S, c); top += len(S) * len(F)
     print(f'arazi: {sum(len(o.data.polygons) for o in c.objects if o.name in ("zemin", "cevre", "daglar")) / 1e6:.1f} milyon yüzey zemin, {top / 1e6:.0f} milyon yüzey örnek', flush=True)
 
 # ------------------------------------------------------------------ rafineri
