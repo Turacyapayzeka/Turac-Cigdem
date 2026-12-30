@@ -28,7 +28,7 @@
 | 05 | 00:34–00:48 | Angajman | Pikap yan görünüş + izleyen kule | "Son 150 metrede angajman" |
 | 06 | 00:48–01:02 | Araçta · gemide · kulede | Pikap fotoğrafı · 3B güverte · 3B rafineri | 01 ARAÇTA · 02 GEMİDE · 03 KULEDE |
 | 07 | 01:02–01:14 | Katmanlı savunma | Ölçeksiz şema: gökyüzü ağ katmanları ve beş kubbe; ardından fotoğrafta en iç kubbe | "Karıştırıcının bittiği yerde başlar" · "Karıştırıcıyı aşan dron burada durur" |
-| 08 | 01:14–01:21 | Ortak yapım | Koyu zemin, dört kart | "Dört firmanın ortak ürünü" |
+| 08 | 01:14–01:21 | Ortak yapım | Koyu zemin, üç kart | "Üç firmanın ortak ürünü" |
 | 09 | 01:21–01:28 | Kapanış | Koyu zemin | DRON KALKANI · "Son 150 metre bizim." · dronkalkani.com.tr |
 
 ---
@@ -92,18 +92,17 @@
 **Seslendirme.** "Hava savunması katman katmandır. Karıştırıcıyı aşan dron için son katman: Dron Kalkanı."
 
 ### 08 · Ortak yapım (01:14–01:21)
-**Görüntü.** Koyu zemin. Başlık, sağ üstte Turaç logosu, ardından dört kart sırayla gelir; altında Turaç'ın üretim rakamları. Ortak firmalar yalnızca yazıyla anılır.
+**Görüntü.** Koyu zemin. Başlık, sağ üstte Turaç logosu, ardından üç kart sırayla gelir; altında Turaç'ın üretim rakamları. Ortak firmalar yalnızca yazıyla anılır.
 
 | Rol | Firma | Açıklama |
 |---|---|---|
 | Proje lideri | Turaç | Sterling 12 kalibre magnum anti-dron mühimmatı, kendi tesislerinde üretim |
 | Atış birimi | Derya Arms | 12 kalibre yarı otomatik Derya MAX tüfekler |
-| Kule ve sensör | Lasersan | Robotik kule ve pasif elektro-optik sensörler |
 | Entegrasyon | Urban Savunma | Mekanik tasarım, araç ve güverte montajı |
 
 Rakamlar: 1987 kuruluş · yılda 200 milyon+ fişek · %60 ihracat · 90+ ülke.
-**Ekran yazısı.** ORTAK YAPIM — Dört firmanın ortak ürünü (A joint product of four companies) — Turaç liderliğinde geliştirildi
-**Seslendirme.** "Turaç liderliğinde dört firmanın ortak ürünü."
+**Ekran yazısı.** ORTAK YAPIM — Üç firmanın ortak ürünü (A joint product of three companies) — Turaç liderliğinde geliştirildi
+**Seslendirme.** "Turaç liderliğinde üç firmanın ortak ürünü."
 
 ### 09 · Kapanış (01:21–01:28)
 **Görüntü.** Koyu zemin. Logo, DRON KALKANI, slogan. Dört değer sırayla: 600–800 m (tespit ve takip) · 150 m (angajman) · 2 × 12 kalibre (atış birimi) · Otonom (operatör gerekmez). Altta Turaç ve Sterling logoları, "OTONOM ROBOTİK ANTİ-DRON KULE SİSTEMİ", dronkalkani.com.tr. Karartı.

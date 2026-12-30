@@ -11,7 +11,7 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 |---|---|---|---:|---|---|---|
 | v12 | 30 Aralık | `v12-dron-kalkani-logolu-sesli.mp4` | 88 sn | var | `93630ac` | Açılışta, kapanışta ve köşe yazısında yalnızca "DRON KALKANI" adı ve logosu; İngilizce "DRONE SHIELD" kaldırıldı. |
 | v11 | 30 Aralık | `v11-dort-firma-sesli.mp4` | 88 sn | var | `3cc757a` | Ortak yapım sahnesinden İTÜ ARC satırı çıkarıldı; dört firma ve üretim rakamları kaldı. |
-| v10 | 13 Kasım | `v10-3b-kule-cekimi-sesli.mp4` | 88 sn | var | `d317e20` | Sahne 04'e gerçek kule CAD modeliyle 3B yörünge çekimi eklendi: kamera kulenin çevresinde 95 derece döner. 17 Kasım'da çekim, aynalaması düzeltilmiş modelle yenilendi (`04fb130`). **En güncel sürüm.** |
+| v10 | 13 Kasım | `v10-3b-kule-cekimi-sesli.mp4` | 88 sn | var | `d317e20` | Sahne 04'e gerçek kule CAD modeliyle 3B yörünge çekimi eklendi: kamera kulenin çevresinde 95 derece döner. 17 Kasım'da çekim, aynalaması düzeltilmiş modelle yenilendi (`04fb130`). |
 | v9 | 13 Kasım | `v9-ortak-kurgu-sesli.mp4` | 88 sn | var | `e432c93` | Ortak kurgu: önceki konuşmanın kuralları, sloganları, beş katmanlı savunma şeması, ortak yapım sahnesi ve kapanışı bu filmle birleşti. Fotoğraflardan başka firma işaretleri ve plaka silindi. |
 | v8 | 12 Kasım | `v8-sade-katman-sahnesi-sesli.mp4` | 80 sn | var | `a9f3a74` | Katman sahnesi yeniden kuruldu: gökyüzünde dört ağ katmanı, yerde iç içe kubbeler; ardından fotoğrafta en iç kubbe ve angajman. |
 | v7 | 12 Kasım | `v7-3b-dron-sesli.mp4` | 80 sn | var | `438f4fd` | Dronlar 3B modelden render ediliyor. |
@@ -25,7 +25,7 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 
 ## 3B simülasyon filmi
 
-18 Kasım 2026'da sıfırdan kurulan, 25 Kasım'da daha gerçekçi görüntülerle yeniden kurgulanan film: dronun kamerasından araca dalışla açılış, logolu başlık, hava savunma katmanları, arazide araç üstünden tek atışla dronun vurulması, kulenin tanıtımı, gemi güvertesi ve rafineri, logolu ve dört firmalı kapanış. Kaynak: `simulasyon/`; ayrıntı: `docs/SIMULASYON-FILMI.md`.
+18 Kasım 2026'da sıfırdan kurulan, 25 Kasım'da daha gerçekçi görüntülerle yeniden kurgulanan film: dronun kamerasından araca dalışla açılış, logolu başlık, hava savunma katmanları, arazide araç üstünden tek atışla dronun vurulması, kulenin tanıtımı, gemi güvertesi ve rafineri, logolu ve üç firmalı kapanış. Kaynak: `simulasyon/`; ayrıntı: `docs/SIMULASYON-FILMI.md`.
 
 `oynatici-sayfasi.html`: simülasyon filminin bölüm düğmeli oynatıcı sayfasının kaynağıdır.
 

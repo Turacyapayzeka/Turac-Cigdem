@@ -37,7 +37,7 @@ Kullanıcının 10 Aralık 2026'da gönderdiği dört broşürden çıkarılan b
 
 ## Ortaklar
 
-**30 Aralık 2026:** Kullanıcı İTÜ ARC'ı çıkardı. Aşağıdaki alıntı ve tablo eski broşürlerin içeriğidir; yeni işlerde yalnızca dört firma anılır.
+**30 Aralık 2026:** Kullanıcı İTÜ ARC'ı ve Lasersan'ı çıkardı. Aşağıdaki alıntı ve tablo eski broşürlerin içeriğidir; filmlerde yalnızca üç firma anılır: Turaç, Derya Arms, Urban Savunma.
 
 "Turaç'ın proje liderliğinde dört Türk firması, İTÜ ARC'ın yapay zekâ çalışmasıyla aynı sistemde buluşuyor."
 

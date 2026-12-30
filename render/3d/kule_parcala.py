@@ -31,6 +31,22 @@ GIRDI = os.path.join(KOK, 'modeller', 'taret.glb'); CIKTI = os.path.join(KOK, 'm
 KAYNAK = 2e4                 # köşe kaynaklama hassasiyeti: 0,05 mm
 VIDA = 0.012                 # köşegeni bundan kısa bileşen bağlantı elemanı sayılır
 
+def yazi_sil(V, T):
+    """Gövdenin ön üst pahındaki kabartma firma yazısını siler: yüz, kenar köşelerinden kurulan düz bir yüzle değişir.
+    (Kullanıcı, 30 Aralık 2026: filmlerde Lasersan adı geçmez.) V, T: Blender koordinatlarında 'govde' parçası. Döner: V, T, yüzün köşeleri."""
+    from scipy.spatial import ConvexHull
+    s2 = 2 ** -0.5; D = (V[:, 0] + V[:, 2]) * s2; U = (V[:, 0] - V[:, 2]) * s2; Y = V[:, 1]
+    yuz = (D > 0.2803) & (U > -0.1512) & (U < -0.1050) & (np.abs(Y) < 0.0765) & (V[:, 0] > 0.03); k = np.where(yuz)[0]
+    ic = (D > 0.2620) & (U > -0.1420) & (U < -0.1180) & (np.abs(Y) < 0.0560) & (V[:, 0] > 0.03)                      # yazının dibi ve harf boşluklarının iç yüzleri
+    kabuk = k[ConvexHull(np.c_[Y[k], U[k]]).vertices]; sil = (yuz | ic)[T].all(1); T = T[~sil]; n = len(V); K = V[kabuk].astype(np.float64)
+    M = np.c_[K[:, 1], (K[:, 0] - K[:, 2]) * s2, np.ones(len(K))]; d = (K[:, 0] + K[:, 2]) * s2; kat = np.linalg.lstsq(M, d, rcond=None)[0]; d = M @ kat; u = M[:, 1]        # köşeleri tek düzleme oturt
+    V = np.vstack([V, np.c_[(d + u) * s2, K[:, 1], (d - u) * s2].astype(V.dtype)]); m = len(kabuk); yeni = np.array([[n, n + i, n + i + 1] for i in range(1, m - 1)], T.dtype)
+    a, b, c = V[yeni[0]].astype(float); yeni = yeni if np.cross(b - a, c - a) @ [1, 0, 1] > 0 else yeni[:, ::-1]; return V, np.vstack([T, yeni]), V[n:]
+
+def harf_ici_sil(V, T):
+    """Harflerin ortasında kalan küçük adacıklar 'vida_govde' grubuna düşer; onları da siler."""
+    s2 = 2 ** -0.5; D = (V[:, 0] + V[:, 2]) * s2; U = (V[:, 0] - V[:, 2]) * s2; return V, T[~((D > 0.2600) & (U > -0.1450) & (U < -0.1150) & (np.abs(V[:, 1]) < 0.0600) & (V[:, 0] > 0.03))[T].all(1)]
+
 def glb_oku(yol):
     d = open(yol, 'rb').read(); assert d[:4] == b'glTF'
     n = struct.unpack('<I', d[12:16])[0]; js = json.loads(d[20:20 + n]); o = 20 + n
@@ -96,6 +112,7 @@ def main():
     for ad, s in (('taban', 0), ('govde', 1), ('besik', 2)):
         yaz(ad, Vg, Tg[(sinif[eg] == s) & ~vida[eg]]); yaz('vida_' + ad, Vg, Tg[(sinif[eg] == s) & vida[eg]])
     yaz('silah', Vs, Ts[~vidas[es] & ~namlu[es]]); yaz('namlu', Vs, Ts[namlu[es]]); yaz('vida_silah', Vs, Ts[vidas[es]])
+    cikti['govde_v'], cikti['govde_t'], _ = yazi_sil(cikti['govde_v'], cikti['govde_t']); cikti['vida_govde_v'], cikti['vida_govde_t'] = harf_ici_sil(cikti['vida_govde_v'], cikti['vida_govde_t'])
     print('yatay eksen (X, Y):', cikti['yatay_eksen_xy'].round(4), ' dikey eksen (X, Z):', cikti['dikey_eksen_xz'].round(4))
     np.savez_compressed(CIKTI, **cikti); print('yazıldı', CIKTI, round(os.path.getsize(CIKTI) / 1e6, 2), 'MB')
 

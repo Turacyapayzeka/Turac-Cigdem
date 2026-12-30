@@ -464,9 +464,9 @@ function kuleTanitimi(u,d){/* önce kulenin 3B açılış çekimi (karanlıktan 
   if(G&&YAZI)L.forEach((e,i)=>{const t0=A+0.45+i*1.05,a=yum(P(u,t0,t0+0.5))*(1-yum(P(u,d-0.9,d-0.3)));if(a<=0)return;const p=G.m(e[2][0],e[2][1]),y=350+i*132,k=eo(P(u,t0,t0+0.7));
     c.save();c.globalAlpha=a*k;c.strokeStyle='rgba(238,240,242,0.6)';c.lineWidth=1.3;c.font=`600 40px ${FD}`;if('letterSpacing' in c)c.letterSpacing='0px';const bx=Math.max(806,176+c.measureText(e[0]).width);c.beginPath();c.moveTo(bx,y-12);c.lineTo(Math.max(bx+20,p.x-110),y-12);c.lineTo(p.x,p.y);c.stroke();c.strokeStyle=C.brass;c.lineWidth=1.6;c.beginPath();c.arc(p.x,p.y,9,0,6.2832);c.stroke();c.fillStyle=C.brass;c.beginPath();c.arc(p.x,p.y,2.6,0,6.2832);c.fill();c.restore();
     if(YAZI){metin(String(i+1).padStart(2,'0'),110,y,{size:25,w:500,fam:FM,color:C.brass,alpha:a});metin(e[0],160,y,{size:40,w:600,alpha:a});metin(e[1],162,y+34,{size:23,w:400,fam:FB,color:'#c3cad3',alpha:a});}});}
-/* kapanış: slogan, Dron Kalkanı ve Turaç logoları, en sonda dört firmanın küçük bilgisi (Derya MAX adı yalnızca burada geçer) */
+/* kapanış: slogan, Dron Kalkanı ve Turaç logoları, en sonda üç firmanın küçük bilgisi (Derya MAX adı yalnızca burada geçer) */
 const ORTAK=[['PROJE LİDERİ · MÜHİMMAT','Turaç','Sterling 12 kalibre anti-dron mühimmatı','Project lead · ammunition'],['SİLAH','Derya Arms','Derya MAX 12 kalibre yarı otomatik tüfekler','Weapons · Derya MAX 12-gauge shotguns'],
-  ['KULE VE SENSÖR','Lasersan','Robotik kule ve pasif sensörler','Turret and sensors'],['PLATFORM ENTEGRASYONU','Urban Savunma','Araç ve güverte entegrasyonu','Platform integration']];
+  ['PLATFORM ENTEGRASYONU','Urban Savunma','Araç ve güverte entegrasyonu','Platform integration']];
 function kapanis(u,d){const T=TK(W/2,H*0.6,lerp(1.5,1.25,yum(P(u,0,d))));zemin(T,1,false,u);const lg=yum(P(u,1.9,2.9));kubbe(T,150,C.brass,yum(P(u,0.2,1.4))*(1-0.94*lg),{dolgu:0.16,kalin:2.2});
   c.save();const p=T.pr(0,0,0);c.globalAlpha=1-lg;c.fillStyle=C.fg;c.beginPath();c.arc(p.x,p.y,4,0,6.2832);c.fill();c.restore();
   const lh=262,lw=lh*IMG.logo.width/IMG.logo.height,th=272,tw=th*IMG.turac.width/IMG.turac.height,ara=110,x0=W/2-(lw+ara+tw)/2,cy=H*0.528;
@@ -475,7 +475,7 @@ function kapanis(u,d){const T=TK(W/2,H*0.6,lerp(1.5,1.25,yum(P(u,0,d))));zemin(T
   metin('Araçta  ·  Gemide  ·  Kritik tesiste',W/2,H*0.175+108,{size:38,w:500,ls:2,color:C.brass,alpha:yum(P(u,1.4,2.4)),align:'center'});
   metin('dronkalkani.com.tr',W/2,cy+lh/2+66,{size:38,w:500,fam:FM,ls:2,color:C.brass,alpha:lg,align:'center'});metin('DRON KALKANI BİR TURAÇ MARKASIDIR  ·  TÜRKİYE\'DE TASARLANDI VE ÜRETİLDİ',W/2,cy+lh/2+104,{size:19,w:500,ls:2.5,color:C.muted,alpha:lg,align:'center',golge:false});
   const fa=yum(P(u,3.0,3.6));c.save();c.globalAlpha=fa*0.5;c.strokeStyle='rgba(238,240,242,0.35)';c.lineWidth=1;cizgi(W/2-880,846,W/2+880,846);c.restore();
-  ORTAK.forEach((e,i)=>{const x=W/2+(i-1.5)*445,b=yum(P(u,3.1+i*0.14,3.8+i*0.14));metin(e[0],x,884,{size:18,w:500,fam:FM,ls:1.5,color:C.brass,alpha:b,align:'center',golge:false});metin(e[1],x,925,{size:37,w:600,ls:1,alpha:b,align:'center',golge:false});
+  ORTAK.forEach((e,i)=>{const x=W/2+(i-1)*580,b=yum(P(u,3.1+i*0.14,3.8+i*0.14));metin(e[0],x,884,{size:18,w:500,fam:FM,ls:1.5,color:C.brass,alpha:b,align:'center',golge:false});metin(e[1],x,925,{size:37,w:600,ls:1,alpha:b,align:'center',golge:false});
     metin(e[2],x,957,{size:20,w:400,fam:FB,color:'#c3cad3',alpha:b,align:'center',golge:false});metin(e[3],x,984,{size:18,w:400,fam:FB,color:C.muted,alpha:b,align:'center',golge:false});});}
 
 /* ---------- kurgu ---------- */

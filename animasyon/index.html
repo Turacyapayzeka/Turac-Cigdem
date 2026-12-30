@@ -63,7 +63,7 @@ body.render .bigplay,body.render .loading{display:none}
       <div class="eyebrow">Turaç · Sterling · Ürün tanıtım filmi</div>
       <h1>Dron Kalkanı</h1>
     </div>
-    <div class="meta">88 sn · 1920×1080 · 30 fps · sesli · ortak kurgu (v12): gerçek fotoğraf, gerçek kule modeliyle 3B çekim ve 3B ortamlar</div>
+    <div class="meta">88 sn · 1920×1080 · 30 fps · sesli · ortak kurgu (v13): gerçek fotoğraf, gerçek kule modeliyle 3B çekim ve 3B ortamlar</div>
   </header>
 
   <div class="film" id="filmBox">
@@ -565,18 +565,17 @@ function sKatman(t){let res={down:0,fire:0};
    Başka firma logosu kullanılmaz: ortaklar yalnızca yazıyla anılır. Derya MAX adı yalnızca bu sahnede geçer. */
 const ORTAK=[['PROJE LİDERİ','Turaç','Sterling 12 kalibre magnum anti-dron mühimmatı, kendi tesislerinde üretim','Project lead · Sterling 12-gauge magnum anti-drone ammunition'],
   ['ATIŞ BİRİMİ','Derya Arms','12 kalibre yarı otomatik Derya MAX tüfekler','Firing unit · Derya MAX 12-gauge semi-automatic shotguns'],
-  ['KULE VE SENSÖR','Lasersan','Robotik kule ve pasif elektro-optik sensörler','Turret and sensors · robotic turret, passive electro-optics'],
   ['ENTEGRASYON','Urban Savunma','Mekanik tasarım, araç ve güverte montajı','Integration · mechanical design, vehicle and deck mounting']];
 const URETIM=[['1987','KURULUŞ'],['200 milyon+','FİŞEK / YIL'],['%60','İHRACAT'],['90+','ÜLKE']];
 function koyuZemin(t,a){ctx.drawImage(IMG.taretBlur,0,255,450,253,0,0,W,H);ctx.fillStyle=`rgba(6,9,13,${a})`;ctx.fillRect(0,0,W,H);grain(t,0.06);vignette(0.6);}
 function sOrtak(t){koyuZemin(t,0.8);if(CLEAN)return;
   const ha=P(t,74.3,74.9);ctx.save();ctx.globalAlpha=ha;ctx.fillStyle=C.brass;ctx.fillRect(120,196,60*eo(ha),3);ctx.restore();
   txt('ORTAK YAPIM',198,206,{fam:FM,size:20,color:C.brass,ls:5,alpha:ha});
-  ctx.save();ctx.beginPath();ctx.rect(114,214,1300*eo(P(t,74.4,75.3)),100);ctx.clip();txt('Dört firmanın ortak ürünü',120,296,{fam:FD,size:92,weight:700});ctx.restore();
-  txt('A joint product of four companies',122,332,{fam:FB,size:23,color:C.muted,alpha:0.62*P(t,74.9,75.5)});
+  ctx.save();ctx.beginPath();ctx.rect(114,214,1300*eo(P(t,74.4,75.3)),100);ctx.clip();txt('Üç firmanın ortak ürünü',120,296,{fam:FD,size:92,weight:700});ctx.restore();
+  txt('A joint product of three companies',122,332,{fam:FB,size:23,color:C.muted,alpha:0.62*P(t,74.9,75.5)});
   txt('Turaç liderliğinde geliştirildi',120,384,{fam:FB,size:31,color:C.muted,alpha:P(t,75.0,75.6)});
   const lg=eo(P(t,74.6,75.4));if(lg>0){ctx.save();ctx.globalAlpha=lg;ctx.drawImage(IMG.turac,1600,176-(1-lg)*16,180,165);ctx.restore();}
-  ORTAK.forEach((c,i)=>{const a=eo(P(t,75.3+i*0.35,75.9+i*0.35));if(a<=0)return;const x=120+i*425,y=440+(1-a)*26,w=395,h=290;ctx.save();ctx.globalAlpha=a;
+  ORTAK.forEach((c,i)=>{const a=eo(P(t,75.3+i*0.35,75.9+i*0.35));if(a<=0)return;const x=120+i*567,y=440+(1-a)*26,w=536,h=290;ctx.save();ctx.globalAlpha=a;
     ctx.fillStyle='rgba(8,13,18,0.66)';ctx.strokeStyle=i===0?'rgba(212,168,83,0.85)':'rgba(212,168,83,0.35)';ctx.lineWidth=i===0?2:1.5;rr(x,y,w,h,6);ctx.fill();ctx.stroke();
     txt(c[0],x+26,y+46,{fam:FM,size:15,color:C.brass,ls:3});txt(c[1],x+26,y+106,{fam:FD,size:56,weight:700});
     wrap(c[2],x+26,y+150,w-52,{fam:FB,size:22,color:C.fg,lh:30});
