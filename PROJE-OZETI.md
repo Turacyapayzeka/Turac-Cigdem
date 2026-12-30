@@ -70,6 +70,7 @@ Videolar `surumler/` klasöründe durur (sürüm kontrolüne girmez). Her biri i
 
 | Sürüm | Tarih | Süre | Ses | Commit | Ne değişti |
 |---|---|---:|---|---|---|
+| v13 | 30 Aralık | 88 sn | var | `6a7191f` | Ortak yapımda üç firma: Turaç, Derya Arms, Urban Savunma. Lasersan adı, kule modelindeki ve fotoğraflardaki kabartma yazı dâhil, filmden çıkarıldı. |
 | v12 | 30 Aralık | 88 sn | var | `93630ac` | Açılışta, kapanışta ve köşe yazısında yalnızca "DRON KALKANI" adı ve logosu; İngilizce "DRONE SHIELD" kaldırıldı. |
 | v11 | 30 Aralık | 88 sn | var | `3cc757a` | Ortak yapım sahnesinden İTÜ ARC satırı çıkarıldı; dört firma ve üretim rakamları kaldı. |
 | v10 | 13 Kasım | 88 sn | var | `d317e20` | Sahne 04'e gerçek kule CAD modeliyle 3B yörünge çekimi eklendi: kamera kulenin çevresinde 95 derece döner. 17 Kasım'da çekim, aynalaması düzeltilmiş modelle yenilendi (`04fb130`). |
