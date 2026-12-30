@@ -112,7 +112,9 @@ def kareler():
             im = oku(y); im = im if im.shape[1] == 1920 else np.clip(cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_LANCZOS4), 0, 1); im = keskin(im); L = lin(im)
             if ad == 'sensor-tesis': L = L * bacalar(i / n)
             if ad.startswith('sensor'): L = L * ufuk_rengi(L.shape[0])
-            cv2.imwrite(c, (renk_duzeni(L, isik, doygun, kont, isima, kucuk) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 84])
+            kk = kucuk
+            if ad == 'tesis-kule' and i < 10: kk = np.full((1080, 1920, 1), kucuk, np.float32); kk[130:640, 1480:1860] = 0      # kulenin aralığından görünen gök lamba sanılmasın
+            cv2.imwrite(c, (renk_duzeni(L, isik, doygun, kont, isima, kk) * 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 84])
         j = os.path.join(G, ad + '.json'); J[ad] = dict({'n': n}, **(json.load(open(j)) if os.path.exists(j) else {}))
     json.dump(J, open(os.path.join(HEDEF, 'klip', 'klip.json'), 'w'), separators=(',', ':'))
 # çekim: (kare sayısı, parlaklık, doygunluk, karşıtlık, ışıma, küçük ışıkların ışıması)
