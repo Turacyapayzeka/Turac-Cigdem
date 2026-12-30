@@ -36,7 +36,9 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 
 | Dosya | Süre | Ses | Açıklama |
 |---|---:|---|---|
-| `simulasyon-filmi-sinematik-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. **Güncel kurgu (29 Aralık, sinematik sürüm):** gerçek 3B vuruş çekimleri, gün batımı ışığı, 2:1 sinema çerçevesi, sade göstergeler; mesafe notu üç platformda da var. |
+| `simulasyon-filmi-yeni-goruntu-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. **Güncel sürüm (30 Aralık, görüntü yenilemesi):** kurgu aynı; bütün 3B çekimler yeniden render edildi (kabartmalı arazi, ayrıntılı rafineri, hacimli bulut ve duman, hava perspektifi, ortak gün batımı rengi). |
+| `simulasyon-filmi-yeni-goruntu-74sn-yazisiz.mp4` | 74 sn | var | Anlatım yazıları kapalı; hedef çerçevesi, mesafe işaretleri ve logolar durur. |
+| `simulasyon-filmi-sinematik-74sn.mp4` | 74 sn | var | 29 Aralık'ın sinematik sürümü (30 Aralık'taki ad ve firma düzeltmelerinden önce): gerçek 3B vuruş çekimleri, gün batımı ışığı, 2:1 sinema çerçevesi, sade göstergeler; mesafe notu üç platformda da var. |
 | `simulasyon-filmi-sinematik-74sn-yazisiz.mp4` | 74 sn | var | Anlatım yazıları kapalı; hedef çerçevesi, mesafe işaretleri ve logolar durur. |
 | `simulasyon-filmi-74sn.mp4` | 74 sn | var | 29 Aralık'ın ilk kurgusu; kaynağı git geçmişindedir (`0640144`): gemi ve rafineride de vuruş kuleyle aynı karede, 800 m ve 150 m işaretleri, büyük Turaç logosu ve yazılar, küçük namlu alevi. |
 | `simulasyon-filmi-74sn-yazisiz.mp4` | 74 sn | var | Aynı kurgunun yazısız hâli. |
@@ -47,8 +49,8 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 | `simulasyon-filmi-60sn.mp4`, `simulasyon-filmi-60sn-yazisiz.mp4` | 60 sn | var | 18 Kasım'daki ilk kurgu (taktik şema ağırlıklı). Kaynağı git geçmişindedir (`394572f`). |
 
 ```
-node render/render.mjs --sayfa simulasyon --crf 19 --out surumler/simulasyon-filmi-sinematik-74sn.mp4
-node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 19 --out surumler/simulasyon-filmi-sinematik-74sn-yazisiz.mp4
+node render/render.mjs --sayfa simulasyon --crf 19 --out surumler/simulasyon-filmi-yeni-goruntu-74sn.mp4
+node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 19 --out surumler/simulasyon-filmi-yeni-goruntu-74sn-yazisiz.mp4
 ```
 
 ## Reklam bandı

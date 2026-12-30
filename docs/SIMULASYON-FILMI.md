@@ -176,8 +176,8 @@ $B render/3d/sinema.py kovalama --son 48 $K; $B render/3d/sinema.py kule_cekimi 
 $B render/rotus/sinema_isik.py
 python3 render/ses/simulasyon_ses.py render/out/simulasyon-ses.wav
 ffmpeg -i render/out/simulasyon-ses.wav -af loudnorm=I=-17:TP=-3:LRA=11 -b:a 192k simulasyon/assets/ses.mp3
-node render/render.mjs --sayfa simulasyon --crf 19 --out surumler/simulasyon-filmi-sinematik-74sn.mp4
-node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 19 --out surumler/simulasyon-filmi-sinematik-74sn-yazisiz.mp4
+node render/render.mjs --sayfa simulasyon --crf 19 --out surumler/simulasyon-filmi-yeni-goruntu-74sn.mp4
+node render/render.mjs --sayfa simulasyon --sorgu temiz=1 --crf 19 --out surumler/simulasyon-filmi-yeni-goruntu-74sn-yazisiz.mp4
 ```
 
 Araç katmanları, ürün filminin araç çekimi için hazırlanan dosyaları kullanır (`render/out/urunfilmi/pikap/`: `plaka.png`, `kamera.json`); önce `render/rotus/pikap_studyo.py hazirla` çalışmış olmalıdır.
