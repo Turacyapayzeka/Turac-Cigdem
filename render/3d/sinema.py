@@ -234,7 +234,7 @@ def uclar(dik):
 def namlu_dumani(c, uc, yon, kare_):
     """İki namludan çıkan kısa, ince duman (duman.py benzetimi). Aralık benzetimle uyuşmazsa ölçek düzeltilir."""
     ara = (uc[0] - uc[1]).length; yg = opt('barut', 5.5); m = duman.malzeme('barut', (0.80, 0.77, 0.73), yg, 0.45, tel=7.0); g = m.node_tree.nodes['yogun'].inputs[1]
-    for i, q in enumerate((0.10, 0.20, 0.60, 1.0)): g.default_value = yg * q; g.keyframe_insert('default_value', frame=kare_ + i)      # ilk karelerde ince: alevin ışığıyla pamuk gibi parlamasın
+    for i, q in enumerate((0.04, 0.08, 0.40, 0.9)): g.default_value = yg * q; g.keyframe_insert('default_value', frame=kare_ + i)      # ilk karelerde ince: alevin ışığıyla pamuk gibi parlamasın
     return duman.koy(c, 'namlu', (uc[0] + uc[1]) / 2 - yon * 0.06, yon, m, kare_, ara / duman.ARA, y_yon=uc[0] - uc[1])
 
 def kule_cekimi(cikti):
