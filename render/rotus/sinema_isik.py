@@ -46,24 +46,32 @@ def ton(L):
     """Doğrusal ışıktan ekrana: yumuşak omuz, gölgede hafif soğuk ton."""
     L = L * GUC; Y = L.mean(-1, keepdims=True); L = L * (SOG + (1 - SOG) * np.clip(Y / 0.22, 0, 1)); x = np.maximum(L, 0); return np.clip((x * (1 + x / 2.6)) / (1 + x), 0, 1) ** (1 / 2.2) * 1.12
 
+def arac_alfa(ad, W, H):
+    """Aracın saydamlığı (arac-maske.png, yakın planın yarı boyunda): geniş ve uzak plan aynı maskenin küçülmüş hâlidir."""
+    g, y = S['arac_genis'], S['arac']; u = lambda n: float(np.hypot((n[0][0] - n[1][0]) * 16, (n[0][1] - n[1][1]) * 9)); o = u(y['namlu']) / u(g['namlu']); m = cv2.imread(os.path.join(KOK, 'render', 'rotus', 'arac-maske.png'), 0).astype(np.float32) / 255; h, w = m.shape
+    m = yumusak(cv2.GaussianBlur(m, (0, 0), 1.5), 0.42, 0.80)                     # testere dişi gider, kenar bir piksel içeri çekilir
+    f = {'yakin': 1.0, 'genis': 1 / o, 'uzak': 0.25 / o}[ad]; yk, gk = np.array(y['kule']), np.array(g['kule']); gk = 0.5 + (gk - 0.5) / 4 if ad == 'uzak' else yk if ad == 'yakin' else gk
+    if f < 0.6: m = cv2.GaussianBlur(m, (0, 0), 0.32 * (w / W) / f)
+    return np.clip(cv2.warpAffine(m, np.float32([[f * W / w, 0, (gk[0] - yk[0] * f) * W], [0, f * H / h, (gk[1] - yk[1] * f) * H]]), (W, H), flags=cv2.INTER_LINEAR), 0, 1)[..., None]
+def yeni_zemin(ad, W, H):
+    """Kabartmalı arazi (sinema.py zemin), 3B çekimlerle aynı renk düzeninde. Aracın dibine, maskenin kenarı boyunca yumuşak bir temas gölgesi eklenir."""
+    G = np.maximum(exr(os.path.join(ISIK, f'zemin-{ad}.exr')), 0); G = cv2.resize(G, (W, H), interpolation=cv2.INTER_CUBIC) if G.shape[1] != W else G; return np.clip(ton(np.maximum(G, 0) * ZEMIN_GUC), 0, 1)
+ZEMIN_GUC = np.array([1.0, 1.0, 1.0], np.float32) * 1.9          # zeminin parlaklığı aracın ışığına göre
+def doku(im): return keskin(np.clip(im, 0, 1), 0.45)
 def genis():
-    P = oku(os.path.join(VAR, 'arac-genis.jpg')); H, W = P.shape[:2]; r = oran('genis', H, W); yaz(os.path.join(HEDEF, 'arac-genis.jpg'), ton(P ** 2.2 * r)); parca(r, 'arac-genis', 'arac_genis', H, W)
+    P = oku(os.path.join(VAR, 'arac-genis.jpg')); H, W = P.shape[:2]; r = oran('genis', H, W); Z = doku(yeni_zemin('genis', W, H)); A = arac_alfa('genis', W, H); im = ton(P ** 2.2 * r); yaz(os.path.join(HEDEF, 'arac-genis.jpg'), Z * (1 - A) + im * A)
+    # kule pozları: aracın dışına taşan namlu, pozların ortancasından (hareketsiz zemin) ayrılan koyu piksellerdir
+    k = S['arac_genis']['kutu']; x0, y0 = int(round(k[0] * W)), int(round(k[1] * H)); L = sorted(glob.glob(os.path.join(VAR, 'kare', 'arac-genis', 'p*.jpg'))); O = [oku(f) for f in L]; h, w = O[0].shape[:2]; s_ = (slice(y0, y0 + h), slice(x0, x0 + w)); orta = np.median(np.stack(O[::2]), 0); govde = arac_alfa('genis', W, H)[s_]; sabit = _govde_alfa(govde)
+    for f, p in zip(L, O):
+        d = cv2.GaussianBlur(np.maximum(orta - p, 0).max(-1), (0, 0), 0.7); n = yumusak(d, 0.10, 0.24); n *= (cv2.dilate((n > 0.5).astype(np.uint8), np.ones((5, 5))) > 0); a = np.maximum(sabit, n[..., None]); yaz(os.path.join(HEDEF, 'kare', 'arac-genis', os.path.basename(f)), Z[s_] * (1 - a) + ton(p ** 2.2 * r[s_]) * a, 92)
+def _govde_alfa(a):
+    """Kulenin sıfır pozundaki namlular maskeden silinir (öteki pozlarda yerleri zemindir)."""
+    m = (a[..., 0] > 0.5).astype(np.uint8); ac = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); yakin_ = cv2.GaussianBlur(cv2.dilate(ac, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.8)[..., None]; return a * np.clip(yakin_ * 1.6, 0, 1)
 def yakin():
-    P = oku(os.path.join(VAR, 'arac.jpg')); H, W = P.shape[:2]; r = oran('yakin', H, W); yaz(os.path.join(HEDEF, 'arac.jpg'), ton(P ** 2.2 * r))
-def parca(r, klasor, ad, H, W):
-    k = S[ad]['kutu']; x0, y0 = int(round(k[0] * W)), int(round(k[1] * H))
-    for f in sorted(glob.glob(os.path.join(VAR, 'kare', klasor, 'p*.jpg'))):
-        p = oku(f); h, w = p.shape[:2]; yaz(os.path.join(HEDEF, 'kare', klasor, os.path.basename(f)), ton(p ** 2.2 * r[y0:y0 + h, x0:x0 + w]), 92)
+    P = oku(os.path.join(VAR, 'arac.jpg')); H, W = P.shape[:2]; r = oran('yakin', H, W); A = arac_alfa('yakin', W, H); yaz(os.path.join(HEDEF, 'arac.jpg'), doku(yeni_zemin('yakin', W, H)) * (1 - A) + ton(P ** 2.2 * r) * A)
 
-def calilar(im, P):
-    """Uzak karede pürüzsüz görünen çalılara dal ve yaprak dokusu verir: çalı pikselleri rastgele kaydırılır, aralarına ışık ve gölge serpilir."""
-    H, W = im.shape[:2]; r = np.random.default_rng(12); koyu = cv2.morphologyEx((P.max(-1) < 0.47).astype(np.float32), cv2.MORPH_OPEN, np.ones((5, 5))); m = cv2.GaussianBlur(cv2.dilate(koyu, np.ones((9, 9))), (0, 0), 2.2)
-    n = lambda sg: (lambda q: q / q.std())(cv2.GaussianBlur(r.standard_normal((H, W)).astype(np.float32), (0, 0), sg)); X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)); k = cv2.remap(im.astype(np.float32), X + m * n(1.1) * 3.2 + m * n(4) * 2.5, Y + m * n(1.1) * 3.0 + m * n(4) * 2.2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-    ic = cv2.GaussianBlur(koyu, (0, 0), 1.5); d = 1 + ic * (0.34 * n(0.9) + 0.26 * n(2.2)); return k * np.clip(d, 0.4, 1.45)[..., None] + (ic * np.clip(n(1.0) - 1.1, 0, 2) * 0.10)[..., None] * np.array([0.35, 0.75, 1.0], np.float32)
 def uzak():
-    P = oku(os.path.join(ISIK, 'uzak-kapali.jpg')); H, W = P.shape[:2]; im = calilar(ton(P ** 2.2 * oran('uzak', H, W)), P); w, h = W // 4, H // 4; x0, y0 = (W - w) // 2, (H - h) // 2
-    a = cv2.resize(oku(os.path.join(HEDEF, 'arac-genis.jpg')), (w, h), interpolation=cv2.INTER_AREA); kx = np.clip(np.minimum(np.arange(w), w - 1 - np.arange(w)) / 60, 0, 1); ky = np.clip(np.minimum(np.arange(h), h - 1 - np.arange(h)) / 60, 0, 1); m = np.outer(ky * ky * (3 - 2 * ky), kx * kx * (3 - 2 * kx))[..., None].astype(np.float32)
-    kes = im[y0:y0 + h, x0:x0 + w]; a = a * (np.median(kes, (0, 1)) / np.median(a, (0, 1))); im[y0:y0 + h, x0:x0 + w] = kes * (1 - m) + a * m; yaz(os.path.join(HEDEF, 'arac-uzak.jpg'), im, 90)
+    W, H = 3200, 1800; w, h = W // 4, H // 4; x0, y0 = (W - w) // 2, (H - h) // 2; Z = doku(yeni_zemin('uzak', W, H)); a = np.zeros_like(Z); a[y0:y0 + h, x0:x0 + w] = cv2.resize(oku(os.path.join(HEDEF, 'arac-genis.jpg')), (w, h), interpolation=cv2.INTER_AREA); A = arac_alfa('uzak', W, H); yaz(os.path.join(HEDEF, 'arac-uzak.jpg'), Z * (1 - A) + a * A, 90)
 def dron():
     os.makedirs(os.path.join(HEDEF, 'dron'), exist_ok=True)
     for f in sorted(glob.glob(os.path.join(KOK, 'render', 'out', 'sinema', 'dron', 'ust*.png'))): cv2.imwrite(os.path.join(HEDEF, 'dron', os.path.basename(f)[:-4] + '.webp'), cv2.imread(f, cv2.IMREAD_UNCHANGED), [cv2.IMWRITE_WEBP_QUALITY, 90])

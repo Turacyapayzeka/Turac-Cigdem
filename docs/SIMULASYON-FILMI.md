@@ -68,6 +68,29 @@ Her platformda akış aynıdır: **arama → tespit ve kilitlenme → takip → 
 - **Logolar.** Dron Kalkanı ve Turaç logoları başlıkta ve kapanışta yer alır. Dron Kalkanı logosu kullanıcının 8 Aralık'ta gönderdiği Türkçe yazılı logodur (`docs/kaynak-gorseller/dron-kalkani-logo.webp`); koyu zemin için beyaza çevrilmiştir. Önceki sürümlerde afişten ayıklanmış İngilizce "DRONE SHIELD" logosu vardı. Turaç logosu afişten ayıklanmış küçük dosyadır; iki kat büyütülmüş ve kırpık alt yayı tamamlanmıştır. İkisini `render/rotus/logo_hazirla.py` üretir.
 - **Rafineri.** Blender sahnesi; kulenin dönüşü, takibi, geri tepmesi, dronun gelişi ve parçalanması kare kare render edilir.
 
+### 30 Aralık: görüntü yenilemesi
+
+Kullanıcının istediği on iki teknik 3B çekimlerin tamamına uygulandı; kurgu, süre, yazılar ve ses değişmedi.
+
+| Teknik | Filmde nerede | Kaynak |
+| --- | --- | --- |
+| Displacement | Arazi gerçek geometriyle kabarır: kesek, çakıl, su izi, lastik izi; aracın altındaki zemin de yenilendi | `zengin.py` (`arazi`), `sinema.py zemin` |
+| High poly | Kaya, ot, çalı, aşınmış dağlar; rafineride merdiven, korkuluk, flanş, cıvata, kaynak dikişi, boru köprüsü | `zengin.py` |
+| Normal map | Boya pütürü, polimer dokusu, çizik, sac dalgası (yordamsal kabartma) | `zengin.py` (`yuzey`, `sac`) |
+| PBR | Boya, polimer, çelik, cam, galvaniz ve beton için ayrı pürüzlülük, metallik ve aşınma | `zengin.py` |
+| Shadow map | Gölgeler ışın izlemeyle hesaplanır (oyun motorundaki gölge haritasının yerine); aracın ve kulenin gölgesi kabartmalı zemine düşer | Cycles |
+| Ambient occlusion | Girintilerde koyulaşma ve kir, aşınmanın dağılımı | `zengin.py` (`_ao`) |
+| Volumetric clouds | Işın yürütmeyle hesaplanan, güneşten aydınlanan bulutlar | `bulut.py` |
+| Aerial perspective | Uzaklaştıkça göğün ufuk rengine karışan dağlar ve kuleler | `zengin.py` (`Gok.hava`) |
+| Volumetric smoke | Namlu, isabet, düşüş izi, baca buharı ve meşale için akışkan benzetimi; namlu dumanı ince tutuldu | `duman.py` |
+| Particle system | Vuruşta 260 parça, düşüşte 130 parça, saçmalar, havada süzülen toz | `sinema.py`, `zengin.py` (`toz_zerresi`) |
+| Bloom | Tesis lambaları, dronun kırmızı ışığı, güneş parlaması, kıvılcım | `sinema_isik.py` (`isima_kat`) |
+| Color grading | Bütün 3B çekimlerde aynı düzen: soğuk gölge, sıcak ışık, eşit karşıtlık; logolar bu işlemden geçmez | `sinema_isik.py` (`renk_duzeni`) |
+
+- **Araç aynı araçtır.** Kullanıcının render'ı zemininden yeni bir maskeyle ayrıldı (`render/rotus/arac-maske.png`) ve kabartmalı araziye oturtuldu. Üç kadraj (uzak, geniş, yakın) aynı 3B araziden gelir.
+- **Rafineride uzak yapılar bir kez hesaplanır** (`--plan arka`) ve kendi geometrilerine yansıtılır; render süresi yarıdan aza iner, paralaks ve odak korunur.
+- **Lasersan ve İTÜ ARC filmde geçmez**; etiketler "SENSÖR", "KULE" ve "ROBOTİK KULE"dir.
+
 ### 29 Aralık: sinematik sürüm
 
 - **Gerçek 3B çekimler.** Açılıştaki takip uçuşu, iki sensör görüntüsü, araç üstündeki kulenin dönüşü ve atışı, ağır çekimde vuruş ve rafinerinin üç çekimi artık durağan görüntü üstüne bindirme değildir; Blender'da hareketli kamera, alan derinliği ve hareket bulanıklığıyla kare kare render edilir (`render/3d/sinema.py`, 432 kare).
@@ -140,12 +163,15 @@ O=render/out/sinema
 for h in aksam kapali; do for k in genis yakin uzak; do $B render/3d/sinema.py isik --kare $k --hal $h --cikti $O/isik; done; done
 $B render/3d/sinema.py isik --kare uzak --hal kapali --goster 1 --en 3200 --ornek 32 --cikti $O/isik
 $B render/3d/sinema.py dronlar --cikti $O/dron
-# kareler 1594 piksel genişlikte (%83) render edilir, sinema_isik.py 1920 piksele büyütür; --atla 1: biten kareleri atlar
-$B render/3d/sinema.py vurus --son 40 --yuzde 83 --cikti $O
-$B render/3d/sinema.py kovalama --son 48 --yuzde 83 --ornek 12 --cikti $O
-$B render/3d/sinema.py kule_cekimi --son 55 --yuzde 83 --ornek 14 --cikti $O
-$B render/3d/sinema.py sensor --yer arazi --son 29 --yuzde 83 --ornek 14 --cikti $O; $B render/3d/sinema.py sensor --yer tesis --son 24 --yuzde 83 --ornek 14 --cikti $O
-$B render/3d/sinema.py tesis --plan genel --son 48 --yuzde 83 --ornek 14 --cikti $O; $B render/3d/sinema.py tesis --plan kule --son 36 --yuzde 83 --ornek 14 --cikti $O; $B render/3d/sinema.py tesis --plan vurus --yuzde 83 --ornek 14 --cikti $O
+for g in aksam tesis; do $B render/3d/bulut.py $g; done          # hacimli bulutlu iki gök
+$B render/3d/duman.py namlu isabet dusus buhar mesale            # duman benzetimleri (OpenVDB)
+$B render/3d/sinema.py zemin --kare genis --en 3200 --ornek 16 --cikti $O/isik; $B render/3d/sinema.py zemin --kare uzak --ornek 16 --cikti $O/isik; $B render/3d/sinema.py zemin --kare yakin --en 2880 --ornek 16 --cikti $O/isik
+# kareler 1440 piksel genişlikte (%75) render edilir, sinema_isik.py 1920 piksele büyütüp keskinleştirir; --atla 1: biten kareleri atlar
+K="--yuzde 75 --ornek 12 --atla 1 --cikti render/out/sinema2"
+$B render/3d/sinema.py tesis --plan arka --en 3200 --ornek 40    # önce bir kez: uzak yapıların tek karesi ($O/tesis-arka.exr)
+$B render/3d/sinema.py tesis --plan vurus $K; $B render/3d/sinema.py tesis --plan genel --son 48 $K; $B render/3d/sinema.py tesis --plan kule --son 36 $K
+$B render/3d/sinema.py sensor --yer arazi --son 29 $K; $B render/3d/sinema.py sensor --yer tesis --son 24 $K
+$B render/3d/sinema.py kovalama --son 48 $K; $B render/3d/sinema.py kule_cekimi --son 55 $K; $B render/3d/sinema.py vurus --son 40 $K
 # yalnızca renk düzeni değişirse: $B render/rotus/sinema_isik.py kareler <çekim adı>
 $B render/rotus/sinema_isik.py
 python3 render/ses/simulasyon_ses.py render/out/simulasyon-ses.wav
@@ -168,7 +194,7 @@ Araç katmanları, ürün filminin araç çekimi için hazırlanan dosyaları ku
 - **Tek atış, ilk atışta vuruş.** Kullanıcının isteğidir; ürünün isabet oranı hakkında ölçülmüş bir bilgi değildir.
 - **Ağır çekimdeki saçma demeti temsilîdir.** Saçma sayısı, dağılımı, hızı ve dronun parçalanma biçimi görsel anlatım içindir; atış testinden alınmış değildir.
 - **Sensör görüntüsündeki "DRON %97" ve akustik gösterge temsilîdir.** Sistemin gerçek arayüzü ya da ölçülmüş bir güven değeri değildir; yapay zekâ ile sınıflandırmayı ve akustik algılamayı anlatmak için eklendi.
-- **Gemideki yalpa ve deniz kıpırtısı, rafinerideki yanıp sönen ışıklar ve buhar sonradan eklenen iki boyutlu efektlerdir**; o sahnelerin görüntülerinde yoktur.
+- **Gemideki yalpa ve deniz kıpırtısı ile rafinerideki yanıp sönen kırmızı ışıklar sonradan eklenen iki boyutlu efektlerdir**; o sahnelerin görüntülerinde yoktur.
 - **Deniz bölümünün görüntüleri 3B render'ım değil, broşürün konsept görselleridir.** Kaynakları küçüktür (1059×1486 ve 925×588 piksel); dört kat büyütülmüştür, bu yüzden diğer bölümlere göre biraz yumuşaktır. Gemi ve kule bu görüntülerde hareket etmez: kule dönmez, hareket kamera, yalpa, alev ve işaretlerden gelir. Yüksek çözünürlüklü görseller ya da kulenin deniz modeli verilirse bölüm keskinleşir.
 - **Gemideki bayrak broşür görselinde vardır ve olduğu gibi bırakıldı.**
 - **360° halka görünümünde gemi ölçeğinden büyük çizilmiştir** (ekranda not vardır); dronun hangi kamera diliminden geldiği (K3) ve hangi kulenin ateş ettiği temsilîdir.

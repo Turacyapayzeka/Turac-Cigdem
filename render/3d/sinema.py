@@ -95,6 +95,27 @@ def isik(cikti):
     if opt('goster', 0): sc.view_settings.exposure = opt('pozlama', -0.5)
     urunfilmi.kare(os.path.join(cikti, f'{kare}-{hal}' + ('.jpg' if opt('goster', 0) else '.exr')))
 
+class _Havasiz:                                          # yukarıdan bakan paralel izdüşümde hava perspektifi yoktur
+    def hava(self, m, D, *a, **k): return m
+def _iz_y(x): return 0.0016 * np.minimum(0.0, x + 3.0) ** 2                                  # aracın geldiği yol: hafif kıvrılır
+def _iz_kabartma(X, Y, Z):
+    """Tekerlek izi: iki yanı kabarmış, içi sıkışmış ve diş desenli oluk; tekerin altında zemin düzdür."""
+    Z = Z * 0.78; d = np.abs(np.abs(Y - _iz_y(X)) - pikap3b.TEKER_Y); arka = np.clip((1.9 - X) / 0.35, 0, 1); ic = np.clip((0.165 - d) / 0.045, 0, 1) * arka; sirt = np.exp(-((d - 0.20) / 0.045) ** 2) * arka; sol = np.clip(1.15 - (np.abs(X) - 4) / 60, 0.35, 1); s = (d * 9 + X) / 0.115; dis = np.clip(np.sin(2 * np.pi * s) * 1.6, -1, 1)
+    Z = Z * (1 - 0.85 * ic) + ic * (-0.020 + 0.006 * dis) * sol + sirt * 0.016 * sol
+    for x in (pikap3b.ON_DINGIL, pikap3b.ARKA_DINGIL):
+        t = np.clip(1.5 - np.hypot(X - x, np.abs(Y) - pikap3b.TEKER_Y) / 0.30, 0, 1); Z = Z * (1 - t) - 0.004 * t
+    return Z
+def zemin(cikti):
+    """Araç görüntülerinin yeni zemini: aynı kamera, aynı güneş, kabartmalı arazi. Araç ve kule kameraya görünmez, gölgeleri zemine düşer. --kare genis | yakin | uzak"""
+    kare = opt('kare', 'genis'); sahneler.reset(); c = sahneler.coll('arazi'); a = sahneler.coll('arac'); pikap3b.pikap(a); kok, yat, dik = kule(a, malzemeler(), 0.0, 12.0); tripod(a, malzemeler(), 0.95, kok); en = opt('en', 3840 if kare != 'uzak' else 3200)
+    sc = ayar(en, en * 9 // 16, opt('ornek', 24), ham=not opt('goster', 0)); co, k3 = plaka_kamerasi(sc, kare); kok.rotation_euler.z = R(140); bpy.context.view_layer.update(); kok.location += k3 - dik.matrix_world.translation
+    for o in a.all_objects: o.visible_camera = False
+    M = co.matrix_world; il = -M.col[2].xyz; yer = M.translation; m = yer - il * (yer.z / il.z); boy, adim = {'yakin': ((20, 18), 0.0125), 'genis': ((44, 42), 0.03), 'uzak': ((126, 118), 0.07)}[kare]
+    zengin.arazi(c, _Havasiz(), merkez=(-3, 0), boy=(84, 80), yogun=opt('yogun', 1.5), adim=adim, ag_boy=boy, ag_merkez=(m.x, m.y), dag=False, zemin_z=_iz_kabartma, bos=lambda x, y: (abs(x) < 3.1 and abs(y) < 1.2) or (x < 2.2 and abs(abs(y - float(_iz_y(np.float64(x)))) - pikap3b.TEKER_Y) < 0.24), cali_bos=lambda x, y: math.hypot(x + 3, y) < 9.0)
+    aksam(c, yuk=13.0, yon=GUNES_YON)
+    if opt('goster', 0): sc.view_settings.exposure = opt('pozlama', -0.5)
+    os.makedirs(cikti, exist_ok=True); t0 = time.time(); urunfilmi.kare(os.path.join(cikti, f'zemin-{kare}' + ('.jpg' if opt('goster', 0) else '.exr'))); print('zemin', kare, round(time.time() - t0), 'sn', flush=True)
+
 # ------------------------------------------------------------------ kare dizileri: ortak
 def anahtar(o, fn, n, bas=-1):
     """Nesnenin yerini ve dönüşünü her karede anahtarlar (hareket bulanıklığı için kareler arası doğrusal)."""

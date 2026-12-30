@@ -234,16 +234,17 @@ def _kopya(ad, me, konum, c):
     for x, y, z, a, s, e in konum:
         o = bpy.data.objects.new(ad, me); o.matrix_world = Matrix.LocRotScale((x, y, z), Euler((e, e * 0.6, a)), (s, s, s)); c.objects.link(o)
 
-def arazi(c, G, merkez=(0, 0), yon=0.0, boy=(60, 26), adim=0.05, yogun=1.0, bos=None, cali_bos=None, dag=True, zemin_z=None, D=5200.0):
+def arazi(c, G, merkez=(0, 0), yon=0.0, boy=(60, 26), adim=0.05, yogun=1.0, bos=None, cali_bos=None, dag=True, zemin_z=None, D=5200.0, ag_boy=None, ag_merkez=None):
     """Zemin (yakında gerçek geometriyle kabaran toprak), taş, ot, çalı ve aşınmış dağlar.
-    merkez, yon (rad), boy: ayrıntılı zeminin dikdörtgeni; bos(x, y): içinde bitki ve taş olmayan yer."""
-    r = np.random.default_rng(17); ca, sa = math.cos(yon), math.sin(yon); u = np.arange(-boy[0] / 2, boy[0] / 2 + adim, adim); v = np.arange(-boy[1] / 2, boy[1] / 2 + adim, adim); A, B = np.meshgrid(u, v, indexing='ij'); X = (merkez[0] + ca * A - sa * B).ravel(); Y = (merkez[1] + sa * A + ca * B).ravel()
-    kn = np.clip(np.minimum(boy[0] / 2 - np.abs(A), boy[1] / 2 - np.abs(B)) / 1.5, 0, 1).ravel(); Z = _duz_yukseklik(X, Y) * (0.25 + 0.75 * kn) - 0.03 * (1 - kn)
+    merkez, yon (rad), boy: ayrıntılı zeminin dikdörtgeni; bos(x, y): içinde bitki ve taş olmayan yer.
+    ag_boy, ag_merkez: ayrıntılı ağın yeri bitki ve taşların alanından farklıysa (aynı arazi, başka kadraj)."""
+    ab, am = ag_boy or boy, ag_merkez or merkez; r = np.random.default_rng(17); ca, sa = math.cos(yon), math.sin(yon); u = np.arange(-ab[0] / 2, ab[0] / 2 + adim, adim); v = np.arange(-ab[1] / 2, ab[1] / 2 + adim, adim); A, B = np.meshgrid(u, v, indexing='ij'); X = (am[0] + ca * A - sa * B).ravel(); Y = (am[1] + sa * A + ca * B).ravel()
+    kn = np.clip(np.minimum(ab[0] / 2 - np.abs(A), ab[1] / 2 - np.abs(B)) / 1.5, 0, 1).ravel(); Z = _duz_yukseklik(X, Y) * (0.25 + 0.75 * kn) - 0.03 * (1 - kn)
     if zemin_z is not None: Z = zemin_z(X, Y, Z)
     tm = G.hava(toprak(), D); ag('zemin', np.stack([X, Y, Z], 1), izgara_yuz(len(u), len(v)), tm, c)
     # çevre: kutupsal ızgara, uzaklaştıkça seyrelir
     n_a = 1800; rr = np.concatenate([np.geomspace(4.0, 90, 160), np.geomspace(92, 9000 if dag else 1500, 620)]); a = np.arange(n_a) / n_a * 2 * math.pi; RR, AA = np.meshgrid(rr, a, indexing='ij'); X = (merkez[0] + RR * np.cos(AA)).ravel(); Y = (merkez[1] + RR * np.sin(AA)).ravel(); Z = yukseklik(X, Y); yk = RR.ravel() < 400; Z[yk] += 0.5 * _duz_yukseklik(X[yk], Y[yk]) - 0.02
-    p = X - merkez[0]; q = Y - merkez[1]; ic = (np.abs(ca * p + sa * q) < boy[0] / 2 - 0.6) & (np.abs(-sa * p + ca * q) < boy[1] / 2 - 0.6); Z[ic] -= 0.35; F = izgara_yuz(len(rr), n_a, True); uz = RR.ravel()[F[:, 0]] > 260; V = np.stack([X, Y, Z], 1); ag('cevre', V, F[~uz], tm, c); ag('daglar', V, F[uz], G.hava(toprak(dag=True), D), c)
+    p = X - am[0]; q = Y - am[1]; ic = (np.abs(ca * p + sa * q) < ab[0] / 2 - 0.6) & (np.abs(-sa * p + ca * q) < ab[1] / 2 - 0.6); Z[ic] -= 0.35; F = izgara_yuz(len(rr), n_a, True); uz = RR.ravel()[F[:, 0]] > 260; V = np.stack([X, Y, Z], 1); ag('cevre', V, F[~uz], tm, c); ag('daglar', V, F[uz], G.hava(toprak(dag=True), D), c)
     # örnekler
     bos = bos or (lambda x, y: False); dik = lambda a, b: (merkez[0] + ca * a - sa * b, merkez[1] + sa * a + ca * b)
     def z0(x, y): X = np.array([x]); Y = np.array([y]); d = math.hypot(x, y); return float((_duz_yukseklik(X, Y) * (1 if d < 80 else 0.5) + yukseklik(X, Y))[0])
