@@ -136,16 +136,20 @@ def alev_malzemesi(ad='alev-hacim', guc=9.0):
     """Işık saçan alev: yoğun yerde sarı, seyrelince kızıl."""
     m = bpy.data.materials.new(ad); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links.new; N.remove(N['Principled BSDF']); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'density'; r = N.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].color = (0.75, 0.07, 0.01, 1); e[1].color = (1.0, 0.62, 0.22, 1); e[1].position = 0.8; L(at.outputs['Fac'], r.inputs['Fac']); em = N.new('ShaderNodeEmission'); L(r.outputs['Color'], em.inputs['Color']); c = N.new('ShaderNodeMath'); c.operation = 'MULTIPLY'; c.inputs[1].default_value = guc; L(at.outputs['Fac'], c.inputs[0]); L(c.outputs[0], em.inputs['Strength']); L(em.outputs[0], next(n for n in N if n.type == 'OUTPUT_MATERIAL').inputs['Volume']); return m
 
-def malzeme(ad, renk, yogun, yayilma=0.25, sogurma=0.0):
-    """Hacim malzemesi: yayılma (yoğunluk ızgarasından), hafif ileri saçılma; sogurma: koyu dumanın kendi ışığı yutması."""
-    m = bpy.data.materials.new(ad); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links.new; N.remove(N['Principled BSDF']); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'density'; c = N.new('ShaderNodeMath'); c.operation = 'MULTIPLY'; c.inputs[1].default_value = yogun; L(at.outputs['Fac'], c.inputs[0]); s = N.new('ShaderNodeVolumeScatter'); s.inputs['Color'].default_value = (*renk, 1); s.inputs['Anisotropy'].default_value = yayilma; L(c.outputs[0], s.inputs['Density']); son = s
+def malzeme(ad, renk, yogun, yayilma=0.25, sogurma=0.0, tel=0.0):
+    """Hacim malzemesi: yayılma (yoğunluk ızgarasından), hafif ileri saçılma; sogurma: koyu dumanın kendi ışığı yutması; tel: dumanı lif lif ayıran gürültünün ölçeği (0: kapalı)."""
+    m = bpy.data.materials.new(ad); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links.new; N.remove(N['Principled BSDF']); at = N.new('ShaderNodeAttribute'); at.attribute_name = 'density'; c = N.new('ShaderNodeMath'); c.name = 'yogun'; c.operation = 'MULTIPLY'; c.inputs[1].default_value = yogun; L(at.outputs['Fac'], c.inputs[0]); s = N.new('ShaderNodeVolumeScatter'); s.inputs['Color'].default_value = (*renk, 1); s.inputs['Anisotropy'].default_value = yayilma; son = s
+    if tel:
+        tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = tel; nz.inputs['Detail'].default_value = 4.0; nz.inputs['Distortion'].default_value = 1.4; L(tc.outputs['Object'], nz.inputs['Vector']); es = N.new('ShaderNodeMapRange'); es.inputs['From Min'].default_value = 0.44; es.inputs['From Max'].default_value = 0.66; es.inputs['To Max'].default_value = 1.7; L(nz.outputs['Fac'], es.inputs['Value'])
+        kr = N.new('ShaderNodeMath'); kr.operation = 'MULTIPLY'; L(c.outputs[0], kr.inputs[0]); L(es.outputs['Result'], kr.inputs[1]); c = kr
+    L(c.outputs[0], s.inputs['Density'])
     if sogurma: ab = N.new('ShaderNodeVolumeAbsorption'); ab.inputs['Color'].default_value = (0.5, 0.47, 0.44, 1); e = N.new('ShaderNodeMath'); e.operation = 'MULTIPLY'; e.inputs[1].default_value = sogurma; L(c.outputs[0], e.inputs[0]); L(e.outputs[0], ab.inputs['Density']); a = N.new('ShaderNodeAddShader'); L(s.outputs[0], a.inputs[0]); L(ab.outputs[0], a.inputs[1]); son = a
     L(son.outputs[0], next(n for n in N if n.type == 'OUTPUT_MATERIAL').inputs['Volume']); return m
-def koy(c, ad, konum, x_yon, m, bas_kare, olcek=1.0, adet=None, kaydir=0):
+def koy(c, ad, konum, x_yon, m, bas_kare, olcek=1.0, adet=None, kaydir=0, y_yon=None):
     """Hacim dizisini sahneye koyar. konum: benzetimin sıfır noktası; x_yon: benzetimin x ekseninin dünyadaki yönü; bas_kare: olayın karesi."""
     from mathutils import Vector, Matrix
     d = os.path.join(CIKTI, ad); K = sorted(f for f in os.listdir(d) if f.endswith('.vdb')); v = bpy.data.volumes.new(ad); v.filepath = os.path.join(d, K[0]); v.is_sequence = True; v.frame_duration = adet or len(K); v.frame_start = bas_kare; v.frame_offset = kaydir - 1; v.sequence_mode = 'CLIP'; v.materials.append(m)       # dosya numarası 000'dan başlar
-    o = bpy.data.objects.new(ad, v); c.objects.link(o); X = Vector(x_yon).normalized(); Y = Vector((0, 0, 1)).cross(X); Y = Y.normalized() if Y.length > 1e-3 else Vector((0, 1, 0)); Z = X.cross(Y); R = Matrix((X, Y, Z)).transposed().to_4x4(); R.translation = Vector(konum); o.matrix_world = R @ Matrix.Scale(olcek, 4)
+    o = bpy.data.objects.new(ad, v); c.objects.link(o); X = Vector(x_yon).normalized(); Y = Vector((0, 0, 1)).cross(X) if y_yon is None else Vector(y_yon) - X * X.dot(Vector(y_yon)); Y = Y.normalized() if Y.length > 1e-3 else Vector((0, 1, 0)); Z = X.cross(Y); R = Matrix((X, Y, Z)).transposed().to_4x4(); R.translation = Vector(konum); o.matrix_world = R @ Matrix.Scale(olcek, 4)
     o.hide_render = False; o.keyframe_insert('hide_render', frame=bas_kare); o.hide_render = True; o.keyframe_insert('hide_render', frame=bas_kare - 1); o.hide_render = False; return o
 
 if __name__ == '__main__':
