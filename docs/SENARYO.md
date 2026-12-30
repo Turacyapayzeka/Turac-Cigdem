@@ -92,7 +92,7 @@
 **Seslendirme.** "Hava savunması katman katmandır. Karıştırıcıyı aşan dron için son katman: Dron Kalkanı."
 
 ### 08 · Ortak yapım (01:14–01:21)
-**Görüntü.** Koyu zemin. Başlık, sağ üstte Turaç logosu, ardından dört kart sırayla gelir; altında yapay zekâ satırı ve Turaç'ın üretim rakamları. Ortak firmalar yalnızca yazıyla anılır.
+**Görüntü.** Koyu zemin. Başlık, sağ üstte Turaç logosu, ardından dört kart sırayla gelir; altında Turaç'ın üretim rakamları. Ortak firmalar yalnızca yazıyla anılır.
 
 | Rol | Firma | Açıklama |
 |---|---|---|
@@ -100,7 +100,6 @@
 | Atış birimi | Derya Arms | 12 kalibre yarı otomatik Derya MAX tüfekler |
 | Kule ve sensör | Lasersan | Robotik kule ve pasif elektro-optik sensörler |
 | Entegrasyon | Urban Savunma | Mekanik tasarım, araç ve güverte montajı |
-| Yapay zekâ | İTÜ ARC | Takip ve angajman algoritmaları |
 
 Rakamlar: 1987 kuruluş · yılda 200 milyon+ fişek · %60 ihracat · 90+ ülke.
 **Ekran yazısı.** ORTAK YAPIM — Dört firmanın ortak ürünü (A joint product of four companies) — Turaç liderliğinde geliştirildi

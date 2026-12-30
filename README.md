@@ -88,7 +88,7 @@ node render/render.mjs            # ses bandı otomatik eklenir; --sessiz ile ek
 | 05 | 0:34 | Angajman · dronu izleyen kule, son 150 metrede atış, 3 hedef |
 | 06 | 0:48 | Araçta (fotoğraf) · gemide ve kulede (3B render) |
 | 07 | 1:02 | Katmanlı savunma · gökyüzü ağ katmanları ve beş kubbe, en içte Dron Kalkanı |
-| 08 | 1:14 | Ortak yapım · dört firma ve İTÜ ARC |
+| 08 | 1:14 | Ortak yapım · dört firma |
 | 09 | 1:21 | Kapanış · "Son 150 metre bizim.", değerler, dronkalkani.com.tr |
 
 Ürün değerleri: tespit ve takip 600–800 m, angajman 150 m. Ayrıntı için `docs/SENARYO.md`.

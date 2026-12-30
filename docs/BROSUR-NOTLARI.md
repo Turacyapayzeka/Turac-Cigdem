@@ -37,6 +37,8 @@ Kullanıcının 10 Aralık 2026'da gönderdiği dört broşürden çıkarılan b
 
 ## Ortaklar
 
+**30 Aralık 2026:** Kullanıcı İTÜ ARC'ı çıkardı. Aşağıdaki alıntı ve tablo eski broşürlerin içeriğidir; yeni işlerde yalnızca dört firma anılır.
+
 "Turaç'ın proje liderliğinde dört Türk firması, İTÜ ARC'ın yapay zekâ çalışmasıyla aynı sistemde buluşuyor."
 
 | Firma | Rol |

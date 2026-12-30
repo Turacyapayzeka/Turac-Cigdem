@@ -29,7 +29,7 @@ Kaynak: önceki konuşmanın devir özeti (`surumler/ilk-calismalar/PROJE-OZETI-
 | Sloganlar | "Son 150 metre bizim." · "Karıştırıcının bittiği yerde başlar." |
 | Web | dronkalkani.com.tr |
 
-**Ortak yapım (Turaç liderliğinde):** Turaç (proje lideri, Sterling mühimmatı; 1987'de kuruldu, yılda 200 milyonun üzerinde fişek, %60 ihracat, 90'dan fazla ülke) · Derya Arms (atış birimi, Derya MAX 12 kalibre) · Lasersan (robotik kule ve sensörler) · Urban Savunma (entegrasyon, araç ve güverte montajı) · İTÜ ARC (yapay zekâ).
+**Ortak yapım (Turaç liderliğinde):** Turaç (proje lideri, Sterling mühimmatı; 1987'de kuruldu, yılda 200 milyonun üzerinde fişek, %60 ihracat, 90'dan fazla ülke) · Derya Arms (atış birimi, Derya MAX 12 kalibre) · Lasersan (robotik kule ve sensörler) · Urban Savunma (entegrasyon, araç ve güverte montajı). İTÜ ARC, kullanıcının isteğiyle 30 Aralık 2026'da çıkarıldı; yeni işlerde anılmaz.
 
 **Hedef kitle:** Ürünü hiç bilmeyen müşteriler. Anlatım sade ve tanıtıcı.
 
@@ -110,7 +110,7 @@ Brife göre sapmalar: çözünürlük 4K değil 1080p; gerçek 3B kamera hareket
 | 05 | 0:34–0:48 | Angajman | Üç hedef; son 150 metrede atış, metal bulutu, menzil çubuğu. |
 | 06 | 0:48–1:02 | Araçta · gemide · kulede | Üç platformda birer angajman. Gemi ve rafineri 3B render. |
 | 07 | 1:02–1:14 | Katmanlı savunma | Gökyüzünde ağ katmanları; yerde beş kubbe, solda tehditler, sağda çözümler; en içte Dron Kalkanı. Ardından fotoğrafta en iç kubbe ve angajman. |
-| 08 | 1:14–1:21 | Ortak yapım | Turaç, Derya Arms, Lasersan, Urban Savunma kartları; İTÜ ARC; Turaç'ın üretim rakamları. |
+| 08 | 1:14–1:21 | Ortak yapım | Turaç, Derya Arms, Lasersan, Urban Savunma kartları; Turaç'ın üretim rakamları. |
 | 09 | 1:21–1:28 | Kapanış | "Son 150 metre bizim.", dört değer, Turaç ve Sterling logoları, dronkalkani.com.tr. |
 
 Ayrıntılı senaryo, zaman kodları ve seslendirme metni: `docs/SENARYO.md`.

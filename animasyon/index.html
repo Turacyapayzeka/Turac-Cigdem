@@ -581,10 +581,8 @@ function sOrtak(t){koyuZemin(t,0.8);if(CLEAN)return;
     txt(c[0],x+26,y+46,{fam:FM,size:15,color:C.brass,ls:3});txt(c[1],x+26,y+106,{fam:FD,size:56,weight:700});
     wrap(c[2],x+26,y+150,w-52,{fam:FB,size:22,color:C.fg,lh:30});
     ctx.globalAlpha=a*0.62;wrap(c[3],x+26,y+248,w-52,{fam:FB,size:16,color:C.muted,lh:21});ctx.restore();});
-  const ya=eo(P(t,77.0,77.6));if(ya>0){txt('YAPAY ZEKÂ',120,792,{fam:FM,size:15,color:C.brass,ls:3,alpha:ya});
-    txt('Takip ve angajman algoritmaları: İTÜ ARC',300,794,{fam:FB,size:30,weight:500,alpha:ya});txt('Tracking and engagement algorithms: İTÜ ARC',300,822,{fam:FB,size:16,color:C.muted,alpha:0.6*ya});}
-  URETIM.forEach((u,i)=>{const a=eo(P(t,77.7+i*0.25,78.3+i*0.25));if(a<=0)return;const x=120+i*330;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=C.brass;ctx.fillRect(x,884,70*a,2);
-    txt(u[0],x,944,{fam:FD,size:54,weight:700,color:C.brass});txt(u[1],x,972,{fam:FM,size:14,color:C.muted,ls:3});ctx.restore();});
+  URETIM.forEach((u,i)=>{const a=eo(P(t,77.7+i*0.25,78.3+i*0.25));if(a<=0)return;const x=120+i*330;ctx.save();ctx.globalAlpha=a;ctx.fillStyle=C.brass;ctx.fillRect(x,824,70*a,2);
+    txt(u[0],x,884,{fam:FD,size:54,weight:700,color:C.brass});txt(u[1],x,912,{fam:FM,size:14,color:C.muted,ls:3});ctx.restore();});
   hud(t,'SAHNE 08 · ORTAK YAPIM',{right:'TURAÇ LİDERLİĞİNDE'});}
 
 /* ---------- 09 kapanış ---------- */
