@@ -1,11 +1,11 @@
-# Dron Kalkanı · Drone Shield — Proje Özeti
+# Dron Kalkanı — Proje Özeti
 
 Son güncelleme: 29 Aralık 2026. Bu belge projeyi başka bir konuşmaya ya da ekibe taşımak için tek başına okunabilir biçimde yazıldı. İki ayrı konuşmanın çalışmasını birleştirir: bu depodaki fotoğraflı film ile "Dron kalkanı simülasyonu" konuşmasındaki filmler ve 3B vitrin.
 
 ## Tek bakışta
 
 - **Ne:** Turaç liderliğindeki **Dron Kalkanı** otonom robotik anti-dron kule sistemi için tanıtım filmi.
-- **Güncel sürüm:** v11 (v10'dan tek farkı: İTÜ ARC satırı yok), ortak kurgu ve gerçek kule modeliyle 3B çekim. 88 saniye, 1920×1080, 30 fps, sesli. Türkçe ekran yazıları, altında küçük İngilizce karşılıkları.
+- **Güncel sürüm:** v12 (v10'dan farkı: "DRON KALKANI" logosu, İTÜ ARC satırı yok), ortak kurgu ve gerçek kule modeliyle 3B çekim. 88 saniye, 1920×1080, 30 fps, sesli. Türkçe ekran yazıları, altında küçük İngilizce karşılıkları.
 - **Yöntem:** Gerçek saha fotoğrafları üzerine tarayıcıda çizilen animasyon katmanları. Sahne 04'te gerçek kule CAD modelinin 3B çekimi. Gemi ve rafineri sahneleri 3B render. Dronlar 3B modelden. Ses sentez.
 - **3B simülasyon filmi (en yeni çalışma):** 18 Kasım'da sıfırdan kuruldu; 25 Kasım'da daha gerçekçi görüntülerle yeniden kurgulandı, 8 Aralık'ta Türkçe logo, ağır çekimde vuruş, kulenin 3B açılış çekimi ve yeni efektlerle genişletildi; 10 Aralık'ta deniz bölümü kullanıcının gönderdiği deniz broşürüne göre yeniden kuruldu; 29 Aralık'ta gemi ve rafineride de vuruş kuleyle aynı kareye alındı, 800 m ve 150 m işaretleri eklendi, Turaç logosu ve yazılar büyütüldü; aynı gün sinematik sürüme çevrildi: gün batımı ışığı, gerçek 3B vuruş çekimleri, 2:1 çerçeve, sade göstergeler (74 saniye). Broşür bilgileri: `docs/BROSUR-NOTLARI.md`. Açılışta dronun kamerasından araca dalış ve 6 saniyelik geri sayım, Dron Kalkanı ve Turaç logolu başlık, hava savunma katmanları, arazide araç üstünden tek atışla dronun vurulması, kulenin tanıtımı, gemi güvertesi ve rafineri; kapanışta iki logo ve dört firmanın küçük bilgisi. Araç, stüdyo render'ından ayrılıp 3B arazi görüntüsüne yerleştirildi. Anlatım, Anadolu Ajansı haberinin basın metnine dayanır; kullanıcının gönderdiği iki YouTube videosu bu ortamdan açılamadığı için dinlenemedi. Kaynak: `simulasyon/`; ayrıntı: `docs/SIMULASYON-FILMI.md`.
 - **Reklam bandı (23–24 Aralık):** DefenseHere için hareketli reklamlar; simülasyon filminin görüntülerinden, masaüstü maketin düzeninde (bir yanda kule, öbür yandan gelen dron, 800 m ve 150 m işaretleri). Ana sayfadaki üçlü sıra için 830×230 (beş alternatif: araç, iki logo düzeni; gemi; rafineri; üçü art arda), firma tanıtım sayfasındaki yan sütun için 600×340; Türkçe ve İngilizce, WebP ve GIF. Kullanıcı üç platformlu olanı (E) seçti; ilk sürümünün GIF'i iki alanda da yayında. Sitede küçük göründüğü için (ana sayfada yaklaşık 400, yan sütunda 250 piksel) yazılar, logolar (özellikle Turaç) ve sahne büyütüldü, yan sütun için ayrı ölçü kuruldu; yeni dosyalar hazır, siteye yüklenmesi bekleniyor. Ayrıntı: `docs/REKLAM-BANDI.md`.
@@ -43,11 +43,12 @@ Kullanıcının önceki konuşmada koyduğu kurallar. v9 bunların hepsine göre
 | 2 | Başka firma logosu, bayrağı kullanılmaz; fotoğraflarda araç logosu, plaka, Kaiser logosu kadraja girmez. Sterling kalabilir. | Fotoğraflardan araç amblemi, model yazısı, Kaiser logosu ve plaka silindi. Ortak firmalar yalnızca yazıyla anılıyor. |
 | 3 | Derya MAX adı yalnızca ortak yapım ve kapanışta geçer; ara sahnelerde "çift 12 kalibre / atış birimi" | Uyuyor. Ad yalnızca 08. sahnede. |
 | 4 | İki silahta da dipçik yok | Fotoğraflardaki gerçek kule ve dipçikleri kesilmiş CAD modeli kullanılıyor. |
-| 5 | Türkçe metin büyük, İngilizce karşılığı küçük ve silik | Uyuyor. Ürün adı ekranda "DRON KALKANI"; "DRONE SHIELD" küçük. |
+| 5 | Türkçe metin büyük, İngilizce karşılığı küçük ve silik | Uyuyor. |
 | 6 | Video yatay (16:9) | Uyuyor. |
 | 7 | Gerçekçilik: ilkel ya da oyuncak görünüm istenmiyor; gerçek fotoğraf ve gerçekçi 3B | Fotoğraf ağırlıklı. Vitrin'in oyun görünümlü kareleri filme alınmadı. |
 | 8 | Zemin referansı: atış alanı fotoğrafı | Fotoğraflı sahneler zaten o sahada. |
 | 9 | Katmanlı savunma: tehditler bir tarafta, çözümler diğer tarafta; ilk (en iç) katman Dron Kalkanı | 07. sahne buna göre yeniden kuruldu. |
+| 10 | Ürün adı Türkçede de İngilizcede de "Dron Kalkanı"; "Drone Shield" kullanılmaz, logo "DRON KALKANI" logosudur (30 Aralık 2026) | v12'de uygulandı. |
 
 Ek olarak ürün özetine göre: sensörler pasif olduğu için "radar" sensör olarak anılmıyor; ürün tanımı "taret" yerine "robotik kule".
 
@@ -100,7 +101,7 @@ Brife göre sapmalar: çözünürlük 4K değil 1080p; gerçek 3B kamera hareket
 
 `render/3d/modeller/taret.glb` aynalı aktarılmış: tüfeklerdeki kabartma yazı ters okunuyor ve ters monte tüfek kulenin sağında duruyordu; saha fotoğraflarında solunda. `render/3d/kule_parcala.py` modeli parçalara ayırırken (sabit taban, yatay dönen gövde, dikey dönen beşik, tüfekler, namlular, vidalar) aynalamayı da düzeltir; çıktı `modeller/kule-parcalar.npz`. Ürün filmi ve tanıtım filminin sahne 04 çekimi bu düzeltilmiş modeli kullanır. Önceki konuşmadaki 3B Vitrin hâlâ aynalı modeli kullanıyor.
 
-## Güncel filmin sahneleri (v11)
+## Güncel filmin sahneleri (v12)
 
 | # | Zaman | Sahne | İçerik |
 |---|---|---|---|
@@ -199,7 +200,7 @@ Yalnızca bilgisayarda duran ve işe yarayacak dosyalar:
 6. **Yapay zekâ videosu başlangıç kareleri.** `docs/ai-video/kareler/` eski, rötuşsuz fotoğraflardan üretilmişti; içlerinde araç amblemi ve plaka görünüyor. Yeniden üretilmeli.
 7. **"MAX" yazısı.** CAD modelindeki şarjörlerde ve gövdede kabartma "MAX" var (modelde aynalı duruyor); 3B çekimde seçilebiliyor. Aynı yazı gerçek fotoğrafta da görünüyor.
 8. **Temsilî parçalar.** 3B çekimdeki sensör kutusu, kaide ve tripod CAD montajında yok; saha fotoğraflarına bakılarak yaklaşık ölçüyle modellendi. Gerçek parçaların modeli gelirse değiştirilmeli.
-9. **Logolar.** Afişten ayıklandı; yayın için vektör logolarla değiştirilmeli. Afişteki ürün logosu İngilizce "DRONE SHIELD" yazıyor. Türkçe "DRON KALKANI" logosu 8 Aralık'ta gönderildi (`docs/kaynak-gorseller/dron-kalkani-logo.webp`) ve 3B simülasyon filminde kullanıldı; tanıtım filmi (`animasyon/`) hâlâ İngilizce logoyu kullanır.
+9. **Logolar.** Afişten ayıklandı; yayın için vektör logolarla değiştirilmeli. Afişteki ürün logosu İngilizce "DRONE SHIELD" yazıyor. Türkçe "DRON KALKANI" logosu 8 Aralık'ta gönderildi (`docs/kaynak-gorseller/dron-kalkani-logo.webp`) ve bütün güncel filmlerde kullanılır; tanıtım filmine 30 Aralık'ta (v12) eklendi.
 10. **Lisans.** Dron modeli büyük olasılıkla bir paylaşım sitesinden indirilmiş ve ticari bir dronu andırıyor.
 
 ## Bilinen sınırlar

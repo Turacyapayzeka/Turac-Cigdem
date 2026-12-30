@@ -1,4 +1,4 @@
-# Drone Shield — Yapay zekâ videosu için çekim listesi
+# Dron Kalkanı — Yapay zekâ videosu için çekim listesi
 
 Bu paket, filmi **üretken video** (Higgsfield, Seedance, Kling, Veo vb.) ile gerçekçi hareketli görüntüye taşımak için hazırlandı.
 Fikir şu: yapay zekâ modeli **gerçek görüntüyü ve hareketi** üretir; mevcut film motoru (`animasyon/index.html`) HUD'u, hedef kutularını, katman lejantını, başlıkları ve logoları **sonradan üzerine bindirir** ve kurguyu toplar. Böylece ürün gerçek fotoğraftan gelir, yazılar ise net ve doğru kalır (üretken modeller yazıyı bozar).

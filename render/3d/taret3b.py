@@ -1,4 +1,4 @@
-"""Drone Shield: fotoğraflardan kurulmuş sadeleştirilmiş 3B modeller ve tamamı 3B deneme çekimi (Blender / Cycles).
+"""Dron Kalkanı: fotoğraflardan kurulmuş sadeleştirilmiş 3B modeller ve tamamı 3B deneme çekimi (Blender / Cycles).
 
     python render/3d/taret3b.py model  --cikti KLASOR            # taret modelinin üç açıdan görünümü
     python render/3d/taret3b.py pilot  --cikti KLASOR [--kare 1,60,100] [--kalite taslak|final]

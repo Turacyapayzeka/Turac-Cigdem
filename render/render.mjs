@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* Drone Shield filmi için kare render betiği.
+/* Dron Kalkanı filmi için kare render betiği.
  * Kullanım:
- *   node render/render.mjs                      -> render/out/drone-shield.mp4 (1080p, 30 fps)
+ *   node render/render.mjs                      -> render/out/dron-kalkani.mp4 (1080p, 30 fps)
  *   node render/render.mjs --stills 2,9,20,30   -> verilen saniyelerde PNG kareler (render/out/stills/)
  *   node render/render.mjs --start 34 --end 48  -> yalnızca bir aralığı render eder
  *   node render/render.mjs --sessiz             -> ses bandı eklemeden (varsayılan: animasyon/assets/ses.mp3, AAC olarak eklenir)
@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : def; };
-const OUT = path.resolve(ROOT, opt('out', 'render/out/drone-shield.mp4'));
+const OUT = path.resolve(ROOT, opt('out', 'render/out/dron-kalkani.mp4'));
 const SAYFA = opt('sayfa', 'animasyon');
 const SORGU = opt('sorgu', '');
 const KOKDIZIN = path.resolve(ROOT, SAYFA);

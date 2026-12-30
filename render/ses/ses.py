@@ -1,4 +1,4 @@
-"""Drone Shield filmi için sentezlenmiş ses bandı (müzik yatağı + efektler). Yalnızca numpy gerekir.
+"""Dron Kalkanı filmi için sentezlenmiş ses bandı (müzik yatağı + efektler). Yalnızca numpy gerekir.
 
     python render/ses/ses.py render/out/ses.wav
 

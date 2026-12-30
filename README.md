@@ -1,6 +1,6 @@
-# Dron Kalkanı · Drone Shield — Tanıtım Filmi
+# Dron Kalkanı — Tanıtım Filmi
 
-Turaç liderliğindeki **Dron Kalkanı** (Drone Shield) otonom robotik anti-dron kule sistemi için 88 saniyelik tanıtım filmi. Film, gerçek saha fotoğrafları üzerine tarayıcıda çizilen animasyon katmanlarından oluşur; tarayıcıda oynatılır veya MP4 olarak render edilir. Güncel sürüm v10, iki ayrı çalışmanın ortak kurgusudur ve gerçek kule modeliyle bir 3B çekim içerir; ürün bilgileri ve uyulan kurallar `PROJE-OZETI.md` içindedir.
+Turaç liderliğindeki **Dron Kalkanı** otonom robotik anti-dron kule sistemi için 88 saniyelik tanıtım filmi. Film, gerçek saha fotoğrafları üzerine tarayıcıda çizilen animasyon katmanlarından oluşur; tarayıcıda oynatılır veya MP4 olarak render edilir. Güncel sürüm v10, iki ayrı çalışmanın ortak kurgusudur ve gerçek kule modeliyle bir 3B çekim içerir; ürün bilgileri ve uyulan kurallar `PROJE-OZETI.md` içindedir.
 
 ```
 PROJE-OZETI.md           Projenin tek sayfalık özeti: sürümler, bağlantılar, açık konular.
@@ -51,7 +51,7 @@ Gereksinimler: Node 18+, Playwright (Chromium) ve ffmpeg.
 
 ```
 npm i -g playwright && npx playwright install chromium   # bir kez
-node render/render.mjs                                   # render/out/drone-shield.mp4
+node render/render.mjs                                   # render/out/dron-kalkani.mp4
 node render/render.mjs --stills 2.5,9,17,26,38.55,50,60,67   # tek kareler (render/out/stills/)
 node render/render.mjs --start 34 --end 48 --crf 16       # yalnızca bir aralık
 node render/render.mjs --clean 1 --stills 13.5,38.2 --stillsdir docs/ai-video/kareler   # HUD'suz temiz kareler

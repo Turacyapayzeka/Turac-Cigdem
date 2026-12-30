@@ -1,4 +1,4 @@
-"""Drone Shield filmi için 3B arka plan plakaları (Blender / Cycles, CPU).
+"""Dron Kalkanı filmi için 3B arka plan plakaları (Blender / Cycles, CPU).
 
 Kullanım (bpy kurulu bir Python ile):
     python render/3d/sahneler.py gemi   --kalite taslak|final [--cikti KLASOR]
