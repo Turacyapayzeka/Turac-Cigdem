@@ -231,10 +231,10 @@ def uclar(dik):
     import simfilm
     return simfilm.namlu_uclari(dik)
 
-def namlu_dumani(c, uc, yon, kare_):
+def namlu_dumani(c, uc, yon, kare_, incelik=(0.04, 0.08, 0.40, 0.9)):
     """İki namludan çıkan kısa, ince duman (duman.py benzetimi). Aralık benzetimle uyuşmazsa ölçek düzeltilir."""
     ara = (uc[0] - uc[1]).length; yg = opt('barut', 5.5); m = duman.malzeme('barut', (0.80, 0.77, 0.73), yg, 0.45, tel=7.0); g = m.node_tree.nodes['yogun'].inputs[1]
-    for i, q in enumerate((0.04, 0.08, 0.40, 0.9)): g.default_value = yg * q; g.keyframe_insert('default_value', frame=kare_ + i)      # ilk karelerde ince: alevin ışığıyla pamuk gibi parlamasın
+    for i, q in enumerate(incelik): g.default_value = yg * q; g.keyframe_insert('default_value', frame=kare_ + i)      # ilk karelerde ince: alevin ışığıyla pamuk gibi parlamasın
     return duman.koy(c, 'namlu', (uc[0] + uc[1]) / 2 - yon * 0.06, yon, m, kare_, ara / duman.ARA, y_yon=uc[0] - uc[1])
 
 def kule_cekimi(cikti):
@@ -250,11 +250,13 @@ def kule_cekimi(cikti):
         q = yum(t / (n / FPS)); yer = A.lerp(B, q); sa = [noise.noise(Vector((t * 1.4, o, 0))) * 0.010 + (tepme(t) * 0.004 if t > T_ATES else 0) for o in (1, 2, 3)]; yer = yer + Vector(sa); hedef = P + Vector((0, 0, opt('hz', 0.13))) + y * opt('hx', 0.25)
         return {'location': yer, 'rotation_euler': (hedef - yer).to_track_quat('-Z', 'Y').to_euler()}
     anahtar(cam, k, n); anahtar_deger(cam.data.dof, 'focus_distance', lambda t: (P + y * 0.12 + Vector((0, 0, 0.2)) - k(t)['location']).length, n)
+    kr = bpy.context.scene.frame_current; bpy.context.scene.frame_set(int(round(T_ATES * FPS))); bpy.context.view_layer.update(); atis = uclar(dik); bpy.context.scene.frame_set(kr)      # namlunun atış anındaki yeri
+    print('atış sapması', [round((a - b).length, 3) for a, b in zip(atis[0], uc)], round(math.degrees(atis[1].angle(yon)), 2), 'kare', kr)
     # alev ışığı: namlu uçlarında tek karelik parlama
-    for i, u in enumerate(uc):
-        ld = bpy.data.lights.new(f'alev{i}', 'POINT'); ld.color = (1.0, 0.62, 0.28); ld.shadow_soft_size = 0.05; lo = bpy.data.objects.new(f'alev{i}', ld); c.objects.link(lo); lo.location = u + yon * 0.14
+    for i, u in enumerate(atis[0]):
+        ld = bpy.data.lights.new(f'alev{i}', 'POINT'); ld.color = (1.0, 0.62, 0.28); ld.shadow_soft_size = 0.05; lo = bpy.data.objects.new(f'alev{i}', ld); c.objects.link(lo); lo.location = u + atis[1] * 0.14
         anahtar_deger(ld, 'energy', lambda t: 0.0 if t < T_ATES - 0.001 else 36.0 * math.exp(-(t - T_ATES) * 34), n)
-    namlu_dumani(c, uc, yon, int(round(T_ATES * FPS))); zengin.toz_zerresi(c, P + y * 0.8 + s * sn * 0.4, y, (3.2, 2.4, 1.6), 420, s * 0.22 + Vector((0, 0, 0.04)), n, cap=(0.0003, 0.0010))
+    namlu_dumani(c, *atis, int(round(T_ATES * FPS)), (0.0, 0.015, 0.12, 0.42, 0.8)); zengin.toz_zerresi(c, P + y * 0.8 + s * sn * 0.4, y, (3.2, 2.4, 1.6), 420, s * 0.22 + Vector((0, 0, 0.04)), n, cap=(0.0003, 0.0010))
     sc = bpy.context.scene; J = []
     cek(cikti, opt('ad', 'kule'), n, pozlama=opt('pozlama', -0.05))
     for i in range(n): sc.frame_set(i); bpy.context.view_layer.update(); u, yy = uclar(dik); J.append({'uc': [urunfilmi.piksel(q) for q in u], 'ileri': urunfilmi.piksel(u[0] + yy * 0.3)})
