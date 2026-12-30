@@ -110,7 +110,7 @@ def zemin(cikti):
     kare = opt('kare', 'genis'); sahneler.reset(); c = sahneler.coll('arazi'); a = sahneler.coll('arac'); pikap3b.pikap(a); kok, yat, dik = kule(a, malzemeler(), 0.0, 12.0); tripod(a, malzemeler(), 0.95, kok); en = opt('en', 3840 if kare != 'uzak' else 3200)
     sc = ayar(en, en * 9 // 16, opt('ornek', 24), ham=not opt('goster', 0)); co, k3 = plaka_kamerasi(sc, kare); kok.rotation_euler.z = R(140); bpy.context.view_layer.update(); kok.location += k3 - dik.matrix_world.translation
     for o in a.all_objects: o.visible_camera = False
-    M = co.matrix_world; il = -M.col[2].xyz; yer = M.translation; m = yer - il * (yer.z / il.z); boy, adim = {'yakin': ((20, 18), 0.0125), 'genis': ((44, 42), 0.03), 'uzak': ((126, 118), 0.07)}[kare]
+    M = co.matrix_world; il = -M.col[2].xyz; yer = M.translation; m = yer - il * (yer.z / il.z); boy, adim = {'yakin': ((20, 18), 0.0125), 'genis': ((44, 42), 0.03), 'uzak': ((178, 172), 0.09)}[kare]
     zengin.arazi(c, _Havasiz(), merkez=(-3, 0), boy=(84, 80), yogun=opt('yogun', 1.5), adim=adim, ag_boy=boy, ag_merkez=(m.x, m.y), dag=False, zemin_z=_iz_kabartma, bos=lambda x, y: (abs(x) < 3.1 and abs(y) < 1.2) or (x < 2.2 and abs(abs(y - float(_iz_y(np.float64(x)))) - pikap3b.TEKER_Y) < 0.24), cali_bos=lambda x, y: math.hypot(x + 3, y) < 9.0)
     aksam(c, yuk=13.0, yon=GUNES_YON)
     if opt('goster', 0): sc.view_settings.exposure = opt('pozlama', -0.5)
