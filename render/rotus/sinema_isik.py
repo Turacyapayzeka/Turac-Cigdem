@@ -118,7 +118,7 @@ def kareler():
         j = os.path.join(G, ad + '.json'); J[ad] = dict({'n': n}, **(json.load(open(j)) if os.path.exists(j) else {}))
     json.dump(J, open(os.path.join(HEDEF, 'klip', 'klip.json'), 'w'), separators=(',', ':'))
 # çekim: (kare sayısı, parlaklık, doygunluk, karşıtlık, ışıma, küçük ışıkların ışıması)
-KLIP = {'kovalama': (48, 1.14, 1.10, 0.38, 1.0, 1.0), 'kule': (55, 1.08, 1.06, 0.38, 0.8, 0.5), 'vurus': (40, 0.95, 1.18, 0.42, 1.0, 0.8), 'sensor-arazi': (29, 1.0, 1.12, 0.40, 0.7, 0.0), 'sensor-tesis': (24, 1.0, 1.12, 0.40, 0.7, 0.0), 'tesis-genel': (48, 1.0, 1.10, 0.44, 1.0, 1.0), 'tesis-kule': (36, 1.04, 1.10, 0.44, 1.0, 1.0), 'tesis-vurus': (152, 1.0, 1.10, 0.44, 1.0, 1.0)}
+KLIP = {'giris-mercek': (42, 1.32, 1.08, 0.34, 0.5, 0.0), 'giris-gunes': (33, 1.0, 1.10, 0.40, 0.9, 0.6), 'giris-kule': (27, 1.06, 1.08, 0.40, 0.8, 0.4), 'giris-donmus': (54, 1.02, 1.16, 0.42, 0.9, 0.8), 'kule': (55, 1.08, 1.06, 0.38, 0.8, 0.5), 'vurus': (40, 0.95, 1.18, 0.42, 1.0, 0.8), 'sensor-arazi': (29, 1.0, 1.12, 0.40, 0.7, 0.0), 'sensor-tesis': (24, 1.0, 1.12, 0.40, 0.7, 0.0), 'tesis-genel': (48, 1.0, 1.10, 0.44, 1.0, 1.0), 'tesis-kule': (36, 1.04, 1.10, 0.44, 1.0, 1.0), 'tesis-vurus': (152, 1.0, 1.10, 0.44, 1.0, 1.0)}
 
 lin = lambda x: np.clip(x, 0, 1) ** 2.2
 ekran = lambda x: np.clip(x, 0, None) ** (1 / 2.2)

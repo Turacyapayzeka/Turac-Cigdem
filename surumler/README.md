@@ -26,7 +26,7 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 
 ## 3B simülasyon filmi
 
-18 Kasım 2026'da sıfırdan kurulan, 25 Kasım'da daha gerçekçi görüntülerle yeniden kurgulanan film: dronun kamerasından araca dalışla açılış, logolu başlık, hava savunma katmanları, arazide araç üstünden tek atışla dronun vurulması, kulenin tanıtımı, gemi güvertesi ve rafineri, logolu ve üç firmalı kapanış. Kaynak: `simulasyon/`; ayrıntı: `docs/SIMULASYON-FILMI.md`.
+18 Kasım 2026'da sıfırdan kurulan, 25 Kasım'da daha gerçekçi görüntülerle yeniden kurgulanan film: gelen dronun kulenin merceğinde yansımasıyla başlayan ve donmuş vuruşla biten açılış (31 Aralık), logolu başlık, hava savunma katmanları, arazide araç üstünden tek atışla dronun vurulması, kulenin tanıtımı, gemi güvertesi ve rafineri, logolu ve üç firmalı kapanış. Kaynak: `simulasyon/`; ayrıntı: `docs/SIMULASYON-FILMI.md`.
 
 `oynatici-sayfasi.html`: simülasyon filminin bölüm düğmeli oynatıcı sayfasının kaynağıdır.
 
@@ -36,7 +36,9 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 
 | Dosya | Süre | Ses | Açıklama |
 |---|---:|---|---|
-| `simulasyon-filmi-yeni-goruntu-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. **Güncel sürüm (30 Aralık, görüntü yenilemesi):** kurgu aynı; bütün 3B çekimler yeniden render edildi (kabartmalı arazi, ayrıntılı rafineri, hacimli bulut ve duman, hava perspektifi, ortak gün batımı rengi). |
+| `simulasyon-filmi-yeni-giris-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. **Güncel sürüm (31 Aralık):** ilk 7 saniye yeni; dört 3B çekimlik hızlı açılış. Araçlı sahnede çalılar kaldırıldı. |
+| `simulasyon-filmi-yeni-giris-74sn-yazisiz.mp4` | 74 sn | var | Aynı film, anlatım yazıları kapalı. |
+| `simulasyon-filmi-yeni-goruntu-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. 30 Aralık, görüntü yenilemesi: bütün 3B çekimler yeniden render edildi (kabartmalı arazi, ayrıntılı rafineri, hacimli bulut ve duman, hava perspektifi, ortak gün batımı rengi). Eski açılış. |
 | `simulasyon-filmi-yeni-goruntu-74sn-yazisiz.mp4` | 74 sn | var | Anlatım yazıları kapalı; hedef çerçevesi, mesafe işaretleri ve logolar durur. |
 | `simulasyon-filmi-sinematik-74sn.mp4` | 74 sn | var | 29 Aralık'ın sinematik sürümü (30 Aralık'taki ad ve firma düzeltmelerinden önce): gerçek 3B vuruş çekimleri, gün batımı ışığı, 2:1 sinema çerçevesi, sade göstergeler; mesafe notu üç platformda da var. |
 | `simulasyon-filmi-sinematik-74sn-yazisiz.mp4` | 74 sn | var | Anlatım yazıları kapalı; hedef çerçevesi, mesafe işaretleri ve logolar durur. |

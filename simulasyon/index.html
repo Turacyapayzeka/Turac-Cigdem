@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- artifact:start -->
 <title>Dron Kalkanı 3B Simülasyon</title>
-<meta name="claude:search" content="Dron Kalkanı için 74 saniyelik 3B simülasyon filmi; tarayıcıda oynatılır. Koyu bir film sahnesi, altında oynatma çubuğu, ses, yazı ve bölüm düğmeleri vardır. Bölümler: FPV dron tehdidi, hava savunma katmanları, araç üstü, kule, gemi, rafineri. Animasyon, tanıtım videosu, counter-drone simulation film.">
+<meta name="claude:search" content="Dron Kalkanı için 74 saniyelik 3B simülasyon filmi; tarayıcıda oynatılır. Koyu bir film sahnesi, altında oynatma çubuğu, ses, yazı ve bölüm düğmeleri vardır. Bölümler: açılış (gelen dron, kule, donmuş vuruş), hava savunma katmanları, araç üstü, kule, gemi, rafineri. Animasyon, tanıtım videosu, counter-drone simulation film.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Saira:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -60,7 +60,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--brass);height:28px}
     <button class="btn" id="loopBtn" type="button" aria-pressed="true">DÖNGÜ: AÇIK</button>
   </div>
   <nav class="chips" id="chips" aria-label="Bölümler"></nav>
-  <p class="note"><strong>Yedi bölüm:</strong> tehdit, hava savunma katmanları, araç üstü, kulenin tanıtımı, deniz konfigürasyonu, rafineri, kapanış. Açılışta dron önce uzaktan, sonra kendi kamerasından görülür. Deniz bölümü deniz broşürüne göre kuruldu: karakol botunda iki kuleli yerleşim, sekiz sabit kameralı 360° halka, güverte kaidesindeki kule. Simülasyon hızlandırılmıştır; kule ile dronun birlikte göründüğü karelerde mesafe gösterim için kısaltılmıştır. Gemi ve güverte görselleri konsept görseldir.</p>
+  <p class="note"><strong>Yedi bölüm:</strong> tehdit, hava savunma katmanları, araç üstü, kulenin tanıtımı, deniz konfigürasyonu, rafineri, kapanış. Açılışta gelen dron önce kulenin merceğinde yansır; sonra kameranın üstünden geçer ve havada vurulduğu an donar. Deniz bölümü deniz broşürüne göre kuruldu: karakol botunda iki kuleli yerleşim, sekiz sabit kameralı 360° halka, güverte kaidesindeki kule. Simülasyon hızlandırılmıştır; kule ile dronun birlikte göründüğü karelerde mesafe gösterim için kısaltılmıştır. Gemi ve güverte görselleri konsept görseldir.</p>
   <audio id="snd" preload="none"></audio>
 </div>
 
@@ -72,7 +72,7 @@ const BOLUM=[{ad:'Tehdit',t:0},{ad:'Katmanlar',t:9.5},{ad:'Araç üstü',t:18},{
 const C={fg:'#eef0f2',muted:'#9aa4b0',brass:'#d4a853',tehdit:'#e8674c',temiz:'#63c794',tespit:'#8fc4ee',zemin:'#070a0e'};
 const FD='"Saira Condensed","Arial Narrow",sans-serif',FB='"Saira",system-ui,sans-serif',FM='"JetBrains Mono",ui-monospace,monospace';
 const SRC={turac:'assets/logo-turac.png',kule:'assets/kule.jpg',logo:'assets/logo.png'},BANT_SRC={aracGenis:'assets/arac-genis.jpg',gemi:'assets/gemi.jpg',tesis:'assets/tesis.jpg'};      /* BANT_SRC: yalnızca reklam bandının kullandığı görüntüler */
-const AKSAM_SRC={arac:'assets/aksam/arac.jpg',aracGenis:'assets/aksam/arac-genis.jpg',aracUzak:'assets/aksam/arac-uzak.jpg',gemi:'assets/aksam/gemi.jpg',guverte:'assets/aksam/guverte.jpg',maske:'assets/aksam/deniz-maske.png'};
+const AKSAM_SRC={arac:'assets/aksam/arac.jpg',aracGenis:'assets/aksam/arac-genis.jpg',gemi:'assets/aksam/gemi.jpg',guverte:'assets/aksam/guverte.jpg',maske:'assets/aksam/deniz-maske.png'};
 const IMG={},KARE={},DRON={ust:[],karsi:[],aksam:[]},SEQ=[],AKSAM={kare:[]},KLIP={};let SAHNE={};
 /* sinematik sürüm: araç ve gemi görüntüleri akşam ışığında, vuruş çekimleri gerçek 3B karelerle. Reklam bandı (bant.html) eski görüntüleri kullanır; genis() ve plaka() çağrılırken SINEMA kapatılır */
 let SINEMA=true;const gor=ad=>SINEMA&&AKSAM[ad]||IMG[ad];
@@ -288,47 +288,16 @@ function genisArazi(K,f,tau,st){const S=SAHNE.arac_genis,G=resim(gor('aracGenis'
   return G;}
 
 /* ---------- bölümler ---------- */
-/* açılış: gözcünün gördüğü dron → dronun kendi kamerası (hedefe dalış) → siyah ekran ve süre.
-   Saatte 180 km hızla gelen FPV dron 300 metreyi 6 saniyede aşar; ekrandaki süre ve mesafe bundan hesaplanır */
-const DALIS=[2.0,5.75];
-function parazit(a,f){c.save();c.globalAlpha=a;c.translate(-((f*97)%256),-((f*61)%256));c.scale(2,2);c.fillStyle=c.createPattern(NOISE,'repeat');c.fillRect(0,0,W,H);c.restore();}
-function fpv(u,R){const SA=SAHNE.arac,SG=SAHNE.arac_genis,KAT=SAHNE.arac_uzak.kat,na=SA.namlu,ng=SG.namlu,f=Math.floor(u*FPS+0.001);
-  const OR=Math.hypot((na[0][0]-na[1][0])*16,(na[0][1]-na[1][1])*9)/Math.hypot((ng[0][0]-ng[1][0])*16,(ng[0][1]-ng[1][1])*9);   /* yakın planın geniş plana ölçek oranı */
-  const z=1.1*220/R,zg=z/KAT,zy=zg/OR,hiz=P(z,1,20);                          /* 100 m'lik kareye, geniş plana ve yakın plana göre yakınlık */
-  const q=yum(P(zy,1,2.2)),hy=[lerp(0.5,0.47,q),lerp(0.5,0.44,q)],gg=yum(P(zg,1,OR));      /* nişan noktası aracın ortasından kabine kayar */
-  const mg=[lerp(0.5,SG.kule[0]+(hy[0]-SA.kule[0])/OR,gg),lerp(0.5,SG.kule[1]+(hy[1]-SA.kule[1])/OR,gg)],mu=[0.5+(mg[0]-0.5)/KAT,0.5+(mg[1]-0.5)/KAT];
-  const s=3+7*hiz,sx=(Math.sin(u*23.1)+Math.sin(u*9.7)*1.4)*s+Math.sin(u*1.3)*26,sy=(Math.cos(u*19.3)+Math.sin(u*7.9)*1.4)*s*0.7+Math.cos(u*1.7)*12,yat=Math.sin(u*2.3)*0.045+Math.sin(u*5.9)*0.012;
-  c.save();c.translate(W/2+sx,H/2+sy);c.rotate(yat);c.scale(1.2,1.2);c.translate(-W/2,-H/2);c.filter='saturate(0.86) contrast(1.12) brightness(0.98)';
-  const ciz=(k,a)=>{let G,hedef;if(zg<1.15){c.globalAlpha=a;G=resim(gor('aracUzak'),[mu[0],mu[1],z*k],0,0,W,H);hedef=[0.5+(SG.kule[0]+(0.5-SA.kule[0])/OR-0.5)/KAT,0.5+(SG.kule[1]+(0.5-SA.kule[1])/OR-0.5)/KAT];}
-    if(zg>=1&&zy<1.15){c.globalAlpha=a*yum(P(zg,1,1.15));G=resim(gor('aracGenis'),[mg[0],mg[1],zg*k],0,0,W,H);hedef=[SG.kule[0]+(0.5-SA.kule[0])/OR,SG.kule[1]+(0.5-SA.kule[1])/OR];}
-    if(zy>=1){c.globalAlpha=a*yum(P(zy,1,1.15));G=resim(gor('arac'),[hy[0],hy[1],zy*k],0,0,W,H);hedef=[0.5,0.5];}return G.m(hedef[0],hedef[1]);};
-  const hp=ciz(1,1);ciz(1+0.045*hiz+0.012,0.38);c.globalAlpha=1;c.filter='none';                 /* ikinci, biraz daha yakın kopya: ileri doğru hareket bulanıklığı */
-  const r=3.3*W*z/100,ha=1-P(r,190,300);if(ha>0){hedefKutusu(hp,r,'rgba(236,244,236,0.95)',ha);
-    metin('HEDEF',hp.x+r+14,hp.y-r+24,{size:28,w:500,fam:FM,ls:2,color:'rgba(236,244,236,0.95)',alpha:ha});}
-  c.restore();
-  /* video görünümü: tarama çizgileri, parazit, görüntü kopmaları */
-  c.save();c.fillStyle='rgba(0,0,0,0.11)';for(let y=0;y<H;y+=4)c.fillRect(0,y,W,1.4);c.restore();
-  c.save();c.globalCompositeOperation='overlay';parazit(0.16+0.1*hiz,f);c.restore();
-  const rs=rasgele(f*13+5),olas=0.06+0.3*P(u,4.4,DALIS[1]);for(let i=0;i<3;i++){if(rs()>olas)continue;const y=rs()*H,h=8+rs()*46,dx=(rs()-0.5)*160;c.drawImage(c.canvas,0,y,W,h,dx,y,W,h);c.fillStyle=`rgba(255,255,255,${0.05+rs()*0.1})`;c.fillRect(0,y,W,1.5);}
-  /* dron kamerasının ekran yazıları */
-  const o='rgba(236,244,236,0.94)';c.save();c.strokeStyle=o;c.lineWidth=2;c.shadowColor='rgba(0,0,0,0.7)';c.shadowBlur=4;cizgi(W/2-36,H/2,W/2-11,H/2);cizgi(W/2+11,H/2,W/2+36,H/2);cizgi(W/2,H/2-36,W/2,H/2-11);cizgi(W/2,H/2+11,W/2,H/2+36);c.restore();
-  metin('FPV',104,118,{size:36,w:500,fam:FM,ls:5,color:o});if(Math.floor(u*2.5)%2===0){c.fillStyle=C.tehdit;c.beginPath();c.arc(78,106,8,0,6.2832);c.fill();}
-  metin('HIZ',70,H/2-14,{size:22,w:500,fam:FM,ls:2,color:'rgba(236,244,236,0.7)'});metin('180 km/sa',70,H/2+28,{size:40,w:500,fam:FM,color:o});
-  if(YAZI)metin('Dronun kamerası · Drone camera',W/2,112,{size:24,w:400,fam:FB,color:o,align:'center',alpha:yum(P(u,DALIS[0]+0.15,DALIS[0]+0.6))});}
-function tehdit(u,d){const kalan=Math.max(0,6-u),R=Math.max(kalan*50,1),f=Math.floor(u*FPS+0.001);
-  if(u<DALIS[0]){/* alçaktan gelen dron: kamera arkasından yetişir (3B çekim) */
-    klip('kovalama',kareNo(u),[0.5,0.5,1.02]);isilti(0.12);altKarartma(0.6,0.5);if(YAZI)koseGolge(1);yazi(u,0.3,DALIS[0]+0.5,'FPV dron: saatte 180 km.','An FPV drone flies at 180 km/h.');}
-  else if(u<DALIS[1]){fpv(u,R);altKarartma(0.62,0.6);yazi(u,DALIS[0]+0.35,DALIS[1]+0.4,'Hedefine 6 saniyede ulaşır.','It reaches its target in six seconds.',{renk:C.tehdit});}
-  else{/* görüntü kesilir: siyah ekran ve süre */c.fillStyle='#05070a';c.fillRect(0,0,W,H);const v=u-DALIS[1];
-    if(YAZI){const a=yum(P(v,0.07,0.2))*(1-yum(P(u,d-0.55,d-0.1))),k=1+0.2*(1-eo(P(v,0.07,0.45))),g=eo(P(v,0.16,0.6));
-      c.save();c.translate(W/2,H*0.47);c.scale(k,k);metin('6 SANİYE',0,0,{size:236,w:700,ls:10,align:'center',alpha:a});c.restore();
-      c.save();c.globalAlpha=a;c.fillStyle=C.tehdit;c.fillRect(W/2-230*g,H*0.47+42,460*g,5);c.restore();
-      metin('Bir FPV dronu durdurmak için süre bu kadar.',W/2,H*0.47+118,{size:46,w:500,ls:1,align:'center',alpha:a*yum(P(v,0.3,0.6))});
-      metin('That is all the time there is to stop an FPV drone.',W/2,H*0.47+166,{size:27,w:400,fam:FB,color:'#c3cad3',align:'center',alpha:a*yum(P(v,0.4,0.7))});}}
-  /* çekim değişimlerinde iki karelik parazit */
-  for(const k of DALIS){const g=u-k;if(g>=0&&g<2/FPS-0.001)parazit(k===DALIS[0]?0.75:0.9,f);}
-  if(YAZI&&u<DALIS[1]){const a=yum(P(u,0.2,0.6));metin('KALAN SÜRE',W-68,112,{size:21,w:500,fam:FM,ls:3,color:'rgba(255,255,255,0.82)',alpha:a,align:'right'});metin(kalan.toFixed(1).replace('.',',')+' sn',W-68,182,{size:74,w:600,fam:FM,color:kalan<2?'#ff7a5c':C.fg,alpha:a,align:'right'});
-    metin(Math.round(R)+' m',W-68,222,{size:28,w:500,fam:FM,color:'rgba(255,255,255,0.82)',alpha:a,align:'right'});}}
+/* açılış, hızlı kurgu (dördü de 3B çekim): gelen dron kulenin merceğinde yansır → güneşin içinden gelip kameranın üstünden geçer → kule hedefe döner ve ateş eder → vuruş havada donar, kamera çevresinden dolanır → siyah */
+const GIRIS=[42,75,102,156];                                                  /* çekimlerin bittiği kareler */
+function kisa(u,k0,tr,en,o){const t0=k0/FPS+0.08;yazi(t0+(u-t0)*2,t0,99,tr,en,Object.assign({size:84,y:H-165},o));}   /* çabuk beliren, kesmeye kadar kalan yazı */
+function tehdit(u,d){const f=kareNo(u),[A,B,C_,D]=GIRIS;
+  if(f<A){klip('giris-mercek',f);altKarartma(0.62,0.55);kisa(u,8,'Önce görür.','It sees first.');}
+  else if(f<B){klip('giris-gunes',f-A);isilti(0.10);altKarartma(0.62,0.6);kisa(u,A,'FPV dron: saatte 180 km.','An FPV drone flies at 180 km/h.',{renk:C.tehdit});}
+  else if(f<C_){const i=f-B,tau=(i-25)/FPS,Z={atis:[0]},sr=sarsinti(tau,Z,0.006),G=klip('giris-kule',i,[0.5+sr[0],0.5+sr[1],1.02]);klipAtesi(G,KLIP['giris-kule'],i,tau,Z,0.9);isilti(0.10);altKarartma(0.62,0.6);kisa(u,B+8,'Sonra vurur.','Then it strikes.');}
+  else if(f<D){const i=f-C_;klip('giris-donmus',i);isilti(0.10);if(i<5){c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,228,190,${0.34*Math.exp(-i*0.9)})`;c.fillRect(0,0,W,H);c.restore();}
+    kisa(u,C_+13,'Bu dron hedefine ulaşamadı.','This drone never reached its target.',{renk:C.temiz,y:236});/* altta kopan pervane var; yazı sol üstteki boş gökte */}
+  else{c.fillStyle='#05070a';c.fillRect(0,0,W,H);}}
 /* başlık: Dron Kalkanı ve Turaç logoları */
 function baslik(u,d){const T=TK(W/2,H*0.69,1);zemin(T,0.6,false,u);const a=yum(P(u,0.1,0.7))*(1-yum(P(u,d-0.6,d-0.1))),k=lerp(1.07,1,eo(P(u,0.1,1.3))),lw=500*k,lh=lw*IMG.logo.height/IMG.logo.width,ly=H*0.27;
   c.save();c.globalAlpha=a;c.drawImage(IMG.logo,W/2-lw/2,ly-lh/2,lw,lh);c.restore();

@@ -31,7 +31,7 @@ Basın metninden alınan ve filmde kullanılan noktalar:
 
 | Haberde geçen | Filmdeki yeri |
 |---|---|
-| FPV dronlar saatte yaklaşık 180 km hızla gelir; müdahale için yaklaşık 6 saniye vardır. | Açılış: yaklaşan dron, dronun kamerasından araca dalış, 6 saniyelik geri sayım ve "6 SANİYE" yazısı. |
+| FPV dronlar saatte yaklaşık 180 km hızla gelir; müdahale için yaklaşık 6 saniye vardır. | Açılış: "FPV dron: saatte 180 km." (6 saniyelik geri sayım 31 Aralık'ta yeni açılışla kaldırıldı.) |
 | Fiber optik dronlar karıştırıcıdan etkilenmez; çözüm fiziksel imhadır. | Katmanlar bölümü: "Karıştırıcı her dronu durduramaz." · "Son katman: fiziksel imha." |
 | Sistem tam otonomdur; hedefi 600–800 metreden tespit edip izler. | Her platformda sensör görüntüsü: tespit, kilitlenme, takip. |
 | 150 metrede iki tüfek aynı anda ateşler; saçmalar bir "metal bulutu" oluşturur. | Her platformda iki namludan aynı anda tek atış; "Metal bulutu: fiziksel imha." |
@@ -46,7 +46,7 @@ Haberdeki şu bilgiler filme alınmadı: seri üretim takvimi, fuar ve tatbikat 
 
 | Zaman | Bölüm | Görüntü | Yazı |
 |---|---|---|---|
-| 0–7 sn | Tehdit | Üç çekim. Önce gün batımında yere yakın uçan dron; kamera arkasından yetişir (3B, 2 sn). Sonra dronun kendi kamerası: arazideki araca doğru hızlanan dalış, hedef çerçevesi, görüntü parazitleri (3,75 sn). Görüntü kesilir; siyah ekranda süre. Sağ üstte geri sayım ve mesafe. | FPV dron: saatte 180 km. · Hedefine 6 saniyede ulaşır. · 6 SANİYE · Bir FPV dronu durdurmak için süre bu kadar. |
+| 0–7 sn | Açılış | Hızlı kurgu, dört 3B çekim (31 Aralık). Gelen dron kulenin merceğinde yansır ve büyür (1,75 sn); güneşin içinden gelir, önde zaman bir an yavaşlar, dron kameranın üstünden geçer (1,4 sn); kule hedefe döner ve bir kez ateş eder (1,1 sn); vuruşla birlikte zaman donar, kamera asılı kalan parçaların çevresinden dolanıp altına iner (2,25 sn). Yarım saniye siyah. | Önce görür. · FPV dron: saatte 180 km. · Sonra vurur. · Bu dron hedefine ulaşamadı. |
 | 7–9,5 sn | Başlık | Dron Kalkanı logosu, altında Turaç logosu. | OTONOM ALÇAK İRTİFA DRONSAVAR SİSTEMİ (broşürdeki tanım) |
 | 9,5–18 sn | Katmanlar | Beş kubbe dıştan içe belirir. Solda tehditler, sağda çözümler. Her tehdit kendi simgesiyle gelir (uçak, helikopter, İHA, dron) ve kendi katmanında durdurulur. Sonunda kamera en içteki kubbeye girer ve görüntü araca açılır. | Hava savunması katmanlıdır. · Karıştırıcı her dronu durduramaz. · Son katman: fiziksel imha. |
 | 18–34,5 sn | Araç üstü | Kamera araçtan sola açılır; yerde 800 m ve 150 m işaretleri, soldan gelen dron. Dron 800 m işaretini geçince işaret yanar, hedef çerçevesi ve mesafe belirir. Sensör görüntüsünde sınıflandırılır ve kilitlenir; yakın planda kule hedefe döner; geniş planda namludan drona takip çizgisiyle 150 m işaretine gelir; yakın planda iki namlu aynı anda bir kez ateşler. Vuruş anı ağır çekimde: kollar kopar, parçalar ve kıvılcımlar saçılır (sensör, kule ve ağır çekim gerçek 3B çekimlerdir). Geniş planda dron duman bırakarak 150 m işaretinin içine düşer, işaret yeşile döner. | PLATFORM 1 / 3 · ARAÇ ÜSTÜ · 600–800 metrede tespit ve takip. · 150 metrede iki namludan tek atış. · AĞIR ÇEKİM · Metal bulutu: fiziksel imha. · Pikap kasasında, tripod üstünde. |
@@ -63,10 +63,14 @@ Her platformda akış aynıdır: **arama → tespit ve kilitlenme → takip → 
 
 - **Araç arazide.** Araç, kullanıcının stüdyo render'ından zemininden ayrılıp Blender'da üretilen çakıllı arazi görüntüsüne yerleştirildi; stüdyodaki gölgesi araziye taşındı. Kasadaki kule gerçek CAD modelidir. İki kadraj vardır: yakın plan ve 25 metrelik geniş plan.
 - **Sensör görüntüsü.** Kulenin elektro-optik kamerasından bakış: ufuk, yaklaşan dron, hedef kutusu ve mesafe. Uzun odaklı mercekle 3B çekimdir (`sinema.py sensor`): arazide arkada bulanık sırtlar, rafineride odak dışı kuleler ve gün batımı. Göğün rengi ve rafineri kuleleri renk düzeninde eklenir (`sinema_isik.py`).
-- **Açılıştaki dalış.** Dronun kamerasından görünen çekim, aracın üç ölçekteki görüntüsüne art arda yaklaşılarak kurulur: 100 metrelik arazi karesi, 25 metrelik geniş plan, yakın plan. Yaklaşma hızı mesafeyle ters orantılıdır (hedef son anda hızla büyür). Üstüne tarama çizgileri, parazit ve görüntü kopmaları biner.
+- **Açılış.** Dört çekim de 3B'dir (`sinema.py giris --plan mercek|gunes|kule` ve `sinema.py vurus --donmus 1`). Mercekteki görüntü gerçek yansımadır: dron, bulutlar, arazi ve namlular kulenin dış bükey ön camında ışın izlemeyle görünür. Donmuş vuruşta sahne zamanı hızla yavaşlayıp durur, yalnızca kamera hareket eder.
 - **Vuruş.** Tek atış: yakın planda iki namludan aynı anda alev, geri tepme sarsıntısı ve duman; geniş planda saçma demeti drona ulaşır, dron takla atarak yere düşer ve toz kaldırır. Gemi ve rafineride de vuruş kulenin göründüğü karededir (29 Aralık'tan önce yalnız sensör görüntüsündeydi).
 - **Logolar.** Dron Kalkanı ve Turaç logoları başlıkta ve kapanışta yer alır. Dron Kalkanı logosu kullanıcının 8 Aralık'ta gönderdiği Türkçe yazılı logodur (`docs/kaynak-gorseller/dron-kalkani-logo.webp`); koyu zemin için beyaza çevrilmiştir. Önceki sürümlerde afişten ayıklanmış İngilizce "DRONE SHIELD" logosu vardı. Turaç logosu afişten ayıklanmış küçük dosyadır; iki kat büyütülmüş ve kırpık alt yayı tamamlanmıştır. İkisini `render/rotus/logo_hazirla.py` üretir.
 - **Rafineri.** Blender sahnesi; kulenin dönüşü, takibi, geri tepmesi, dronun gelişi ve parçalanması kare kare render edilir.
+
+### 31 Aralık: yeni açılış
+
+Kullanıcı "girişi farklı yapsak" dedi; üç fikir deneme kareleriyle sunuldu (donmuş vuruş, kulenin gözü, güneşin içinden) ve üçünün birlikte kullanılması seçildi. Eski açılış (arkadan izlenen dron, dronun kamerasından araca dalış, 6 saniyelik geri sayım, "6 SANİYE" yazısı) kaldırıldı; kaynağı git kaydında durur (`e3b7ea7` ve öncesi). Aynı gün aracın çevresindeki çalılar da kaldırıldı: 31–32. saniyede kamera açılırken sağdan giren çalı ve gölgesi ikinci bir dron sanılıyordu.
 
 ### 30 Aralık: görüntü yenilemesi
 
@@ -145,7 +149,7 @@ Kullanıcının istediği on iki teknik 3B çekimlerin tamamına uygulandı; kur
 5. **Birleştirme.** `render/rotus/sim_kareler.py gemi tesis` ve `render/rotus/sim_arazi.py`: katmanları bindirir, sayfanın klasörüne yazar, `sahne.json` dosyasını günceller. `sim_arazi.py` ayrıca açılıştaki dalış için 100 metrelik arazi karesini üretir (`arac-uzak.jpg`): araçsız arazi görüntüsünün parçaları örülür, ortasına araçlı geniş plan oturtulur, tekerlek izi kenara kadar uzatılır.
 6. **Kurgu.** `simulasyon/index.html`: zaman çizelgesi, çekimler, dronun hareketi, göstergeler, yazılar. Aynı sayfa hem oynatıcıdır hem videonun kaynağıdır.
 7. **Sinematik çekimler ve ışık.** `render/3d/sinema.py` 3B çekimleri ve ışık görüntülerini render eder; `render/rotus/sinema_isik.py` araç ve gemi görüntülerini akşam ışığına çevirir, 3B kareleri renk düzeniyle WebP'ye yazar, namlu ve dron konumlarını `klip.json` dosyasında toplar.
-8. **Ses.** `render/ses/simulasyon_ses.py`: yaklaşan dron, dalışta rüzgâr ve geri sayım, görüntü kesilince vuruş ve sessizlik, başlık akoru, tespit ve kilit sinyalleri, kule dönüşü, atışlar, ortam sesleri. Tamamı sentezdir.
+8. **Ses.** `render/ses/simulasyon_ses.py`: açılışta yaklaşan ve üstten geçen dron, kulenin dönüşü, tek atış, zaman donarken alçalan ses, başlık akoru, tespit ve kilit sinyalleri, kule dönüşü, atışlar, ortam sesleri. Tamamı sentezdir.
 
 ```
 B=/root/bpyenv/bin/python
@@ -199,12 +203,12 @@ Araç katmanları, ürün filminin araç çekimi için hazırlanan dosyaları ku
 - **Gemideki bayrak broşür görselinde vardır ve olduğu gibi bırakıldı.**
 - **360° halka görünümünde gemi ölçeğinden büyük çizilmiştir** (ekranda not vardır); dronun hangi kamera diliminden geldiği (K3) ve hangi kulenin ateş ettiği temsilîdir.
 - **Atış sektörü yelpazelerinin yarıçapı (9 m) gösterim içindir**; menzili değil, yalnızca engelsiz açıyı anlatır.
-- **Açılıştaki dalış gerçek bir uçuş kaydı ya da 3B kamera hareketi değildir.** Aracın paralel izdüşümlü görüntülerine yaklaşılarak kurulmuştur; bu yüzden ufuk görünmez ve bakış açısı dalış boyunca değişmez. 100 metrelik arazi karesi ayrı render edilmiştir, ortasında 25 metrelik geniş plan durur.
-- **Açılışta dronun araca çarptığı gösterilmez.** Görüntü çarpmadan önce kesilir; "hedefine 6 saniyede ulaşır" cümlesi 180 km/sa hız ve 300 metre mesafeden hesaplanır.
+- **Açılışta dronun araca çarptığı gösterilmez.** Çarpma yalnızca metal bulutunun drona çarpmasıdır.
+- **Açılışta kulenin merceğinde görünen yansıma kameranın gördüğüdür**, sistemin sensör görüntüsü değildir.
 - **Kapanışta üç firma vardır; İTÜ ARC ve Lasersan yoktur.** İlk istek "4 firma bilgisi" idi; 30 Aralık'ta "tü lasersan filmlerde olmayacak" isteğiyle Lasersan da çıkarıldı. Firma rolleri tanıtım filminin ortak yapım sahnesindeki metinden alındı (`docs/SENARYO.md`).
 - **Turaç logosu düşük çözünürlüklüdür ve rötuşludur.** Eldeki dosya afişten alınmış 192×176 piksellik bir kesittir; logodaki küçük yazılar (unvan ve "1987'den beri") net okunmaz. Kesitin alt kenarı dairenin altını kesiyordu; eksik yay üst yayın ayna görüntüsüyle tamamlandı. Asıl logo dosyası verilirse değiştirilir.
 - **Kule tanıtımındaki dördüncü işaret tahmindir.** "Kule üstünde yapay zekâ" yazısı kulenin ortasındaki kutuyu gösterir; bu kutunun gerçekte ne olduğu doğrulanmadı. Kule modelinin gövdesindeki kabartma "lasersan" yazısı silindi (`render/3d/kule_parcala.py`, `yazi_sil`); şarjördeki MAX yazısı modelin kendi parçasıdır.
-- **6 saniye ve 180 km/sa basın haberindeki değerlerdir.** Açılıştaki süre ve mesafe sayacı bu ikisinden hesaplanır (300 metreden başlar).
+- **180 km/sa basın haberindeki değerdir.** Açılıştaki dronun ekrandaki hızı bundan hesaplanmaz; önce hızla gelir, kameranın önünde yavaşlatılır.
 - **Araç tek açıdan görünür.** Aracın 3B modeli yok; görüntü kullanıcının stüdyo render'ına dayanır. Bu yüzden araç sahnesinde kamera aracın çevresinde dönmez.
 - **Katman kubbeleri ölçekli değildir.** Ekranda not vardır.
 - **Göstergelerdeki sayılar** simülasyonun kendi hesabıdır; ölçüm değildir. Ürün değeri olarak yalnızca 600–800 m tespit ve 150 m angajman kullanıldı.

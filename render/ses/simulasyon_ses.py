@@ -12,7 +12,7 @@ SR = 48000; DUR = 74.0; N = int(SR * DUR)
 L = np.zeros(N); R = np.zeros(N); WL = np.zeros(N); WR = np.zeros(N)
 rng = np.random.default_rng(23); t_all = np.arange(N) / SR
 
-DALIS = (2.0, 5.75)                                         # açılış: dronu arkadan izleyen çekimden dron kamerasına geçiş ve görüntünün kesildiği an
+GIRIS = tuple(k / 24 for k in (42, 75, 102, 156))           # açılıştaki dört çekimin sonu: mercek, güneşin içinden, kule, donmuş vuruş (simulasyon/index.html içindeki GIRIS)
 BASLIK = 7.0                                                # logolu başlık
 B = dict(katman=9.5, arac=18.0, kule=34.5, gemi=44.0, tesis=57.0, kapanis=66.5)        # bölümlerin başlangıcı (simulasyon/index.html içindeki KURGU)
 KESME = list(B.values())                                    # bölüm geçişleri
@@ -56,7 +56,7 @@ def ramp(n, a, r):
 def saw(f, t, ph=0.0): return 2 * ((f * t + ph) % 1.0) - 1
 
 # ---- atmosfer: alçak, gergin pad; kapanışta majöre çözülür
-BOLUM = [(0.0, 4.6, 32.7, 'm'), (8.2, 9.5, 36.71, 'M'), (9.5, B['arac'], 36.71, 'm'), (B['arac'], B['kule'], 32.7, 'm'), (B['kule'], B['gemi'], 43.65, 'M'), (B['gemi'], B['tesis'], 41.2, 'm'), (B['tesis'], B['kapanis'], 32.7, 'm'), (B['kapanis'], DUR, 36.71, 'M')]
+BOLUM = [(0.0, 3.6, 32.7, 'm'), (8.2, 9.5, 36.71, 'M'), (9.5, B['arac'], 36.71, 'm'), (B['arac'], B['kule'], 32.7, 'm'), (B['kule'], B['gemi'], 43.65, 'M'), (B['gemi'], B['tesis'], 41.2, 'm'), (B['tesis'], B['kapanis'], 32.7, 'm'), (B['kapanis'], DUR, 36.71, 'M')]
 pad = np.zeros(N); alt = np.zeros(N)
 for a, b, f, kip in BOLUM:
     i0 = max(0, int((a - 1.2) * SR)); i1 = min(N, int((b + 1.2) * SR)); t = t_all[i0:i1]; env = ramp(i1 - i0, 2.2, 2.2)
@@ -66,7 +66,7 @@ for a, b, f, kip in BOLUM:
     pad[i0:i1] += s * env
     j0 = max(0, int((a - 0.6) * SR)); j1 = min(N, int((b + 0.6) * SR)); alt[j0:j1] += np.sin(2 * math.pi * f * t_all[j0:j1]) * ramp(j1 - j0, 1.2, 1.2)
 pad = filt(pad, lo=30, hi=360, order=2) * (0.8 + 0.2 * np.sin(2 * math.pi * 0.07 * t_all))
-kazanc = np.interp(t_all, [0, 0.8, 5.7, 5.76, 6.95, 7.5, 9.5, B['kapanis'], B['kapanis'] + 1.5, DUR - 1.5, DUR], [0.0, 0.8, 0.95, 0.0, 0.0, 0.8, 0.85, 0.85, 1.0, 0.8, 0.0])      # görüntü kesilince atmosfer de susar
+kazanc = np.interp(t_all, [0, 0.8, 4.2, 4.3, 6.95, 7.5, 9.5, B['kapanis'], B['kapanis'] + 1.5, DUR - 1.5, DUR], [0.0, 0.8, 0.95, 0.0, 0.0, 0.8, 0.85, 0.85, 1.0, 0.8, 0.0])      # zaman donunca atmosfer de susar
 L += (pad * 0.05 + alt * 0.05) * kazanc; R += (np.roll(pad, 337) * 0.05 + alt * 0.05) * kazanc
 nabiz = np.zeros(N)                                           # katman ve simülasyon bölümlerinde yavaş nabız
 for ts in np.arange(10.0, B['kapanis'] - 0.5, 1.5):
@@ -98,16 +98,24 @@ def pervane(dur):
     t = tt(dur); f = 190 * (1 + 0.004 * np.sin(2 * math.pi * 4.7 * t)) * (1 + 0.1 * t / dur); ph = 2 * math.pi * np.cumsum(f) / SR
     s = sum(np.sin(h * ph + h) / h ** 1.2 for h in range(1, 6)) * (1 + 0.4 * np.sin(2 * math.pi * 88 * t)); return filt(s, hi=1800) * (t / dur) ** 1.6 * ramp(len(t), 0.4, 0.04)
 
-# ---- açılış: yaklaşan FPV dron, dronun kamerasına geçiş, geri sayım, görüntünün kesilmesi; ardından logolu başlık
-add(derin(), 0.05, gain=0.4, wet=0.3)
-sure = DALIS[1] - 0.15; t = tt(sure); f = 170 * (1 + 1.3 * (t / sure) ** 3) * (1 + 0.004 * np.sin(2 * math.pi * 4.7 * t)); ph = 2 * math.pi * np.cumsum(f) / SR
-yakin = 1.7 + 0.5 / (1 + np.exp(-(t + 0.15 - DALIS[0]) / 0.02))                                     # kamera dronun hemen arkasında başlar; dron kamerasına geçince motor sesi daha da yakından duyulur
-vin = sum(np.sin(h * ph + h) / h ** 1.1 for h in range(1, 7)) * (1 + 0.4 * np.sin(2 * math.pi * 88 * t)); add(filt(vin, hi=2800) * (0.16 + (t / sure) ** 2.2) * yakin * ramp(len(t), 0.4, 0.012), 0.15, gain=0.07, wet=0.25)
-t = tt(DALIS[1] - DALIS[0]); add(filt(noise(len(t) / SR), lo=320, hi=3400) * (t / t[-1]) ** 2.2 * ramp(len(t), 0.1, 0.01), DALIS[0], gain=0.13, wet=0.2)     # dalışta artan rüzgâr
-add(filt(noise(DALIS[0]), lo=140, hi=1500) * ramp(int(DALIS[0] * SR), 0.35, 0.05), 0.0, gain=0.035, wet=0.2)                       # alçak uçuşta zeminden yansıyan rüzgâr
-add(filt(noise(0.12), lo=900, hi=7000) * ramp(int(0.12 * SR), 0.004, 0.05), DALIS[0] - 0.02, gain=0.16)                                       # kameraya geçişte parazit
-for k in [1.0, 2.0, 3.0, 4.0, 5.0, 5.25, 5.5, 5.62]: add(blip(880.0 if k < 5 else 1318.5, 0.14, 0.03), k, gain=0.03 if k < 5 else 0.036, pan=0.5, wet=0.3)
-add(filt(noise(0.1), lo=700, hi=8000) * ramp(int(0.1 * SR), 0.002, 0.06), DALIS[1], gain=0.2); add(carpma(), DALIS[1], gain=0.24, wet=0.5); add(derin(), DALIS[1] + 0.03, gain=0.4, wet=0.45)   # görüntü kesilir
+# ---- açılış: mercekte beliren dron, üstten geçen dron, kulenin dönüşü ve tek atış, donan zaman; ardından logolu başlık
+def motor(sure, f, siddet, ust=2800):
+    """Dört pervanenin sesi: f ve siddet zamana göre dizidir."""
+    t = tt(sure); ph = 2 * math.pi * np.cumsum(f * (1 + 0.004 * np.sin(2 * math.pi * 4.7 * t))) / SR
+    return filt(sum(np.sin(h * ph + h) / h ** 1.1 for h in range(1, 7)) * (1 + 0.4 * np.sin(2 * math.pi * 88 * t)), hi=ust) * siddet
+add(derin(), 0.05, gain=0.36, wet=0.3)
+t = tt(GIRIS[0]); add(motor(GIRIS[0], 170 + 30 * (t / t[-1]) ** 2, (0.10 + 0.9 * (t / t[-1]) ** 2.4) * ramp(len(t), 0.5, 0.012), 900), 0.0, gain=0.11, pan=0.1, wet=0.35)       # camın ardından gelen boğuk ses
+add(servo(0.7, 260), 0.3, gain=0.02, pan=-0.2, wet=0.3); add(blip(987.77, 0.4, 0.1), 0.42, gain=0.035, pan=0.2, wet=0.5); add(blip(1318.5, 0.18, 0.04), 1.17, gain=0.035, wet=0.4); add(blip(1760.0, 0.3, 0.06), 1.29, gain=0.035, wet=0.4)
+GEC = GIRIS[0] + 1.22; sure = GIRIS[1] - GIRIS[0] + 0.5; t = tt(sure); q = t + GIRIS[0] - GEC                                               # dron kameranın üstünden geçerken sesi kalınlaşır (Doppler)
+yak = np.where(q < 0, np.exp(np.minimum(q, 0) * 2.6), np.exp(-np.maximum(q, 0) * 9)); add(motor(sure, 215 - 95 / (1 + np.exp(-q / 0.035)), (0.10 + yak) * ramp(len(t), 0.02, 0.2), 4200), GIRIS[0], gain=0.34, wet=0.25)
+add(filt(noise(sure), lo=260, hi=3600) * yak ** 1.6 * ramp(len(t), 0.02, 0.2), GIRIS[0], gain=0.36, wet=0.25)
+t = tt(0.62); add(servo(0.62, 330) * (1.2 - 0.5 * t / 0.62), GIRIS[1], gain=0.085, pan=-0.15, wet=0.3); add(carpma(), GIRIS[1] + 0.50, gain=0.06, wet=0.3); add(blip(1318.5, 0.16, 0.04), GIRIS[1] + 0.62, gain=0.04, wet=0.4); add(blip(1760.0, 0.25, 0.06), GIRIS[1] + 0.74, gain=0.04, wet=0.4)      # kule döner, yerine oturur, kilitlenir
+ATIS = GIRIS[1] + 25 / 24; add(atis('arazi'), ATIS, gain=0.5, pan=0.2, wet=0.35); add(atis('arazi'), ATIS + 0.012, gain=0.42, pan=-0.2, wet=0.35)
+D0 = GIRIS[2]; add(carpma(), D0, gain=0.26, wet=0.6); add(derin(), D0 + 0.02, gain=0.46, wet=0.5); rd = np.random.default_rng(11)
+for k in range(12): add(blip(2400 + rd.random() * 2800, 0.14, 0.022), D0 + 0.01 + k * 0.03 + rd.random() * 0.02, gain=0.034, pan=-0.5 + rd.random(), wet=0.7)       # saçmaların gövdeye çarpması
+t = tt(0.7); f = 620 * (60 / 620) ** (t / 0.7); add((np.sin(2 * math.pi * np.cumsum(f) / SR) * 0.7 + filt(noise(0.7), lo=200, hi=1800) * 0.5) * ramp(len(t), 0.02, 0.2), D0 + 0.03, gain=0.11, wet=0.6)     # zaman yavaşlar
+t = tt(GIRIS[3] - D0 - 0.25); asili = sum(np.sin(2 * math.pi * fr * t + k) * (0.6 + 0.4 * np.sin(2 * math.pi * (0.5 + 0.17 * k) * t + k)) / (1 + 0.5 * k) for k, fr in enumerate((587.33, 880.0, 1174.66, 1760.0))); add(asili * ramp(len(t), 0.5, 0.25), D0 + 0.25, gain=0.016, wet=0.9)      # donmuş anın üstünde asılı kalan ince tını
+t = tt(1.0); add(filt(noise(1.0), lo=300, hi=5200) * (t / 1.0) ** 3 * ramp(len(t), 0.01, 0.01), GIRIS[3] - 1.0, gain=0.10, wet=0.2); add(derin(0.8), GIRIS[3], gain=0.34, wet=0.45)                                    # siyaha kesilirken yükselen hışırtı ve vuruş
 add(hisirti(0.8), BASLIK - 0.6, gain=0.06, wet=0.4); add(derin(0.7), BASLIK + 0.12, gain=0.3, wet=0.4)
 for f, pn, g in [(146.83, -0.25, 0.05), (220.0, 0.25, 0.045), (293.66, 0.0, 0.05)]: add(can(f, 4.5), BASLIK + 0.15, gain=g, pan=pn, wet=0.6)
 add(can(440.0, 3.0), BASLIK + 0.9, gain=0.028, pan=0.15, wet=0.6)
@@ -159,4 +167,4 @@ cikti = sys.argv[1] if len(sys.argv) > 1 else 'simulasyon-ses.wav'
 with wave.open(cikti, 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix.T * 32767).astype('<i2').tobytes())
 db = lambda x: round(20 * math.log10(max(1e-9, float(np.sqrt(np.mean(x ** 2))))), 1)
-print('tepe', round(float(np.max(np.abs(mix))), 3), '| rms dBFS', {f'{a:g}-{b:g}': db(mix[:, int(a * SR):int(b * SR)]) for a, b in [(0, 5.75), (5.75, 7), (7, 9.5), (9.5, 18), (18, 34.5), (34.5, 44), (44, 57), (57, 66.5), (66.5, 74)]})
+print('tepe', round(float(np.max(np.abs(mix))), 3), '| rms dBFS', {f'{a:g}-{b:g}': db(mix[:, int(a * SR):int(b * SR)]) for a, b in [(0, 1.75), (1.75, 3.125), (3.125, 4.25), (4.25, 6.5), (6.5, 7), (7, 9.5), (9.5, 18), (18, 34.5), (34.5, 44), (44, 57), (57, 66.5), (66.5, 74)]})
