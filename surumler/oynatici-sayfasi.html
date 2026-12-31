@@ -39,7 +39,7 @@ p{margin:0;color:var(--muted);max-width:72ch}
 </div>
 <script>
 {
-  const BOLUM=[['Tehdit',0],['Katmanlar',9.5],['Araç üstü',18],['Kule',34.5],['Deniz',44],['Rafineri',57],['Kapanış',66.5]];
+  const BOLUM=[['Açılış',0],['Katmanlar',9.5],['Araç üstü',18],['Kule',34.5],['Deniz',44],['Rafineri',57],['Kapanış',66.5]];
   const film=document.getElementById('film'),nav=document.getElementById('bolumler');
   const sure=t=>'0'+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
   const dugme=BOLUM.map(([ad,t])=>{const b=document.createElement('button');b.type='button';b.className='bolum';b.id='bolum-'+Math.round(t*10);b.textContent=ad;

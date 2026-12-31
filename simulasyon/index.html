@@ -60,7 +60,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--brass);height:28px}
     <button class="btn" id="loopBtn" type="button" aria-pressed="true">DÖNGÜ: AÇIK</button>
   </div>
   <nav class="chips" id="chips" aria-label="Bölümler"></nav>
-  <p class="note"><strong>Yedi bölüm:</strong> tehdit, hava savunma katmanları, araç üstü, kulenin tanıtımı, deniz konfigürasyonu, rafineri, kapanış. Açılışta gelen dron önce kulenin merceğinde yansır; sonra kameranın üstünden geçer ve havada vurulduğu an donar. Deniz bölümü deniz broşürüne göre kuruldu: karakol botunda iki kuleli yerleşim, sekiz sabit kameralı 360° halka, güverte kaidesindeki kule. Simülasyon hızlandırılmıştır; kule ile dronun birlikte göründüğü karelerde mesafe gösterim için kısaltılmıştır. Gemi ve güverte görselleri konsept görseldir.</p>
+  <p class="note"><strong>Yedi bölüm:</strong> açılış, hava savunma katmanları, araç üstü, kulenin tanıtımı, deniz konfigürasyonu, rafineri, kapanış. Açılışta gelen dron önce kulenin merceğinde yansır; sonra kameranın üstünden geçer ve havada vurulduğu an donar. Deniz bölümü deniz broşürüne göre kuruldu: karakol botunda iki kuleli yerleşim, sekiz sabit kameralı 360° halka, güverte kaidesindeki kule. Simülasyon hızlandırılmıştır; kule ile dronun birlikte göründüğü karelerde mesafe gösterim için kısaltılmıştır. Gemi ve güverte görselleri konsept görseldir.</p>
   <audio id="snd" preload="none"></audio>
 </div>
 
@@ -68,7 +68,7 @@ input[type=range]{flex:1;min-width:0;accent-color:var(--brass);height:28px}
 (()=>{'use strict';
 const W=1920,H=1080,FPS=24,DUR=74,KAY=3.5;      /* KAY: açılış ve başlık eklenince sonraki bölümlerin kaydığı süre */
 const QS=new URLSearchParams(location.search),RENDER=QS.get('render')==='1';let YAZI=QS.get('temiz')!=='1';
-const BOLUM=[{ad:'Tehdit',t:0},{ad:'Katmanlar',t:9.5},{ad:'Araç üstü',t:18},{ad:'Kule',t:34.5},{ad:'Deniz',t:44},{ad:'Rafineri',t:57},{ad:'Kapanış',t:66.5}];
+const BOLUM=[{ad:'Açılış',t:0},{ad:'Katmanlar',t:9.5},{ad:'Araç üstü',t:18},{ad:'Kule',t:34.5},{ad:'Deniz',t:44},{ad:'Rafineri',t:57},{ad:'Kapanış',t:66.5}];
 const C={fg:'#eef0f2',muted:'#9aa4b0',brass:'#d4a853',tehdit:'#e8674c',temiz:'#63c794',tespit:'#8fc4ee',zemin:'#070a0e'};
 const FD='"Saira Condensed","Arial Narrow",sans-serif',FB='"Saira",system-ui,sans-serif',FM='"JetBrains Mono",ui-monospace,monospace';
 const SRC={turac:'assets/logo-turac.png',kule:'assets/kule.jpg',logo:'assets/logo.png'},BANT_SRC={aracGenis:'assets/arac-genis.jpg',gemi:'assets/gemi.jpg',tesis:'assets/tesis.jpg'};      /* BANT_SRC: yalnızca reklam bandının kullandığı görüntüler */
