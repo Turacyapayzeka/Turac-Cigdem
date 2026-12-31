@@ -292,9 +292,9 @@ function genisArazi(K,f,tau,st){const S=SAHNE.arac_genis,G=resim(gor('aracGenis'
    Sesi kapalı izleyen biri de olayı anlasın diye her çekimde tek olay ve tek kısa cümle var. */
 const GIRIS=[44,86,110,160];                                                  /* çekimlerin bittiği kareler */
 function kisa(u,k0,tr,en,o){const t0=k0/FPS+0.08;yazi(t0+(u-t0)*2,t0,99,tr,en,Object.assign({size:84,y:H-165},o));}   /* çabuk beliren, kesmeye kadar kalan yazı */
-/* köşeli hedef çerçevesi ve içinde etiketi; k 0–1: çerçeve dışarıdan gelip oturur */
-function hedefIsareti(x,y,rx,ry,renk,tr,en,k){if(k<=0)return;const b=1+0.35*(1-eo(k)),X=rx*b,Y=ry*b,L=Math.max(18,Math.min(X,Y)*0.24);c.save();c.globalAlpha*=yum(k);c.lineJoin='miter';
-  for(const [kal,rk] of [[9,'rgba(8,10,14,0.45)'],[5,renk]])for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.lineWidth=kal;c.strokeStyle=rk;c.beginPath();c.moveTo(x+sx*X,y+sy*(Y-L));c.lineTo(x+sx*X,y+sy*Y);c.lineTo(x+sx*(X-L),y+sy*Y);c.stroke();}
+/* köşeli hedef çerçevesi ve içinde etiketi; k 0–1: çerçeve dışarıdan gelip oturur; yaziSag: sol alttaki yazının sağ kenarı, köşe oraya gelince silinir */
+function hedefIsareti(x,y,rx,ry,renk,tr,en,k,yaziSag){if(k<=0)return;const b=1+0.35*(1-eo(k)),X=rx*b,Y=ry*b,L=Math.max(18,Math.min(X,Y)*0.24);c.save();c.globalAlpha*=yum(k);c.lineJoin='miter';
+  for(const [kal,rk] of [[9,'rgba(8,10,14,0.45)'],[5,renk]])for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const ust=YAZI&&yaziSag&&sx<0&&sy>0?clamp((x-X-yaziSag)/40):1;if(ust<=0)continue;c.save();c.globalAlpha*=ust;c.lineWidth=kal;c.strokeStyle=rk;c.beginPath();c.moveTo(x+sx*X,y+sy*(Y-L));c.lineTo(x+sx*X,y+sy*Y);c.lineTo(x+sx*(X-L),y+sy*Y);c.stroke();c.restore();}
   if(YAZI){c.font=`700 34px ${FD}`;const w=c.measureText(tr).width+28;c.fillStyle=renk;c.fillRect(x-X-2,y-Y-54,w,46);metin(tr,x-X+12,y-Y-19,{size:34,w:700,color:'#0b0e12'});metin(en,x-X+w+12,y-Y-21,{size:24,w:500,fam:FB,color:'#fff'});}c.restore();}
 /* saldırı: kamera dronun arkasında ve üstünde, birlikte araca dalar. Zemin ve araç, geniş araç görüntüsünün kendisi; dron saydam zeminli 3B kare dizisi */
 const AK=[0.640,0.590];                                                       /* aracın görüntüdeki orta noktası */
@@ -302,7 +302,7 @@ function saldiri(f,n){const e=x=>Math.pow(clamp(x/(n-1)),1.7),at=x=>{const q=e(x
   let G;c.save();for(let j=0;j<6;j++){c.globalAlpha=1/(j+1);G=resim(gor('aracGenis'),at(f-0.6+0.12*j),0,0,W,H,'contrast(1.04)');}c.restore();havaTozu(3+f/FPS,0.9);
   const q=e(f),z=at(f)[2],m=G.m(AK[0],AK[1]),K=KLIP['giris-saldiri'].kare,S=K[clamp(f,0,K.length-1)],en=lerp(1180,680,q),bo=en*S.height/S.width,x=lerp(0.285,0.375,q)*W,y=lerp(0.500,0.560,q)*H;
   const g={x:lerp(0.355,0.330,q)*W,y:lerp(0.715,0.725,q)*H},gw=lerp(430,520,q);c.save();c.globalAlpha=0.62;c.filter=`brightness(0) blur(${lerp(9,6,q)}px)`;c.drawImage(S,g.x-gw/2,g.y-gw*0.20,gw,gw*0.40);c.restore();      /* dronun yerdeki gölgesi */
-  altKarartma(0.58,0.82);hedefIsareti(m.x,m.y,0.106*z*W,0.134*z*H,'#ff4a30','HEDEF','Target',P(f,1,7));
+  altKarartma(0.58,0.82);hedefIsareti(m.x,m.y,0.106*z*W,0.134*z*H,'#ff4a30','HEDEF','Target',P(f,1,7),862);
   c.drawImage(S,x-en/2,y-bo/2,en,bo);}
 function tehdit(u,d){const f=kareNo(u),[A,B,C_,D]=GIRIS;
   if(f<A){saldiri(f,A);isilti(0.08);kisa(u,0,'DRON SALDIRISI','Drone attack',{size:124,ls:3,enBoy:36,renk:C.tehdit});}

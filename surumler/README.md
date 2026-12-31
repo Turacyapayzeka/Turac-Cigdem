@@ -36,7 +36,7 @@ git archive <commit> | tar -x -C /tmp/surum && node /tmp/surum/render/render.mjs
 
 | Dosya | Süre | Ses | Açıklama |
 |---|---:|---|---|
-| `simulasyon-filmi-yeni-giris-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. **Güncel sürüm (31 Aralık):** ilk 7 saniye yeni; dört 3B çekimlik hızlı açılış. Araçlı sahnede çalılar kaldırıldı. |
+| `simulasyon-filmi-yeni-giris-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. **Güncel sürüm (31 Aralık):** açılış dron saldırısıyla başlar: dron araca dalar (HEDEF çerçevesi), kule dronu görür, vurur, vuruş havada donar. Araçlı sahnede çalılar kaldırıldı. |
 | `simulasyon-filmi-yeni-giris-74sn-yazisiz.mp4` | 74 sn | var | Aynı film, anlatım yazıları kapalı. |
 | `simulasyon-filmi-yeni-goruntu-74sn.mp4` | 74 sn | var | Yazılı. 1920×1080, 24 fps. 30 Aralık, görüntü yenilemesi: bütün 3B çekimler yeniden render edildi (kabartmalı arazi, ayrıntılı rafineri, hacimli bulut ve duman, hava perspektifi, ortak gün batımı rengi). Eski açılış. |
 | `simulasyon-filmi-yeni-goruntu-74sn-yazisiz.mp4` | 74 sn | var | Anlatım yazıları kapalı; hedef çerçevesi, mesafe işaretleri ve logolar durur. |
