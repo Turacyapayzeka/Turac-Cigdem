@@ -97,18 +97,25 @@ def renk_duzeni(L, isik, doygun, kont, isima, kucuk=1.0):
 def ufuk_rengi(H):
     """Uzun odaklı sensör görüntüsünde göğün derinliği: ufukta sıcak, yukarıda soğuk."""
     q = yumusak(np.linspace(0, 1, H, dtype=np.float32)[:, None, None], 0.02, 0.66); return np.array([1.12, 0.86, 0.74], np.float32) * (1 - q) + np.array([0.84, 0.80, 1.10], np.float32) * q
+SAYDAM = ('giris-saldiri',)                              # saydam zeminli diziler: sayfada bir görüntünün üstüne biner
+def saydam_kare(y, isik, doygun, kont):
+    """Saydam zeminli dron karesi. Dönen pervanelerin noktalı saydamlığı yumuşatılır; gövdenin kenarı keskin kalır."""
+    im = cv2.imread(y, cv2.IMREAD_UNCHANGED).astype(np.float32) / 255; a = im[..., 3:]; L = lin(im[..., :3]) * a      # ön çarpımlı
+    ga, gL = cv2.GaussianBlur(a, (0, 0), 2.0)[..., None], cv2.GaussianBlur(L, (0, 0), 2.0); m = 1 - yumusak(cv2.GaussianBlur(cv2.erode(a, np.ones((3, 3))), (0, 0), 1.2)[..., None], 0.35, 0.75); a = a * (1 - m) + np.minimum(ga * 1.7, 1) * m; L = L * (1 - m) + gL * 1.7 * m      # dönen kanatlar seçilsin diye biraz koyu
+    c = renk_duzeni(L / np.maximum(a, 1e-3), isik, doygun, kont, 0.0, 0.0); return (np.dstack([c, np.clip(a, 0, 1)]) * 255).round().astype(np.uint8)
 def kareler():
     """3B çekimlerin karelerini renk düzeniyle WebP'ye çevirir ve ekran konumlarını tek dosyada toplar. SINEMA_EKSIK=1: eksik karelerin yerine en yakınını koyar (yalnızca deneme için)."""
     G = KARELER; eksik = os.environ.get('SINEMA_EKSIK') == '1'; J = {}
     y = os.path.join(HEDEF, 'klip', 'klip.json'); eski = json.load(open(y)) if os.path.exists(y) else {}      # kareler <çekim> …: yalnızca o çekimler yenilenir
     for ad, (n, isik, doygun, kont, isima, kucuk) in KLIP.items():
         if set(sys.argv) & set(KLIP) and ad not in sys.argv: J[ad] = eski.get(ad, {'n': n}); continue
-        yer = os.path.join(G, ad); var_ = sorted(int(f[1:4]) for f in os.listdir(yer)) if os.path.isdir(yer) else []; hedef = os.path.join(HEDEF, 'klip', ad); os.makedirs(hedef, exist_ok=True)
+        yer = os.path.join(G, ad); var_ = sorted(int(f[1:4]) for f in os.listdir(yer) if f[0] == 'k') if os.path.isdir(yer) else []; hedef = os.path.join(HEDEF, 'klip', ad); os.makedirs(hedef, exist_ok=True)
         if not eksik and (not var_ or [i for i in range(n) if i not in var_]): raise SystemExit(f'{ad}: eksik kare var')
         for i in range(n):
             if not var_: break
-            y = os.path.join(yer, f'k{min(var_, key=lambda q: abs(q - i)):03d}.jpg'); c = os.path.join(hedef, f'{i:03d}.webp')
+            y = os.path.join(yer, f'k{min(var_, key=lambda q: abs(q - i)):03d}' + ('.png' if ad in SAYDAM else '.jpg')); c = os.path.join(hedef, f'{i:03d}.webp')
             if os.path.exists(c) and not eksik and os.path.getmtime(c) > os.path.getmtime(y): continue
+            if ad in SAYDAM: cv2.imwrite(c, saydam_kare(y, isik, doygun, kont), [cv2.IMWRITE_WEBP_QUALITY, 88]); continue
             im = oku(y); im = im if im.shape[1] == 1920 else np.clip(cv2.resize(im, (1920, 1080), interpolation=cv2.INTER_LANCZOS4), 0, 1); im = keskin(im); L = lin(im)
             if ad == 'sensor-tesis': L = L * bacalar(i / n)
             if ad.startswith('sensor'): L = L * ufuk_rengi(L.shape[0])
@@ -118,7 +125,7 @@ def kareler():
         j = os.path.join(G, ad + '.json'); J[ad] = dict({'n': n}, **(json.load(open(j)) if os.path.exists(j) else {}))
     json.dump(J, open(os.path.join(HEDEF, 'klip', 'klip.json'), 'w'), separators=(',', ':'))
 # çekim: (kare sayısı, parlaklık, doygunluk, karşıtlık, ışıma, küçük ışıkların ışıması)
-KLIP = {'giris-mercek': (42, 1.32, 1.08, 0.34, 0.5, 0.0), 'giris-gunes': (33, 1.0, 1.10, 0.40, 0.9, 0.6), 'giris-kule': (27, 1.06, 1.08, 0.40, 0.8, 0.4), 'giris-donmus': (54, 1.02, 1.16, 0.42, 0.9, 0.8), 'kule': (55, 1.08, 1.06, 0.38, 0.8, 0.5), 'vurus': (40, 0.95, 1.18, 0.42, 1.0, 0.8), 'sensor-arazi': (29, 1.0, 1.12, 0.40, 0.7, 0.0), 'sensor-tesis': (24, 1.0, 1.12, 0.40, 0.7, 0.0), 'tesis-genel': (48, 1.0, 1.10, 0.44, 1.0, 1.0), 'tesis-kule': (36, 1.04, 1.10, 0.44, 1.0, 1.0), 'tesis-vurus': (152, 1.0, 1.10, 0.44, 1.0, 1.0)}
+KLIP = {'giris-saldiri': (44, 1.25, 1.06, 0.30, 0.0, 0.0), 'giris-mercek': (42, 1.18, 1.08, 0.36, 0.6, 0.0), 'giris-kule': (27, 1.06, 1.08, 0.40, 0.8, 0.4), 'giris-donmus': (50, 1.02, 1.16, 0.42, 0.9, 0.8), 'kule': (55, 1.08, 1.06, 0.38, 0.8, 0.5), 'vurus': (40, 0.95, 1.18, 0.42, 1.0, 0.8), 'sensor-arazi': (29, 1.0, 1.12, 0.40, 0.7, 0.0), 'sensor-tesis': (24, 1.0, 1.12, 0.40, 0.7, 0.0), 'tesis-genel': (48, 1.0, 1.10, 0.44, 1.0, 1.0), 'tesis-kule': (36, 1.04, 1.10, 0.44, 1.0, 1.0), 'tesis-vurus': (152, 1.0, 1.10, 0.44, 1.0, 1.0)}
 
 lin = lambda x: np.clip(x, 0, 1) ** 2.2
 ekran = lambda x: np.clip(x, 0, None) ** (1 / 2.2)
